@@ -1,8 +1,16 @@
 @font-face {
   font-family:DM Sans;
   font-weight:100 1000;
-  src:url("assets/DMSans.ttf") format("truetype");
+  src:url("assets/DMSans.woff2") format("woff2");
   font-display:swap
+}
+@font-face {
+  font-family: "DM Sans Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 104%;
+  ascent-override: 95.38%;
+  descent-override: 29.81%;
+  line-gap-override: 0%;
 }
 :root {
   --ink: #111111;
@@ -11,7 +19,7 @@
   --paper: #ffffff;
   --muted: #4d4d4d;
   --line: #dddddd;
-  --sans: "DM Sans",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --sans: "DM Sans","DM Sans Fallback",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 * {
   box-sizing: border-box;
@@ -23,7 +31,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 500 16px/1.65 var(--sans);
+  font: 500 1rem/1.65 var(--sans);
   letter-spacing: .005em;
 }
 a {
@@ -35,8 +43,8 @@ button,textarea,input,select {
 button {
   cursor: pointer;
 }
-button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,#csv-file:focus-visible + .upload-button {
-  outline: 3px solid #a5a5a5;
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,#csv-file:focus-visible + .upload-button,#single-result:focus,#single-result h3:focus {
+  outline: 3px solid #505050;
   outline-offset: 3px;
 }
 .shell {
@@ -47,8 +55,10 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   border-bottom: 1px solid var(--line);
 }
 .topbar-inner {
-  height: 76px;
+  min-height: 76px;
+  padding-block: 12px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
 }
@@ -58,14 +68,14 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   gap: 10px;
   font-weight: 800;
   letter-spacing: 0;
-  font-size: 20px;
+  font-size: 1.25rem;
   text-decoration: none;
 }
 .topbar nav {
   display: flex;
   gap: 34px;
   align-items: center;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .topbar nav a {
@@ -79,7 +89,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   padding-bottom: 38px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: .15em;
   color: #797979;
@@ -101,7 +111,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   line-height: 1.15;
 }
 .hero h1 {
-  font-size: clamp(40px,4.3vw,58px);
+  font-size: clamp(2.5rem, 1rem + 3vw, 3.625rem);
   margin: 0;
   max-width: none;
 }
@@ -112,7 +122,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
 }
 .hero-text {
   color: #474747;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.65;
   max-width: 720px;
   margin: 13px 0 0;
@@ -127,7 +137,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
 }
 .model-intro h2 {
   margin: 0 0 12px;
-  font-size: clamp(25px, 3vw, 34px);
+  font-size: clamp(1.5625rem, 1rem + 1.5vw, 2.125rem);
   font-weight: 800;
   line-height: 1.15;
 }
@@ -141,7 +151,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   padding-left: 24px;
 }
 .model-source, .model-example dt {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .model-source, .model-example .text-link {
@@ -170,7 +180,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   justify-content: space-between;
   gap: 30px;
   padding: 14px 18px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
   text-decoration: none;
   min-height: 49px;
@@ -187,7 +197,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   cursor: not-allowed;
 }
 .text-link {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 750;
   text-decoration: none;
 }
@@ -195,7 +205,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   margin-left: 8px;
 }
 .evidence-top {
-  font-size: 9px;
+  font-size: 0.5625rem;
   letter-spacing: .13em;
   font-weight: 800;
   display: flex;
@@ -220,7 +230,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   margin-bottom: 12px;
 }
 .section-heading h2,.information h2,.scope-section h2 {
-  font-size: 40px;
+  font-size: 2.5rem;
   margin: 0;
 }
 .section-heading p:not(.eyebrow) {
@@ -228,7 +238,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   color: var(--muted);
 }
 .status {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #434343;
   white-space: nowrap;
@@ -261,7 +271,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   background: transparent;
   padding: 18px 4px 16px;
   margin-right: 30px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .tabs button[aria-selected=true] {
@@ -269,7 +279,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
   color: var(--green);
 }
 .tab-meta {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #5f5f5f;
   font-weight: 600;
   margin-left: 4px;
@@ -289,22 +299,22 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible
 .step-label {
   color: #909090;
   letter-spacing: .13em;
-  font-size: 10px;
+  font-size: 0.625rem;
   font-weight: 800;
   margin-bottom: 24px;
 }
 .step-label span {
-  color: #858585;
+  color: #595959;
   margin-right: 8px;
 }
 .field-label {
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 750;
   display: block;
 }
 .field-hint {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   margin: 5px 0 12px;
 }
 textarea,select,.other-input {
@@ -327,7 +337,7 @@ textarea::placeholder {
 .input-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 0.625rem;
   color: #919191;
   margin-top: 8px;
 }
@@ -341,7 +351,7 @@ textarea::placeholder {
   padding-top: 18px;
 }
 .examples p {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #838383;
   margin: 0 0 10px;
 }
@@ -351,7 +361,7 @@ textarea::placeholder {
   flex-wrap: wrap;
 }
 .chips button {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #454545;
   background: #f6f6f6;
   border: 1px solid #e3e3e3;
@@ -370,7 +380,7 @@ textarea::placeholder {
   text-align: center;
   max-width: 280px;
   margin: 72px auto;
-  color: #919191;
+  color: #595959;
 }
 .empty-icon {
   width: 50px;
@@ -381,16 +391,16 @@ textarea::placeholder {
   background: #f3f3f3;
   border-radius: 50%;
   margin: 0 auto 17px;
-  font-size: 24px;
+  font-size: 1.5rem;
   color: #959595;
 }
 .empty-state h3 {
-  font-size: 15px;
+  font-size: 0.9375rem;
   color: #5a5a5a;
   margin: 0 0 7px;
 }
 .empty-state p {
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 .result-heading {
@@ -401,17 +411,17 @@ textarea::placeholder {
 }
 .result-heading h3 {
   margin: 0;
-  font-size: 16px;
+  font-size: 1rem;
 }
 .result-heading p {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   margin: 6px 0 15px;
 }
 .review-badge {
   background: #f1f1f1;
   color: #6b6b6b;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 750;
   white-space: nowrap;
   padding: 6px 9px;
@@ -429,7 +439,7 @@ textarea::placeholder {
   border: 1px solid #e6e6e6;
   background: #ffffff;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.4;
 }
 .option-choice {
@@ -451,13 +461,13 @@ textarea::placeholder {
 }
 .option strong {
   display: block;
-  font-size: 10px;
-  color: #888888;
+  font-size: 0.625rem;
+  color: #595959;
   margin-bottom: 2px;
 }
 .tender-source {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
@@ -468,7 +478,7 @@ textarea::placeholder {
 }
 .tender-source a {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -481,7 +491,7 @@ textarea::placeholder {
 }
 .decision-detail label {
   display: block;
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #6d6d6d;
   font-weight: 650;
   margin-bottom: 5px;
@@ -490,20 +500,20 @@ textarea::placeholder {
   padding: 9px;
 }
 .decision-status {
-  font-size: 11px;
+  font-size: 0.6875rem;
   margin: 13px 0 0;
-  color: #797979;
+  color: #595959;
 }
 .privacy-note {
   display: flex;
   gap: 12px;
   align-items: start;
   color: #7b7b7b;
-  font-size: 11px;
+  font-size: 0.6875rem;
   margin-top: 18px;
 }
 .privacy-note>span {
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1;
 }
 .privacy-note p {
@@ -522,10 +532,10 @@ textarea::placeholder {
 }
 .batch-intro h3 {
   margin: 0 0 7px;
-  font-size: 17px;
+  font-size: 1.0625rem;
 }
 .batch-intro p,.batch-note {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--muted);
   max-width: 610px;
   margin: 0;
@@ -540,7 +550,7 @@ textarea::placeholder {
   border: 1px solid #bbbbbb;
   white-space: nowrap;
   font-weight: 750;
-  font-size: 12px;
+  font-size: 0.75rem;
   border-radius: 4px;
   padding: 13px 16px;
   cursor: pointer;
@@ -553,7 +563,7 @@ textarea::placeholder {
   padding: 12px 14px;
   background: #f6f6f6;
   color: #808080;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .batch-message.error {
   color: #4e4e4e;
@@ -570,7 +580,7 @@ textarea::placeholder {
   margin-bottom: 5px;
 }
 .batch-toolbar p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   margin: 0;
 }
@@ -586,13 +596,13 @@ table {
   border-collapse: collapse;
   width: 100%;
   min-width: 680px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 th {
   text-align: left;
   background: #f6f6f6;
-  color: #7e7e7e;
-  font-size: 10px;
+  color: #595959;
+  font-size: 0.625rem;
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -614,7 +624,7 @@ td:nth-child(2) {
   display: block;
   margin-top: 5px;
   color: #555;
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 400;
 }
 .batch-alternative {
@@ -628,16 +638,16 @@ td:nth-child(2) {
   margin-top: 3px;
 }
 td select {
-  font-size: 11px;
+  font-size: 0.6875rem;
   padding: 8px;
 }
 td .other-input {
-  font-size: 11px;
+  font-size: 0.6875rem;
   margin-top: 7px;
 }
 .row-warning {
   color: #6d6d6d;
-  font-size: 10px;
+  font-size: 0.625rem;
   display: block;
   margin-top: 5px;
 }
@@ -655,7 +665,7 @@ td .other-input {
 }
 .info-header>p {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   margin: 0;
   max-width: 400px;
 }
@@ -670,16 +680,16 @@ td .other-input {
   padding-top: 17px;
 }
 .step-number {
-  font-size: 11px;
+  font-size: 0.6875rem;
   font-weight: 800;
-  color: #9a9a9a;
+  color: #595959;
 }
 .steps h3 {
-  font-size: 16px;
+  font-size: 1rem;
   margin: 25px 0 8px;
 }
 .steps p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
   margin: 0;
   max-width: 300px;
@@ -700,12 +710,12 @@ td .other-input {
   color: #575757;
 }
 .scope-section h2 {
-  font-size: 46px;
+  font-size: 2.875rem;
 }
 .scope-section .scope-grid>div>p:not(.eyebrow) {
   color: #555555;
   max-width: 400px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   margin: 20px 0 25px;
 }
 .scope-section .text-link {
@@ -723,17 +733,17 @@ td .other-input {
   margin: 26px 0;
 }
 .evidence-stat strong {
-  font: 800 48px/1.1 var(--sans);
+  font: 800 3rem/1.1 var(--sans);
   letter-spacing: 0;
   white-space: nowrap;
   color: var(--ink);
 }
 .evidence-stat strong span {
-  font-size: 25px;
+  font-size: 1.5625rem;
   color: #626262;
 }
 .evidence-stat p {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: #dddddd;
   margin: 0;
 }
@@ -742,7 +752,7 @@ td .other-input {
   background: #dadada;
 }
 .evidence-small {
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: #cbcbcb;
   line-height: 1.65;
   margin: 18px 0 0;
@@ -760,10 +770,10 @@ footer {
 }
 .footer-brand {
   color: var(--ink);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .footer-inner p,.footer-inner>a:last-child {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .footer-inner>a:last-child {
   text-decoration: none;
@@ -785,37 +795,37 @@ footer {
 .eyebrow,.step-label,.evidence-top {
   color: #575757;
   letter-spacing: .11em;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .section-heading p:not(.eyebrow),.field-hint,.batch-intro p,.batch-note,.steps p,.info-header>p {
   color: #555555;
 }
 .field-hint,.result-heading p,.batch-intro p,.batch-note,.empty-state p {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 .input-meta,.examples p,.privacy-note,.decision-status,.decision-detail label,.batch-message,.row-warning {
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .input-meta,.examples p,.privacy-note,.batch-message {
   color: #5c5c5c;
 }
 .option,table {
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.55;
 }
 .option strong,th {
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .evidence-stat p,.evidence-small {
   color: #4d4d4d;
-  font-size: 13px;
+  font-size: 0.8125rem;
   line-height: 1.6;
 }
 .sample-note {
   margin: 8px 0 4px;
   color: #555555;
-  font-size: 12px;
+  font-size: 0.75rem;
   line-height: 1.5;
 }
 .custom-title {
@@ -823,7 +833,7 @@ footer {
   border: 0;
   background: none;
   color: #404040;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 750;
   text-align: left;
   text-decoration: underline;
@@ -876,27 +886,27 @@ textarea[readonly] {
   width: calc(100% - 32px);
 }
 .topbar-inner {
-  height: 66px;
+  min-height: 66px;
 }
 .topbar nav {
   gap: 14px;
-  font-size: 11px;
+  font-size: 0.6875rem;
 }
 .hero {
   padding: 40px 0 30px;
 }
 .hero h1 {
-  font-size: 38px;
+  font-size: 2.375rem;
 }
 .hero-text {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .section-heading {
   align-items: start;
   flex-direction: column;
 }
 .section-heading h2,.information h2,.scope-section h2 {
-  font-size: 32px;
+  font-size: 2rem;
 }
 .workspace-section {
   padding: 62px 0 45px;
@@ -947,7 +957,7 @@ textarea[readonly] {
   flex-direction: column;
 }
 .evidence-stat strong {
-  font-size: 40px;
+  font-size: 2.5rem;
 }
 .footer-inner {
   align-items: start;
@@ -959,7 +969,7 @@ textarea[readonly] {
 }
 }
 .language-switch { display:flex; gap:4px; align-items:center }
-.language-switch button { border:0; background:transparent; color:#555555; font-size:12px; font-weight:700; padding:5px 7px; border-radius:4px }
+.language-switch button { border:0; background:transparent; color:#555555; font-size:0.75rem; font-weight:700; padding:5px 7px; border-radius:4px }
 .language-switch button[aria-pressed=true] { background:#eeeeee; color:#111111 }
 @media(max-width:520px) {
   .topbar nav { gap:7px }
@@ -973,3 +983,35 @@ textarea[readonly] {
 @media(max-width:359px) {
   .topbar nav a[href="#scope"] { display:none }
 }
+
+/* The short status is announced separately from the interactive result. */
+.model-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.retry-model { border: 1px solid #595959; border-radius: 4px; background: #fff; color: #222; padding: 0.5rem 0.75rem; font-weight: 700; }
+.no-js-note { color: #333; margin-block: 1rem; }
+.mobile-cell-label { display: none; }
+
+/* Preserve the table and its headers for assistive technology while stacking cells. */
+@media (max-width: 50em) {
+  .table-wrap { overflow: visible; }
+  .table-wrap table, .table-wrap tbody, .table-wrap tr, .table-wrap td { display: block; width: 100%; min-width: 0; }
+  .table-wrap thead { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .table-wrap tr { margin-block-end: 1rem; border: 1px solid #d0d0d0; }
+  .table-wrap td { width: 100% !important; border-bottom: 1px solid #ddd; overflow-wrap: anywhere; }
+  .table-wrap td:last-child { border-bottom: 0; }
+  .mobile-cell-label { display: block; color: #444; font-size: 0.75rem; font-weight: 750; margin-block-end: 0.375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Let text-sized layouts grow and wrap at increased browser font sizes. */
+.topbar nav, .input-meta, .result-heading { flex-wrap: wrap; }
+.topbar nav { min-width: 0; }
+h1, h2, h3 { overflow-wrap: anywhere; }
+.info-header, .scope-grid { min-width: 0; }
+.info-header > *, .scope-grid > * { min-width: 0; }
+.review-badge, .status, .upload-button { white-space: normal; }
+@media (max-width: 50em) {
+  .info-header, .scope-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.secondary { white-space: normal; max-width: 100%; }

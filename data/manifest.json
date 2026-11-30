@@ -152,7 +152,7 @@
   },
   "evaluation": {
     "model": {
-      "path": "site/assets/model.json.gz",
+      "path": "data/model.json.gz",
       "size_bytes": 3541414,
       "sha256": "d3c6bc4134ef3cbe5fae152d8c024d190225e6165f86c727fb10ba55fe620c2e"
     }

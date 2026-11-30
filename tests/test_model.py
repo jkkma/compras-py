@@ -11,6 +11,7 @@ from unicodedata import normalize
 import unittest
 
 from compras_py.model import CLASSES, MODEL_PATH, SCHEMA_VERSION, THRESHOLD, load_model, suggest
+from compras_py.pack_browser_model import BROWSER_MODEL_PATH, pack_model
 from compras_py.predict import predict_batch
 
 
@@ -172,3 +173,62 @@ console.log(JSON.stringify(predictions));
                     self.assertEqual(python["suggestion"]["code"], browser["suggestion"]["code"])
                 else:
                     self.assertIsNone(browser["suggestion"])
+
+    def test_browser_artifact_matches_reference(self):
+        self.assertEqual(pack_model(self.model), gzip.decompress(BROWSER_MODEL_PATH.read_bytes()))
+
+    @unittest.skipUnless(which("node"), "Node.js verifies the compact browser model")
+    def test_compact_browser_model_matches_all_pinned_tenders(self):
+        with gzip.open("data/tenders.csv.gz", "rt", encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        titles = [row["title"] for row in rows]
+        titles.extend(normalize("NFD", row["title"]) for row in rows if row["date"] >= "2026-04-01")
+        script = """
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
+const {loadModel, suggest} = await import(process.argv[1]);
+const titles = JSON.parse(readFileSync(0, "utf8"));
+const compressed = readFileSync(process.argv[2]);
+globalThis.fetch = async () => new Response(new ReadableStream({start(controller) {
+  controller.enqueue(new Uint8Array(compressed.subarray(0, 1)));
+  controller.enqueue(new Uint8Array(compressed.subarray(1)));
+  controller.close();
+}}));
+const model = await loadModel();
+const gzipConstructor = globalThis.DecompressionStream;
+globalThis.DecompressionStream = undefined;
+await assert.rejects(loadModel(), {code: "MODEL_GZIP_UNSUPPORTED"});
+const raw = gunzipSync(compressed);
+globalThis.fetch = async () => new Response(raw.subarray(0, raw.length - 1));
+await assert.rejects(loadModel(), /invalid numeric array size/);
+globalThis.fetch = async () => new Response(raw);
+const decoded = await loadModel();
+globalThis.DecompressionStream = gzipConstructor;
+assert.deepEqual(decoded, model);
+console.log(JSON.stringify(titles.map(title => {
+  const result = suggest(model, title);
+  return [
+    result.status, result.reason, result.model_version, result.suggestion?.code ?? null,
+    result.alternatives.map(({code, score}) => [code, score]),
+  ];
+})));
+"""
+        completed = subprocess.run(
+            ["node", "--input-type=module", "-e", script, Path("site/inference.mjs").resolve().as_uri(),
+             str(BROWSER_MODEL_PATH)],
+            input=json.dumps(titles), text=True, capture_output=True, check=True,
+        )
+        self.assertEqual(18_414, len(titles))
+        for index, (title, browser) in enumerate(zip(titles, json.loads(completed.stdout), strict=True)):
+            with self.subTest(row=index):
+                python = suggest(self.model, title)
+                self.assertEqual(
+                    [python["status"], python["reason"], python["model_version"],
+                     (python["suggestion"] or {}).get("code")],
+                    browser[:4],
+                )
+                self.assertEqual([candidate["code"] for candidate in python["alternatives"]],
+                                 [code for code, _ in browser[4]])
+                for candidate, (_, score) in zip(python["alternatives"], browser[4], strict=True):
+                    self.assertAlmostEqual(candidate["score"], score, delta=1e-7)

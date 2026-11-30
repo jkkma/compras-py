@@ -101,7 +101,9 @@ const translations = {
   "(Empty title)": "(Título vacío)",
   "No alternatives": "Sin alternativas",
   "Pending": "Pendiente",
-  "The model is not available yet. Reload the page and try again.": "El modelo todavía no está disponible. Recargá la página e intentá de nuevo.",
+  "Your file is queued and will be reviewed when the model is ready.": "Tu archivo está en espera y se revisará cuando el modelo esté listo.",
+  "Your file is queued. Retry loading the model to review it.": "Tu archivo está en espera. Reintentá la carga del modelo para revisarlo.",
+  "Reading and reviewing the CSV…": "Leyendo y revisando el CSV…",
   "The file exceeds 1 MB. Choose a smaller file.": "El archivo supera 1 MB. Elegí un archivo más pequeño.",
   "Save the file with UTF-8 encoding.": "Guardá el archivo con codificación UTF-8.",
   "The file needs a header row and at least one data row.": "El archivo necesita una fila de encabezados y al menos una fila de datos.",
@@ -115,7 +117,10 @@ const translations = {
   "Model available": "Modelo disponible",
   "Model unavailable": "Modelo no disponible",
   "Could not load the model": "No se pudo cargar el modelo",
-  "Reload the page. If the problem persists, review the tender manually.": "Recargá la página. Si el problema continúa, revisá la convocatoria manualmente.",
+  "Retry loading the model": "Reintentar la carga del modelo",
+  "Check your connection and retry loading the model.": "Comprobá tu conexión y reintentá la carga del modelo.",
+  "Open the reviewer in a browser that supports gzip decompression.": "Abrí el revisor en un navegador compatible con la descompresión gzip.",
+  "No categories suggested. Review the title manually.": "No se sugirieron categorías. Revisá el título manualmente.",
   "Tender title": "Título de la convocatoria",
   "Example translation shown; the model evaluates its original Spanish title.": "Se muestra el título original en español, que usa el modelo.",
   "Enter the original Spanish title as published; the model uses Spanish text.": "Ingresá el título original en español tal como fue publicado.",
@@ -139,6 +144,7 @@ const t = text => language === 'es' ? (translations[text] ?? text) : text;
 const categoryLabel = category => language === 'es' ? (category.label_es ?? category.label) : category.label;
 let lastResult = null;
 let lastTitle = null;
+let singleHint = ['Your review starts here', 'Enter a title to see up to three possible categories. You can always choose another option.'];
 const englishFor = text => Object.entries(translations).find(([, value]) => value === text)?.[0] ?? text;
 const staticText = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -169,14 +175,16 @@ const titleInput = $('#title-input');
 const resultBox = $('#single-result');
 const status = $('#model-status');
 const analyzeButton = $('#analyze');
+const retryButton = $('#retry-model');
+const announcement = $('#single-announcement');
 let model;
+let modelState;
+let queuedFile;
 let batch = [];
 let sampleSource = 'Adquisición de combustibles y lubricantes para vehículos';
 const sampleEnglish = 'Purchase of fuel and lubricants for vehicles';
 let tenderNotices;
-const noticesLoaded = loadTenderNotices()
-  .catch(() => new Map())
-  .then(index => { tenderNotices = index; });
+let noticesLoaded;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -213,6 +221,7 @@ function tenderSource(categoryCode, terms) {
   if (tenderNotices) update();
   else {
     source.textContent = t('Loading DNCP tenders…');
+    noticesLoaded ??= loadTenderNotices().catch(() => new Map()).then(index => { tenderNotices = index; });
     noticesLoaded.then(() => { if (source.isConnected) update(); });
   }
   return source;
@@ -238,7 +247,9 @@ function renderSingle(result) {
   resultBox.replaceChildren();
   const heading = element('div', undefined, 'result-heading');
   const headingText = element('div');
-  headingText.append(element('h3', 'Options to review'), element('p', describe(result)));
+  const title = element('h3', 'Options to review');
+  title.tabIndex = -1;
+  headingText.append(title, element('p', describe(result)));
   heading.append(headingText, element('span', result.status === 'review' ? 'Manual review' : 'Suggestion', `review-badge${result.status === 'review' ? ' caution' : ''}`));
   resultBox.append(heading);
   const options = element('div', undefined, 'options');
@@ -264,18 +275,37 @@ function renderSingle(result) {
   const decisionStatus = element('p', 'You have not selected an option yet.', 'decision-status'); decisionStatus.id = 'single-decision-status'; resultBox.append(decisionStatus);
   options.addEventListener('change', updateSingleDecision);
 }
-function runSingle() {
+function singleMessage(heading, message) {
+  singleHint = [heading, message];
+  lastResult = null;
+  resultBox.className = 'empty-state';
+  resultBox.replaceChildren(element('h3', heading), element('p', message));
+}
+function runSingle(reveal = false) {
   const title = sampleSource ?? titleInput.value.trim();
   if (!title) {
-    resultBox.className = 'empty-state'; resultBox.replaceChildren(element('h3', 'Enter a title'), element('p', 'Type or paste a Spanish title to find categories.'));
-    titleInput.focus(); return;
+    singleMessage('Enter a title', 'Type or paste a Spanish title to find categories.');
+    announcement.textContent = t('Enter a title to continue.');
+    titleInput.focus();
+    return;
   }
-  if (lastResult && lastTitle === title) return;
   try {
-    renderSingle(suggest(model, title));
-    lastTitle = title;
+    if (!lastResult || lastTitle !== title) {
+      renderSingle(suggest(model, title));
+      lastTitle = title;
+    }
+    if (reveal) {
+      const heading = resultBox.querySelector('h3');
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      const count = lastResult.alternatives.length;
+      announcement.textContent = count === 0 ? t('No categories suggested. Review the title manually.')
+        : language === 'es' ? `Tenés ${count} categorías para revisar.` : `${count} categories to review.`;
+    }
+  } catch {
+    singleMessage('Could not analyze the title', 'Try again or review the tender manually.');
+    announcement.textContent = t('Could not analyze the title');
   }
-  catch { resultBox.className = 'empty-state'; resultBox.replaceChildren(element('h3', 'Could not analyze the title'), element('p', 'Try again or review the tender manually.')); }
 }
 for (const tab of document.querySelectorAll('[role="tab"]')) {
   tab.addEventListener('click', () => {
@@ -284,6 +314,7 @@ for (const tab of document.querySelectorAll('[role="tab"]')) {
       candidate.setAttribute('aria-selected', String(active)); candidate.tabIndex = active ? 0 : -1;
       document.getElementById(candidate.getAttribute('aria-controls')).hidden = !active;
     }
+    if (tab.id === 'tab-batch') renderBatchIfNeeded();
   });
   tab.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -297,21 +328,33 @@ $('#input-mode-note').textContent = t('Example translation shown; the model eval
 $('#batch-message').textContent = t('Up to 100 rows · comma-separated columns · quoted fields supported');
 $('#custom-title').addEventListener('click', () => {
   sampleSource = null; lastResult = null; titleInput.readOnly = false; titleInput.value = '';
+  titleInput.lang = 'es';
+  announcement.textContent = '';
   $('#input-mode-note').textContent = t('Enter the original Spanish title as published; the model uses Spanish text.');
   $('#custom-title').hidden = true; updateCount(); titleInput.focus();
-  resultBox.className = 'empty-state'; resultBox.replaceChildren(element('h3', 'Enter a Spanish title'), element('p', 'Type or paste a title to find categories.'));
+  singleMessage('Enter a Spanish title', 'Type or paste a title to find categories.');
 });
 titleInput.addEventListener('input', () => {
-  updateCount(); lastResult = null;
-  resultBox.className = 'empty-state';
-  resultBox.replaceChildren(element('h3', 'The title changed'), element('p', 'Find categories again to review this text.'));
+  updateCount();
+  if (lastResult) {
+    singleMessage('The title changed', 'Find categories again to review this text.');
+    announcement.textContent = t('Find categories again to review this text.');
+  } else if (singleHint[0] === 'Enter a title' && titleInput.value.trim()) {
+    singleMessage('Enter a Spanish title', 'Type or paste a title to find categories.');
+    announcement.textContent = '';
+  }
 });
-analyzeButton.addEventListener('click', runSingle);
-document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', () => {
+analyzeButton.addEventListener('click', () => runSingle(true));
+document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', event => {
   if ($('#panel-single').hidden) $('#tab-single').click();
   sampleSource = button.dataset.example; titleInput.value = language === 'es' ? sampleSource : button.dataset.english; titleInput.readOnly = true;
+  titleInput.lang = language;
   $('#input-mode-note').textContent = t('Example translation shown; the model evaluates its original Spanish title.');
-  $('#custom-title').hidden = false; updateCount(); if (model) runSingle();
+  $('#custom-title').hidden = false; updateCount();
+  if (model) {
+    event.preventDefault();
+    runSingle(true);
+  }
 }));
 
 // RFC 4180-style comma-separated input, including quoted commas and newlines.
@@ -347,46 +390,131 @@ function progress() {
   $('#batch-progress').textContent = language === 'es' ? `${decided} de ${batch.length} filas con decisión` : `${decided} of ${batch.length} rows have a decision`;
 }
 function makeOption(value, text) { const option = document.createElement('option'); option.value = value; option.textContent = t(text); return option; }
-function renderBatch() {
-  const body = $('#batch-body'); body.replaceChildren();
-  batch.forEach(row => {
-    const tr = element('tr'); const title = element('td');
-    const titleText = element('span'); titleText.textContent = row.title || t('(Empty title)'); title.append(titleText);
-    const identity = element('span', undefined, 'row-identity');
-    identity.textContent = `${t('Source row')} ${row.sourceRow}${row.sourceId ? ` · ID ${row.sourceId}` : ''}`;
-    title.append(identity);
-    if (row.error) title.append(element('span', row.error, 'row-warning'));
-    const alternatives = element('td');
-    if (row.result) {
-      const summary = element('span', row.result.status === 'review' ? 'Manual review' : 'Suggestion available', 'row-warning'); alternatives.append(summary);
-      const terms = noticeTerms(row.title);
-      row.result.alternatives.forEach(category => {
-        const alternative = element('div', undefined, 'batch-alternative');
-        alternative.dataset.categoryCode = category.code;
-        alternative.append(element('div', `${category.code} · ${categoryLabel(category)}`), tenderSource(category.code, terms));
-        alternatives.append(alternative);
-      });
-      if (!row.result.alternatives.length) alternatives.append(element('div', 'No alternatives'));
-    } else alternatives.textContent = t('No alternatives');
-    const decision = element('td'); const select = document.createElement('select'); select.setAttribute('aria-label', language === 'es' ? `Decisión para la fila ${row.sourceRow}` : `Decision for row ${row.sourceRow}`);
-    select.append(makeOption('', 'Pending'));
-    row.result?.alternatives.forEach(category => select.append(makeOption(category.code, `${category.code} · ${categoryLabel(category)}`)));
-    select.append(makeOption('other', 'None of these / manual review'));
-    const other = document.createElement('input'); other.className = 'other-input'; other.placeholder = t('Other category or note (optional)'); other.maxLength = 500; other.hidden = true; other.setAttribute('aria-label', language === 'es' ? `Otra categoría o nota para la fila ${row.sourceRow}` : `Other category or note for row ${row.sourceRow}`);
-    select.value = row.decision; other.value = row.note; other.hidden = row.decision !== 'other';
-    select.addEventListener('change', () => { row.decision = select.value; other.hidden = select.value !== 'other'; progress(); });
-    other.addEventListener('input', () => { row.note = other.value; });
-    decision.append(select, other); tr.append(title, alternatives, decision); body.append(tr);
+// Give input, paint and newer uploads a turn during large reviews.
+async function forEachInSlices(items, isCurrent, visit, { paintRows = false } = {}) {
+  let deadline = performance.now() + 8;
+  for (let index = 0; index < items.length; index++) {
+    if (!isCurrent()) return false;
+    visit(items[index], index);
+    // Inserting rows also costs layout and paint time after JavaScript yields.
+    const frameFull = paintRows && (index + 1) % 10 === 0;
+    if (index + 1 < items.length && (performance.now() >= deadline || frameFull)) {
+      if (paintRows && !document.hidden) await new Promise(requestAnimationFrame);
+      else if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+      else await new Promise(resolve => setTimeout(resolve, 0));
+      deadline = performance.now() + 8;
+    }
+  }
+  return true;
+}
+
+function batchCell(label) {
+  const cell = element('td');
+  cell.setAttribute('role', 'cell');
+  const caption = element('span', label, 'mobile-cell-label');
+  caption.setAttribute('aria-hidden', 'true');
+  cell.append(caption);
+  return cell;
+}
+function batchRow(row) {
+  const tr = element('tr');
+  tr.setAttribute('role', 'row');
+  const title = batchCell('Title');
+  const titleText = element('span');
+  titleText.textContent = row.title || t('(Empty title)');
+  if (row.title) titleText.lang = 'es';
+  title.append(titleText);
+  const identity = element('span', undefined, 'row-identity');
+  identity.textContent = `${t('Source row')} ${row.sourceRow}${row.sourceId ? ` · ID ${row.sourceId}` : ''}`;
+  title.append(identity);
+  if (row.error) title.append(element('span', row.error, 'row-warning'));
+  const alternatives = batchCell('Model alternatives');
+  if (row.result) {
+    const summary = element('span', row.result.status === 'review' ? 'Manual review' : 'Suggestion available', 'row-warning'); alternatives.append(summary);
+    const terms = noticeTerms(row.title);
+    row.result.alternatives.forEach(category => {
+      const alternative = element('div', undefined, 'batch-alternative');
+      alternative.dataset.categoryCode = category.code;
+      alternative.append(element('div', `${category.code} · ${categoryLabel(category)}`), tenderSource(category.code, terms));
+      alternatives.append(alternative);
+    });
+    if (!row.result.alternatives.length) alternatives.append(element('div', 'No alternatives'));
+  } else alternatives.append(element('div', 'No alternatives'));
+  const decision = batchCell('Review decision');
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', language === 'es' ? `Decisión para la fila ${row.sourceRow}` : `Decision for row ${row.sourceRow}`);
+  select.append(makeOption('', 'Pending'));
+  row.result?.alternatives.forEach(category => select.append(makeOption(category.code, `${category.code} · ${categoryLabel(category)}`)));
+  select.append(makeOption('other', 'None of these / manual review'));
+  const other = document.createElement('input');
+  other.className = 'other-input';
+  other.placeholder = t('Other category or note (optional)');
+  other.maxLength = 500;
+  other.setAttribute('aria-label', language === 'es' ? `Otra categoría o nota para la fila ${row.sourceRow}` : `Other category or note for row ${row.sourceRow}`);
+  select.value = row.decision;
+  other.value = row.note;
+  other.hidden = row.decision !== 'other';
+  select.addEventListener('change', () => {
+    row.decision = select.value;
+    other.hidden = select.value !== 'other';
+    progress();
   });
-  $('#batch-results').hidden = false; progress();
+  other.addEventListener('input', () => { row.note = other.value; });
+  decision.append(select, other);
+  tr.append(title, alternatives, decision);
+  return tr;
+}
+
+let batchNeedsRender = false;
+let renderVersion = 0;
+function invalidateBatch() {
+  renderVersion++;
+  batchNeedsRender = true;
+  renderBatchIfNeeded();
+}
+async function renderBatchIfNeeded() {
+  const panel = $('#panel-batch');
+  if (!batchNeedsRender || panel.hidden || !batch.length) return;
+  const version = renderVersion;
+  batchNeedsRender = false;
+  const body = $('#batch-body');
+  body.replaceChildren();
+  $('#batch-results').hidden = false;
+  progress();
+  const complete = await forEachInSlices(batch,
+    () => version === renderVersion && !panel.hidden,
+    row => body.append(batchRow(row)), { paintRows: true });
+  if (!complete && version === renderVersion) batchNeedsRender = true;
 }
 let latestUpload = 0;
-$('#csv-file').addEventListener('change', async event => {
-  const file = event.target.files[0]; event.target.value = '';
+function showQueuedFile() {
+  if (modelState === 'failed') {
+    batchMessage('Your file is queued. Retry loading the model to review it.', true);
+  } else {
+    batchMessage('Your file is queued and will be reviewed when the model is ready.');
+  }
+}
+
+$('#csv-file').addEventListener('change', event => {
+  const file = event.target.files[0];
+  event.target.value = '';
   if (!file) return;
-  const uploadId = ++latestUpload;
-  if (!model) { batchMessage('The model is not available yet. Reload the page and try again.', true); return; }
-  if (file.size > 1024 * 1024) { batchMessage('The file exceeds 1 MB. Choose a smaller file.', true); return; }
+  latestUpload++;
+  queuedFile = null;
+  if (file.size > 1024 * 1024) {
+    batchMessage('The file exceeds 1 MB. Choose a smaller file.', true);
+    return;
+  }
+  queuedFile = file;
+  if (model) reviewQueuedFile();
+  else showQueuedFile();
+});
+
+async function reviewQueuedFile() {
+  const file = queuedFile;
+  queuedFile = null;
+  const uploadId = latestUpload;
+  batchMessage('Reading and reviewing the CSV…');
   try {
     const bytes = await file.arrayBuffer();
     if (uploadId !== latestUpload) return;
@@ -403,15 +531,24 @@ $('#csv-file').addEventListener('change', async event => {
     if (idIndexes.length > 1) throw new Error('The CSV must contain at most one id column.');
     if (rows.length > 100) throw new Error('The file exceeds the 100-row limit.');
     if (rows.some(row => row.length !== header.length)) throw new Error('Every row must have the same number of columns as the header.');
-    batch = rows.map((row, index) => {
+    const reviewed = [];
+    const complete = await forEachInSlices(rows, () => uploadId === latestUpload, (row, index) => {
       const title = row[indexes[0]].trim();
       const error = !title ? 'Empty title: manual review required.' : title.length > 2000 ? 'Title exceeds 2,000 characters: manual review required.' : '';
-      return {title, sourceRow: index + 2, sourceId: idIndexes.length ? row[idIndexes[0]] : '', error, result: error ? null : suggest(model, title), decision: '', note: ''};
+      reviewed.push({
+        title, sourceRow: index + 2, sourceId: idIndexes.length ? row[idIndexes[0]] : '',
+        error, result: error ? null : suggest(model, title), decision: '', note: '',
+      });
     });
+    if (!complete || uploadId !== latestUpload) return;
+    batch = reviewed;
     batchMessage(() => language === 'es' ? `${batch.length} ${batch.length === 1 ? 'fila cargada' : 'filas cargadas'}. Ninguna decisión está seleccionada por defecto.` : `${batch.length} ${batch.length === 1 ? 'row loaded' : 'rows loaded'}. No decision is selected by default.`);
-    renderBatch();
-  } catch (error) { if (uploadId === latestUpload) batchMessage(() => `${t('Could not read the CSV.')} ${t(error.message)} ${t('The previous review has been preserved.')}`, true); }
-});
+    invalidateBatch();
+  } catch (error) {
+    if (uploadId === latestUpload) batchMessage(() =>
+      `${t('Could not read the CSV.')} ${t(error.message)} ${t('The previous review has been preserved.')}`, true);
+  }
+}
 function csvCell(value) {
   // Protect spreadsheet users from formula injection, while preserving displayed text.
   let text = String(value ?? '');
@@ -430,41 +567,81 @@ $('#export-csv').addEventListener('click', () => {
 });
 $('#language-es').addEventListener('click', () => switchLanguage('es'));
 $('#language-en').addEventListener('click', () => switchLanguage('en'));
-try {
-  model = await loadModel();
-  status.innerHTML = `<span class="status-dot"></span>${t('Model available')}`; analyzeButton.disabled = false; runSingle();
-} catch (error) {
-  console.error('Could not load the model:', error);
-  status.classList.add('error'); status.innerHTML = `<span class="status-dot"></span>${t('Model unavailable')}`;
-  resultBox.className = 'empty-state'; resultBox.replaceChildren(element('h3', 'Could not load the model'), element('p', 'Reload the page. If the problem persists, review the tender manually.'));
+function updateModelStatus() {
+  const failed = modelState === 'failed' || modelState === 'unsupported';
+  const label = failed ? 'Model unavailable' : modelState === 'ready' ? 'Model available' : 'Loading model';
+  status.classList.toggle('error', failed);
+  status.replaceChildren(element('span', undefined, 'status-dot'), document.createTextNode(t(label)));
+  retryButton.hidden = modelState !== 'failed';
+  retryButton.textContent = t('Retry loading the model');
+  analyzeButton.disabled = modelState !== 'ready';
 }
+
+async function startModel() {
+  if (modelState === 'loading' || modelState === 'ready') return;
+  if (modelState === 'failed') {
+    singleMessage('Your review starts here', 'Enter a title to see up to three possible categories. You can always choose another option.');
+    if (document.activeElement === retryButton) {
+      status.tabIndex = -1;
+      status.focus();
+    }
+  }
+  modelState = 'loading';
+  updateModelStatus();
+  if (queuedFile) showQueuedFile();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 90000);
+  try {
+    model = await loadModel(undefined, { signal: controller.signal });
+  } catch (error) {
+    modelState = error.code === 'MODEL_GZIP_UNSUPPORTED' ? 'unsupported' : 'failed';
+    updateModelStatus();
+    singleMessage('Could not load the model', modelState === 'unsupported'
+      ? 'Open the reviewer in a browser that supports gzip decompression.'
+      : 'Check your connection and retry loading the model.');
+    if (modelState === 'unsupported') {
+      queuedFile = null;
+      $('#csv-file').disabled = true;
+      batchMessage('Open the reviewer in a browser that supports gzip decompression.', true);
+    } else if (queuedFile) {
+      showQueuedFile();
+    }
+    return;
+  } finally {
+    clearTimeout(timeout);
+  }
+  modelState = 'ready';
+  updateModelStatus();
+  if (sampleSource !== null) runSingle();
+  else singleMessage('Enter a Spanish title', 'Type or paste a title to find categories.');
+  if (queuedFile) reviewQueuedFile();
+}
+retryButton.addEventListener('click', startModel);
+startModel();
 
 function switchLanguage(next) {
   if (language === next) return;
-  const oldHeading = resultBox.querySelector('h3')?.textContent;
-  const oldParagraph = resultBox.querySelector('p')?.textContent;
-  const fromSpanish = text => Object.entries(translations).find(([, value]) => value === text)?.[0] ?? text;
   const selected = resultBox.querySelector('input[name="decision"]:checked')?.value;
   const note = $('#single-other-text')?.value ?? '';
   language = next;
   try { localStorage.setItem('compras-py-language', language); } catch { /* Preference is optional. */ }
   translateStatic();
+  announcement.textContent = '';
   if (sampleSource !== null) {
     const sampleButton = [...document.querySelectorAll('[data-example]')].find(button => button.dataset.example === sampleSource);
     titleInput.value = language === 'es' ? sampleSource : sampleButton.dataset.english;
+    titleInput.lang = language;
   }
   $('#input-mode-note').textContent = t(sampleSource !== null ? 'Example translation shown; the model evaluates its original Spanish title.' : 'Enter the original Spanish title as published; the model uses Spanish text.');
   updateCount();
-  if (model) status.innerHTML = `<span class="status-dot"></span>${t('Model available')}`;
-  else if (status.classList.contains('error')) status.innerHTML = `<span class="status-dot"></span>${t('Model unavailable')}`;
-  else status.innerHTML = `<span class="status-dot"></span>${t('Loading model')}`;
+  updateModelStatus();
   if (lastResult) {
     renderSingle(lastResult);
     if (selected) { const input = [...resultBox.querySelectorAll('input[name="decision"]')].find(item => item.value === selected); if (input) input.checked = true; updateSingleDecision(); }
     if ($('#single-other-text')) $('#single-other-text').value = note;
-  } else if (oldHeading) {
-    resultBox.replaceChildren(element('h3', next === 'en' ? fromSpanish(oldHeading) : oldHeading), element('p', next === 'en' ? fromSpanish(oldParagraph) : oldParagraph));
+  } else {
+    singleMessage(...singleHint);
   }
-  if (batch.length) renderBatch();
+  if (batch.length) invalidateBatch();
   showBatchMessage();
 }

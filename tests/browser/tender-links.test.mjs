@@ -9,7 +9,7 @@ const chromiumPath = process.env.CHROMIUM_PATH || undefined;
 const indexUrl = new URL('../../site/assets/tender-notices.json', import.meta.url);
 const index = JSON.parse(await readFile(indexUrl, 'utf8'));
 const notices = index.notices;
-const modelUrl = new URL('../../site/assets/model.json.gz', import.meta.url);
+const modelUrl = new URL('../../data/model.json.gz', import.meta.url);
 const model = JSON.parse(gunzipSync(await readFile(modelUrl)).toString('utf8'));
 const supportedCodes = model.categories.map((category) => category.code);
 const officialUrl = /^https:\/\/www\.contrataciones\.gov\.py\/licitaciones\/convocatoria\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\.html$/i;
@@ -35,6 +35,8 @@ async function verifyLinks(options, language) {
     assert.ok(record, `category ${code} URL should match its indexed source record`);
     const linkText = await link.innerText();
     assert.ok(linkText.includes(record.title), `category ${code} link should retain the original Spanish tender title`);
+    assert.equal(await link.locator('[lang="es"]').count(), 1, `category ${code} source title should retain its Spanish language marking`);
+    assert.equal(await link.locator('[lang="es"]').innerText(), record.title, `category ${code} source title should stay untranslated in ${language}`);
     assert.equal(await link.getAttribute('target'), '_blank');
     const rel = (await link.getAttribute('rel')).split(/\s+/);
     assert.ok(rel.includes('noopener'));

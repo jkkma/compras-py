@@ -1,15 +1,13 @@
-"""Fit the fixed CPU baseline and export a browser-compatible model."""
+"""Fit the fixed CPU baseline and export the Float64 evaluation model."""
 
 from __future__ import annotations
 
 import argparse
 from collections import Counter
 import csv
-import gzip
 import hashlib
 import json
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -21,6 +19,7 @@ from .data import Tender, read_categories, read_tenders
 from .model import (
     CLASSES, MODEL_PATH, OTHER, SCHEMA_VERSION, START, SUPPORTED_CODES, THRESHOLD,
     THRESHOLD_START, Model, encode_f64, load_model, prepare_model, preprocess_title,
+    write_gzip_artifact,
 )
 
 
@@ -93,17 +92,7 @@ def export_payload(pipeline: Pipeline, rows: list[Tender], categories: dict) -> 
 
 
 def write_model(output: Path, payload: dict):
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=output.parent, prefix=f".{output.name}.", delete=False) as file:
-        path = Path(file.name)
-        try:
-            with gzip.GzipFile(filename="", mode="wb", fileobj=file, mtime=0, compresslevel=9) as stream:
-                stream.write(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode())
-            file.close()
-            path.chmod(0o644)
-            path.replace(output)
-        finally:
-            path.unlink(missing_ok=True)
+    write_gzip_artifact(output, json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode())
 
 
 def verify_refit(model: Model, reference: Model) -> None:

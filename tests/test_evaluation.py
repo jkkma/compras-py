@@ -12,7 +12,7 @@ from compras_py.evaluate import (
     evaluate, keyword_prediction, known_threshold, model_benchmark, novel_titles, title_key,
     verify_evaluation_artifacts, wilson_interval,
 )
-from compras_py.model import OTHER
+from compras_py.model import MODEL_PATH, OTHER
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +45,7 @@ class EvaluationPolicyTest(unittest.TestCase):
                 writer.writerows(training)
                 for identifier, date in [("repeat-q1", "2026-01-01"), ("repeat-q2", "2026-04-01")]:
                     writer.writerow(dict(training[0], group_id=identifier, date=date, release_date=date))
-            report = evaluate(data, ROOT / "site/assets/model.json.gz", ROOT / "data/categories.csv", "q2")
+            report = evaluate(data, ROOT / MODEL_PATH, ROOT / "data/categories.csv", "q2")
         self.assertEqual(1, report["full_stream"]["rows"])
         self.assertIsNone(report["threshold_selection"]["selected"])
         self.assertEqual(0, report["threshold_selection"]["eligible_rows"])
@@ -85,7 +85,7 @@ class EvaluationPolicyTest(unittest.TestCase):
     def test_evaluation_rejects_model_that_differs_from_pinned_artifact(self):
         with tempfile.TemporaryDirectory() as directory:
             model = Path(directory) / "model.json.gz"
-            shutil.copyfile(ROOT / "site/assets/model.json.gz", model)
+            shutil.copyfile(ROOT / MODEL_PATH, model)
             data = ROOT / "data/tenders.csv.gz"
             categories = ROOT / "data/categories.csv"
             verify_evaluation_artifacts(data, categories, model)

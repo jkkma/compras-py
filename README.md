@@ -48,7 +48,7 @@ make reproduce
 make test
 ```
 
-`make reproduce` refits a model in a temporary directory and compares it with the included model, then verifies the pinned artifacts and recreates and checks the development and final reports. To train a new model separately, run `python -m compras_py.train --output /tmp/model.json.gz`. Explore the [Python training code](src/compras_py/train.py), [browser inference](site/inference.mjs), and [browser review and export tests](tests/browser/reviewer.test.mjs).
+`make reproduce` checks the refit against the pinned Float64 model in `data/model.json.gz`, verifies the compact browser export, and recreates the development and final reports. Run `make browser-model` to rebuild the browser export from the pinned model. Train a separate model with `python -m compras_py.train --output /tmp/model.json.gz`. [Python training code](src/compras_py/train.py) · [Browser inference](site/inference.mjs) · [Browser tests](tests/browser/reviewer.test.mjs)
 
 ## Data and attribution
 

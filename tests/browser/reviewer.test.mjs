@@ -160,7 +160,7 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   assert.deepEqual(writes, []);
 });
 
-test('language remains responsive while the model loads', async (t) => {
+test('the latest CSV selection is reviewed after a delayed model loads', async (t) => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -168,21 +168,41 @@ test('language remains responsive while the model loads', async (t) => {
   let modelRequested;
   const gate = new Promise(resolve => { releaseModel = resolve; });
   const requested = new Promise(resolve => { modelRequested = resolve; });
-  await page.route('**/assets/model.json.gz', async route => {
+  await page.route('**/assets/model.f32.bin.gz', async route => {
     modelRequested();
     await gate;
     await route.continue();
   });
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await requested;
+  assert.match(await page.locator('#model-status').innerText(), /Cargando modelo/);
+  assert.equal(await page.locator('#analyze').isDisabled(), true);
+  await page.locator('#tab-batch').click();
+  const upload = page.locator('#csv-file');
+  await upload.setInputFiles({
+    name: 'first.csv', mimeType: 'text/csv',
+    buffer: Buffer.from('title,id\r\nOLDER-QUEUED-TITLE,old\r\n'),
+  });
+  assert.match(await page.locator('#batch-message').innerText(), /en espera/);
+  await upload.setInputFiles({
+    name: 'latest.csv', mimeType: 'text/csv',
+    buffer: Buffer.from('title,id\r\nLATEST-QUEUED-ONE,new-1\r\nLATEST-QUEUED-TWO,new-2\r\n'),
+  });
+  assert.equal(await page.locator('#batch-body tr').count(), 0);
   await page.locator('#language-en').click();
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.match(await page.locator('#model-status').innerText(), /Loading model/);
+  assert.match(await page.locator('#batch-message').innerText(), /queued/i);
   releaseModel();
   await page.getByText('Model available', { exact: true }).waitFor();
   assert.equal(await page.locator('#language-en').getAttribute('aria-pressed'), 'true');
-  assert.match(await page.locator('#title-input').inputValue(), /Purchase of fuel/);
-  assert.match(await page.locator('#single-result').innerText(), /Options to review/);
+  await page.waitForFunction(() => document.querySelectorAll('#batch-body tr').length === 2
+    && document.querySelector('#batch-body').innerText.includes('LATEST-QUEUED-ONE'));
+  assert.equal(await page.locator('#batch-body tr').count(), 2);
+  assert.match(await page.locator('#batch-body').innerText(), /LATEST-QUEUED-TWO/);
+  assert.doesNotMatch(await page.locator('#batch-body').innerText(), /OLDER-QUEUED-TITLE/);
+  assert.match(await page.locator('#batch-body').innerText(), /ID new-1/);
+  assert.match(await page.locator('#batch-body').innerText(), /ID new-2/);
 });
 
 test('CSV identity, strict UTF-8, and keyboard focus', async (t) => {

@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta name="text-scale" content="scale"/>
 <meta content="compras-py · Revisión de categorías" property="og:title"/>
 <meta content="Explorá categorías de la DNCP para un título de convocatoria y tomá la decisión con información." property="og:description"/>
 <meta content="website" property="og:type"/>
@@ -12,10 +13,12 @@
 <meta content="#ffffff" name="theme-color"/>
 <meta content="Una herramienta independiente para revisar categorías de licitaciones públicas de Paraguay." name="description"/>
 <title>
-   compras-py · Procurement category reviewer
+   compras-py · Revisión de categorías
   </title>
+<link rel="canonical" href="https://jkkma.github.io/compras-py/"/>
 <link href="favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="style.css" rel="stylesheet"/>
+<noscript><style>#model-status, .workspace { display: none !important; }</style></noscript>
 </head>
 <body>
 <header class="topbar">
@@ -25,8 +28,8 @@
     </a>
 <nav aria-label="Navegación principal">
 <div aria-label="Idioma" class="language-switch" role="group">
-<button aria-pressed="true" id="language-es" type="button">Español</button>
-<button aria-pressed="false" id="language-en" type="button">English</button>
+<button aria-pressed="true" id="language-es" lang="es" type="button">Español</button>
+<button aria-pressed="false" id="language-en" lang="en" type="button">English</button>
 </div>
 <a href="#how-it-works">
       Cómo funciona
@@ -93,12 +96,16 @@
         Revisá una convocatoria o trabajá con un archivo pequeño.
        </p>
 </div>
+<div class="model-controls">
 <span class="status" id="model-status" role="status">
 <span class="status-dot">
 </span>
        Cargando modelo
       </span>
+<button class="retry-model" id="retry-model" type="button" hidden>Reintentar la carga del modelo</button>
 </div>
+</div>
+<noscript><p class="no-js-note">El revisor necesita JavaScript para cargar el modelo y analizar títulos. Activá JavaScript y volvé a cargar la página para usarlo.</p></noscript>
 <div class="workspace">
 <div aria-label="Modo de revisión" class="tabs" role="tablist">
 <button aria-controls="panel-single" aria-selected="true" id="tab-single" role="tab" tabindex="0">
@@ -173,7 +180,8 @@
           </span>
           REVISAR Y DECIDIR
          </div>
-<div aria-live="polite" class="empty-state" id="single-result" tabindex="-1">
+<div class="visually-hidden" id="single-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="empty-state" id="single-result" tabindex="-1">
 <div aria-hidden="true" class="empty-icon">
            ✳
           </div>
@@ -249,21 +257,21 @@
          Cada fila exportada incluye el número de registro del CSV original (el encabezado es 1) y la columna id, si existe. Las demás columnas originales no se exportan. Las filas sin decisión quedan pendientes. Elegí «Ninguna de estas» para indicar otra categoría o revisión manual.
         </p>
 <div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th scope="col">
+<table role="table">
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">
              Título
             </th>
-<th scope="col">
+<th role="columnheader" scope="col">
              Alternativas del modelo
             </th>
-<th scope="col">
+<th role="columnheader" scope="col">
              Decisión de revisión
             </th>
 </tr>
 </thead>
-<tbody id="batch-body">
+<tbody id="batch-body" role="rowgroup">
 </tbody>
 </table>
 </div>

@@ -11,6 +11,7 @@ import math
 from pathlib import Path
 import re
 import sys
+from tempfile import NamedTemporaryFile
 from unicodedata import normalize
 from array import array
 import zlib
@@ -30,7 +31,7 @@ FINAL_STOP = "2026-10-01"
 THRESHOLD = 0.78
 TARGET_ACCURACY = 0.95
 MINIMUM_ACCEPTED = 50
-MODEL_PATH = Path("site/assets/model.json.gz")
+MODEL_PATH = Path("data/model.json.gz")
 SCHEMA_VERSION = 2
 
 WORD_TOKEN = re.compile(r"\b\w\w+\b")
@@ -173,6 +174,20 @@ def load_model(path: Path = MODEL_PATH) -> Model:
         raise ValueError(f"{path}: missing model field {error.args[0]!r}") from error
     except (EOFError, OverflowError, TypeError, ValueError, zlib.error) as error:
         raise ValueError(f"{path}: invalid model ({error})") from error
+
+
+def write_gzip_artifact(path: Path, payload: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", delete=False) as file:
+        temporary = Path(file.name)
+        try:
+            with gzip.GzipFile(filename="", mode="wb", fileobj=file, mtime=0, compresslevel=9) as stream:
+                stream.write(payload)
+            file.close()
+            temporary.chmod(0o644)
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
 def suggest(model: Model, title: str) -> dict:
