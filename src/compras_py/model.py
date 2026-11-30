@@ -11,7 +11,9 @@ import math
 from pathlib import Path
 import re
 import sys
+from unicodedata import normalize
 from array import array
+import zlib
 
 
 SUPPORTED_CODES = (
@@ -29,9 +31,13 @@ THRESHOLD = 0.78
 TARGET_ACCURACY = 0.95
 MINIMUM_ACCEPTED = 50
 MODEL_PATH = Path("site/assets/model.json.gz")
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 WORD_TOKEN = re.compile(r"\b\w\w+\b")
+
+
+def preprocess_title(title: str) -> str:
+    return normalize("NFC", title).lower()
 
 
 def _word_terms(text: str):
@@ -95,11 +101,12 @@ class Model:
     vocabularies: tuple[Vocabulary, ...]
     intercept: tuple[float, ...]
     coefficients: array
+    schema: int = 1
 
     def scores(self, title: str) -> tuple[tuple[float, ...], bool]:
         """Apply the exact fitted TF-IDF, multinomial linear layer and softmax."""
         logits = list(self.intercept)
-        text = title.lower()
+        text = preprocess_title(title) if self.schema >= 2 else title.lower()
         offset = 0
         has_features = False
         for vocabulary in self.vocabularies:
@@ -117,14 +124,25 @@ class Model:
 
 
 def prepare_model(payload: dict) -> Model:
-    if payload.get("schema") != SCHEMA_VERSION or payload.get("classes") != list(CLASSES):
+    if not isinstance(payload, dict):
+        raise ValueError("Expected a model object")
+    schema = payload.get("schema")
+    if type(schema) is not int or schema not in (1, SCHEMA_VERSION) or payload.get("classes") != list(CLASSES):
         raise ValueError("Unsupported model format")
-    if payload.get("threshold") != THRESHOLD or not isinstance(payload.get("version"), str):
+    if (
+        payload.get("threshold") != THRESHOLD
+        or not isinstance(payload.get("version"), str)
+        or not payload["version"]
+        or not isinstance(payload.get("training_sha256"), str)
+    ):
         raise ValueError("Unexpected model configuration")
-    labels = {entry["code"]: entry["label"] for entry in payload["categories"]}
-    if list(labels) != list(SUPPORTED_CODES) or any(not label for label in labels.values()):
+    categories = payload["categories"]
+    labels = {entry["code"]: entry["label"] for entry in categories}
+    if [entry["code"] for entry in categories] != list(SUPPORTED_CODES) or any(
+        not isinstance(label, str) or not label for label in labels.values()
+    ):
         raise ValueError("Unexpected model categories")
-    source_labels = {entry["code"]: entry.get("label_es", entry["label"]) for entry in payload["categories"]}
+    source_labels = {entry["code"]: entry.get("label_es", entry["label"]) for entry in categories}
     if any(not isinstance(label, str) or not label for label in source_labels.values()):
         raise ValueError("Invalid Spanish source labels in model")
     vocabularies = []
@@ -143,12 +161,18 @@ def prepare_model(payload: dict) -> Model:
         payload["version"], payload["training_sha256"], payload["threshold"], labels, source_labels,
         tuple(vocabularies), intercept,
         _decode_f64(payload["coefficients"], feature_count * len(CLASSES)),
+        schema=schema,
     )
 
 
 def load_model(path: Path = MODEL_PATH) -> Model:
-    with gzip.open(path, "rt", encoding="utf-8") as stream:
-        return prepare_model(json.load(stream))
+    try:
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            return prepare_model(json.load(stream))
+    except KeyError as error:
+        raise ValueError(f"{path}: missing model field {error.args[0]!r}") from error
+    except (EOFError, OverflowError, TypeError, ValueError, zlib.error) as error:
+        raise ValueError(f"{path}: invalid model ({error})") from error
 
 
 def suggest(model: Model, title: str) -> dict:

@@ -1,3 +1,5 @@
+import csv
+import gzip
 from pathlib import Path
 import shutil
 import tempfile
@@ -5,9 +7,10 @@ import unittest
 
 import numpy as np
 
-from compras_py.data import DataError, Tender
+from compras_py.data import DataError, TENDER_FIELDS, Tender
 from compras_py.evaluate import (
-    keyword_prediction, known_threshold, novel_titles, title_key, verify_evaluation_artifacts, wilson_interval,
+    evaluate, keyword_prediction, known_threshold, model_benchmark, novel_titles, title_key,
+    verify_evaluation_artifacts, wilson_interval,
 )
 from compras_py.model import OTHER
 
@@ -16,6 +19,44 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class EvaluationPolicyTest(unittest.TestCase):
+    def test_shortlist_and_routing_use_their_respective_populations(self):
+        fuel, vehicles, office = "15000000", "25000000", "44000000"
+        truth = np.array([fuel, fuel, OTHER, vehicles])
+        predicted = np.array([OTHER, fuel, fuel, vehicles])
+        accepted = np.array([False, True, False, True])
+        ranked = np.array([[fuel, vehicles, office], [fuel, office, vehicles],
+                           [fuel, vehicles, office], [vehicles, office, fuel]])
+        metrics = model_benchmark(truth, predicted, accepted, ranked)
+        self.assertEqual(3, metrics["in_scope"]["top1_correct"])
+        self.assertEqual(3, metrics["in_scope"]["top3_correct"])
+        self.assertEqual(2, metrics["classification_correct"])
+        fuel_routes = metrics["by_suggested_class"][fuel]
+        self.assertEqual((1, 1, 0.5), (fuel_routes["accepted"], fuel_routes["manual_review"], fuel_routes["coverage"]))
+        self.assertIsNone(metrics["by_suggested_class"][office]["coverage"])
+
+    def test_report_survives_quarters_with_only_previously_seen_titles(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = Path(directory) / "tenders.csv"
+            with gzip.open(ROOT / "data/tenders.csv.gz", "rt", encoding="utf-8", newline="") as original:
+                training = [row for row in csv.DictReader(original) if row["date"] < "2026-01-01"]
+            with data.open("w", encoding="utf-8", newline="") as stream:
+                writer = csv.DictWriter(stream, fieldnames=TENDER_FIELDS)
+                writer.writeheader()
+                writer.writerows(training)
+                for identifier, date in [("repeat-q1", "2026-01-01"), ("repeat-q2", "2026-04-01")]:
+                    writer.writerow(dict(training[0], group_id=identifier, date=date, release_date=date))
+            report = evaluate(data, ROOT / "site/assets/model.json.gz", ROOT / "data/categories.csv", "q2")
+        self.assertEqual(1, report["full_stream"]["rows"])
+        self.assertIsNone(report["threshold_selection"]["selected"])
+        self.assertEqual(0, report["threshold_selection"]["eligible_rows"])
+        unseen = report["unseen_titles"]
+        self.assertEqual(0, unseen["rows"])
+        self.assertEqual(0, unseen["in_scope"]["top1_correct"])
+        self.assertIsNone(unseen["classification_accuracy"])
+        self.assertIsNone(unseen["macro_f1"])
+        self.assertIsNone(unseen["routing"]["coverage"])
+        self.assertIsNone(unseen["by_class"][OTHER]["precision"])
+
     def test_exact_duplicate_keys_across_windows(self):
         self.assertEqual("adquisicion de cafe", title_key("ADQUISICIÓN--DE CAFÉ • 2025"))
         train = [Tender("pac:1", "2025-01-01", "2025-01-02", "COMPRA DE CAFÉ 2025", "50000000")]

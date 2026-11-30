@@ -215,13 +215,13 @@
           . Cada fila se revisa por separado.
          </p>
 </div>
+<input accept=".csv,text/csv" class="visually-hidden" id="csv-file" type="file"/>
 <label class="upload-button" for="csv-file">
          Elegir archivo CSV
          <span aria-hidden="true">
           ↑
          </span>
 </label>
-<input accept=".csv,text/csv" class="visually-hidden" id="csv-file" type="file"/>
 </div>
 <div class="batch-message" id="batch-message" role="status">
         Hasta 100 filas · columnas separadas por comas · se admiten comillas
@@ -246,7 +246,7 @@
 </button>
 </div>
 <p class="batch-note">
-         Las filas sin decisión se exportan como pendientes. Elegí «Ninguna de estas» para registrar otra categoría o enviarla a revisión manual.
+         Cada fila exportada incluye el número de registro del CSV original (el encabezado es 1) y la columna id, si existe. Las demás columnas originales no se exportan. Las filas sin decisión quedan pendientes. Elegí «Ninguna de estas» para indicar otra categoría o revisión manual.
         </p>
 <div class="table-wrap">
 <table>
@@ -373,13 +373,13 @@
         </span>
 </strong>
 <p>
-        títulos de las nueve categorías tuvieron la categoría correcta entre las tres primeras. Esta medida solo incluye casos dentro del alcance.
+        títulos de las nueve categorías tuvieron su categoría archivada entre las tres primeras. Esta medida solo incluye casos dentro del alcance.
        </p>
 </div>
 <div class="evidence-rule">
 </div>
 <p class="evidence-small">
-       En el flujo completo, 266 de 289 casos que superaron el umbral fueron correctos. Esos 289 representan el 10,6 % de los 2.726 títulos. El resultado quedó por debajo del objetivo de 95 %. La confirmación humana sigue siendo necesaria.
+       En el flujo completo, 269 de 292 casos que superaron el umbral coincidieron con la categoría archivada. Esos 292 representan el 10,7 % de los 2.726 títulos. El resultado quedó por debajo del objetivo de 95 %. La confirmación humana sigue siendo necesaria.
       </p>
 </div>
 </div>

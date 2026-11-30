@@ -7,6 +7,7 @@ import csv
 import json
 from pathlib import Path
 import sys
+from unicodedata import normalize
 
 from .model import MODEL_PATH, Model, load_model, suggest
 
@@ -15,6 +16,7 @@ BATCH_FIELDS = (
     "row", "title", "status", "reason", "suggested_code", "suggested_category",
     "score", "alternatives", "model_version",
 )
+TITLE_HEADERS = {"title", "titulo", "título"}
 
 
 def csv_cell(value: str) -> str:
@@ -23,16 +25,19 @@ def csv_cell(value: str) -> str:
 
 
 def predict_batch(model: Model, infile, outfile):
-    reader = csv.DictReader(infile, strict=True)
-    fields = reader.fieldnames or []
-    title_columns = [field for field in fields if field in ("title", "titulo")]
+    reader = csv.reader(infile, strict=True)
+    fields = next(reader, [])
+    title_columns = [
+        index for index, field in enumerate(fields) if normalize("NFC", field.strip()).lower() in TITLE_HEADERS
+    ]
     if len(title_columns) != 1 or len(fields) != len(set(fields)):
-        raise ValueError("The CSV must have unique headers and one title column (title or titulo).")
+        raise ValueError("The CSV must have unique headers and one title column (title, titulo, or título).")
     title_column = title_columns[0]
 
     output_rows = []
     for index, entry in enumerate(reader, start=2):
-        if None in entry or any(value is None for value in entry.values()):
+        entry = entry or [""]
+        if len(entry) != len(fields):
             raise ValueError(f"Row {index} has the wrong number of columns.")
         title = entry[title_column]
         result = suggest(model, title)
@@ -56,7 +61,7 @@ def main():
     parser.add_argument("title", nargs="?", help="Spanish tender title")
     parser.add_argument(
         "--batch", type=Path, metavar="CSV",
-        help="read titles from a title (or titulo) column and write predictions to standard output",
+        help="read titles from a title, titulo, or título column and write predictions to standard output",
     )
     parser.add_argument("--model", type=Path, default=MODEL_PATH)
     args = parser.parse_args()

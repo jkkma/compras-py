@@ -43,7 +43,7 @@ const translations = {
   "Up to 100 rows · comma-separated columns · quoted fields supported": "Hasta 100 filas · columnas separadas por comas · se admiten comillas",
   "REVIEW EACH ROW": "REVISAR CADA FILA",
   "Download review": "Descargar revisión",
-  "Rows without a decision are exported as pending. Choose “None of these” to record another category or send a row for manual review.": "Las filas sin decisión se exportan como pendientes. Elegí «Ninguna de estas» para registrar otra categoría o enviarla a revisión manual.",
+  "Each exported row includes its original CSV record number (the header is 1) and the id column, if present. Other original columns are not exported. Rows without a decision remain pending. Choose “None of these” to record another category or manual review.": "Cada fila exportada incluye el número de registro del CSV original (el encabezado es 1) y la columna id, si existe. Las demás columnas originales no se exportan. Las filas sin decisión quedan pendientes. Elegí «Ninguna de estas» para indicar otra categoría o revisión manual.",
   "Model alternatives": "Alternativas del modelo",
   "Review decision": "Decisión de revisión",
   "Your work stays in your browser.": "Trabajás en tu navegador.",
@@ -64,7 +64,7 @@ const translations = {
   "The model knows nine categories, not the full catalog. Ambiguous titles or titles outside that set can produce incorrect suggestions.": "El modelo conoce nueve categorías, no todo el catálogo. Los títulos ambiguos o fuera de ese conjunto pueden producir sugerencias incorrectas.",
   "View methodology and code": "Ver metodología y código",
   "RETROSPECTIVE TEST · JUL–SEP 2026": "PRUEBA RETROSPECTIVA · JUL–SEP 2026",
-  "Across the full workflow, 266 of 289 cases above the threshold were correct. Those 289 represent 10.6% of the 2,726 titles. The result fell short of the 95% target. Human confirmation remains necessary.": "En el flujo completo, 266 de 289 casos que superaron el umbral fueron correctos. Esos 289 representan el 10,6 % de los 2.726 títulos. El resultado quedó por debajo del objetivo de 95 %. La confirmación humana sigue siendo necesaria.",
+  "Across the full workflow, 269 of 292 cases above the threshold matched the archived category. Those 292 represent 10.7% of the 2,726 titles. The result fell short of the 95% target. Human confirmation remains necessary.": "En el flujo completo, 269 de 292 casos que superaron el umbral coincidieron con la categoría archivada. Esos 292 representan el 10,7 % de los 2.726 títulos. El resultado quedó por debajo del objetivo de 95 %. La confirmación humana sigue siendo necesaria.",
   "Independent project. Public data from": "Proyecto independiente. Datos públicos de la",
   "Code and methodology ↗": "Código y metodología ↗",
   "Enter a title to continue.": "Ingresá un título para continuar.",
@@ -130,12 +130,15 @@ const translations = {
   "or": "o",
   "Language": "Idioma",
   "Title": "Título",
-  "titles in the nine categories had the correct category among the top three. This measure includes only cases within scope.": "títulos de las nueve categorías tuvieron la categoría correcta entre las tres primeras. Esta medida solo incluye casos dentro del alcance."
+  "Source row": "Fila de origen",
+  "The CSV must contain at most one id column.": "El CSV debe contener como máximo una columna id.",
+  "titles in the nine categories had their archived category among the top three. This measure includes only cases within scope.": "títulos de las nueve categorías tuvieron su categoría archivada entre las tres primeras. Esta medida solo incluye casos dentro del alcance."
 };
 let language = (() => { try { return localStorage.getItem('compras-py-language') === 'en' ? 'en' : 'es'; } catch { return 'es'; } })();
 const t = text => language === 'es' ? (translations[text] ?? text) : text;
 const categoryLabel = category => language === 'es' ? (category.label_es ?? category.label) : category.label;
 let lastResult = null;
+let lastTitle = null;
 const englishFor = text => Object.entries(translations).find(([, value]) => value === text)?.[0] ?? text;
 const staticText = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -267,7 +270,11 @@ function runSingle() {
     resultBox.className = 'empty-state'; resultBox.replaceChildren(element('h3', 'Enter a title'), element('p', 'Type or paste a Spanish title to find categories.'));
     titleInput.focus(); return;
   }
-  try { renderSingle(suggest(model, title)); }
+  if (lastResult && lastTitle === title) return;
+  try {
+    renderSingle(suggest(model, title));
+    lastTitle = title;
+  }
   catch { resultBox.className = 'empty-state'; resultBox.replaceChildren(element('h3', 'Could not analyze the title'), element('p', 'Try again or review the tender manually.')); }
 }
 for (const tab of document.querySelectorAll('[role="tab"]')) {
@@ -342,8 +349,12 @@ function progress() {
 function makeOption(value, text) { const option = document.createElement('option'); option.value = value; option.textContent = t(text); return option; }
 function renderBatch() {
   const body = $('#batch-body'); body.replaceChildren();
-  batch.forEach((row, index) => {
-    const tr = element('tr'); const title = element('td'); title.textContent = row.title || t('(Empty title)');
+  batch.forEach(row => {
+    const tr = element('tr'); const title = element('td');
+    const titleText = element('span'); titleText.textContent = row.title || t('(Empty title)'); title.append(titleText);
+    const identity = element('span', undefined, 'row-identity');
+    identity.textContent = `${t('Source row')} ${row.sourceRow}${row.sourceId ? ` · ID ${row.sourceId}` : ''}`;
+    title.append(identity);
     if (row.error) title.append(element('span', row.error, 'row-warning'));
     const alternatives = element('td');
     if (row.result) {
@@ -357,11 +368,11 @@ function renderBatch() {
       });
       if (!row.result.alternatives.length) alternatives.append(element('div', 'No alternatives'));
     } else alternatives.textContent = t('No alternatives');
-    const decision = element('td'); const select = document.createElement('select'); select.setAttribute('aria-label', language === 'es' ? `Decisión para la fila ${index + 1}` : `Decision for row ${index + 1}`);
+    const decision = element('td'); const select = document.createElement('select'); select.setAttribute('aria-label', language === 'es' ? `Decisión para la fila ${row.sourceRow}` : `Decision for row ${row.sourceRow}`);
     select.append(makeOption('', 'Pending'));
     row.result?.alternatives.forEach(category => select.append(makeOption(category.code, `${category.code} · ${categoryLabel(category)}`)));
     select.append(makeOption('other', 'None of these / manual review'));
-    const other = document.createElement('input'); other.className = 'other-input'; other.placeholder = t('Other category or note (optional)'); other.maxLength = 500; other.hidden = true; other.setAttribute('aria-label', language === 'es' ? `Otra categoría o nota para la fila ${index + 1}` : `Other category or note for row ${index + 1}`);
+    const other = document.createElement('input'); other.className = 'other-input'; other.placeholder = t('Other category or note (optional)'); other.maxLength = 500; other.hidden = true; other.setAttribute('aria-label', language === 'es' ? `Otra categoría o nota para la fila ${row.sourceRow}` : `Other category or note for row ${row.sourceRow}`);
     select.value = row.decision; other.value = row.note; other.hidden = row.decision !== 'other';
     select.addEventListener('change', () => { row.decision = select.value; other.hidden = select.value !== 'other'; progress(); });
     other.addEventListener('input', () => { row.note = other.value; });
@@ -377,20 +388,25 @@ $('#csv-file').addEventListener('change', async event => {
   if (!model) { batchMessage('The model is not available yet. Reload the page and try again.', true); return; }
   if (file.size > 1024 * 1024) { batchMessage('The file exceeds 1 MB. Choose a smaller file.', true); return; }
   try {
-    const text = await file.text();
+    const bytes = await file.arrayBuffer();
     if (uploadId !== latestUpload) return;
-    if (text.includes('\uFFFD')) throw new Error('Save the file with UTF-8 encoding.');
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch { throw new Error('Save the file with UTF-8 encoding.'); }
     const rows = parseCSV(text);
     if (rows.length < 2) throw new Error('The file needs a header row and at least one data row.');
     const header = rows.shift();
-    const indexes = header.map((value, i) => ['titulo', 'título', 'title'].includes(value.trim().toLowerCase()) ? i : -1).filter(i => i >= 0);
+    const normalizedHeader = header.map(value => value.normalize('NFC').trim().toLowerCase());
+    const indexes = normalizedHeader.map((value, i) => ['titulo', 'título', 'title'].includes(value) ? i : -1).filter(i => i >= 0);
     if (indexes.length !== 1) throw new Error('Include exactly one column named titulo, título, or title.');
+    const idIndexes = normalizedHeader.map((value, i) => value === 'id' ? i : -1).filter(i => i >= 0);
+    if (idIndexes.length > 1) throw new Error('The CSV must contain at most one id column.');
     if (rows.length > 100) throw new Error('The file exceeds the 100-row limit.');
     if (rows.some(row => row.length !== header.length)) throw new Error('Every row must have the same number of columns as the header.');
-    batch = rows.map(row => {
+    batch = rows.map((row, index) => {
       const title = row[indexes[0]].trim();
       const error = !title ? 'Empty title: manual review required.' : title.length > 2000 ? 'Title exceeds 2,000 characters: manual review required.' : '';
-      return {title, error, result: error ? null : suggest(model, title), decision: '', note: ''};
+      return {title, sourceRow: index + 2, sourceId: idIndexes.length ? row[idIndexes[0]] : '', error, result: error ? null : suggest(model, title), decision: '', note: ''};
     });
     batchMessage(() => language === 'es' ? `${batch.length} ${batch.length === 1 ? 'fila cargada' : 'filas cargadas'}. Ninguna decisión está seleccionada por defecto.` : `${batch.length} ${batch.length === 1 ? 'row loaded' : 'rows loaded'}. No decision is selected by default.`);
     renderBatch();
@@ -403,15 +419,17 @@ function csvCell(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 $('#export-csv').addEventListener('click', () => {
-  const rows = [['title','model_status','alternative_codes','decision','category_code','category_or_note','model_version']];
+  const rows = [['title','model_status','alternative_codes','decision','category_code','category_or_note','model_version','source_row','source_id']];
   for (const row of batch) {
     const category = row.result?.alternatives.find(item => item.code === row.decision);
-    rows.push([row.title, row.error ? 'invalid_input' : row.result?.status, row.result?.alternatives.map(item => item.code).join(' | ') ?? '', !row.decision ? 'pending' : row.decision === 'other' ? 'none_manual_review' : 'category_selected', category?.code ?? '', row.decision === 'other' ? row.note : category?.label ?? '', row.result?.model_version ?? model.version]);
+    rows.push([row.title, row.error ? 'invalid_input' : row.result?.status, row.result?.alternatives.map(item => item.code).join(' | ') ?? '', !row.decision ? 'pending' : row.decision === 'other' ? 'none_manual_review' : 'category_selected', category?.code ?? '', row.decision === 'other' ? row.note : category?.label ?? '', row.result?.model_version ?? model.version, row.sourceRow, row.sourceId]);
   }
   const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
   const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
   const link = document.createElement('a'); link.href = url; link.download = 'compras-py-review.csv'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+$('#language-es').addEventListener('click', () => switchLanguage('es'));
+$('#language-en').addEventListener('click', () => switchLanguage('en'));
 try {
   model = await loadModel();
   status.innerHTML = `<span class="status-dot"></span>${t('Model available')}`; analyzeButton.disabled = false; runSingle();
@@ -450,5 +468,3 @@ function switchLanguage(next) {
   if (batch.length) renderBatch();
   showBatchMessage();
 }
-$('#language-es').addEventListener('click', () => switchLanguage('es'));
-$('#language-en').addEventListener('click', () => switchLanguage('en'));

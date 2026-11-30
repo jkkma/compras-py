@@ -35,7 +35,7 @@ button,textarea,input,select {
 button {
   cursor: pointer;
 }
-button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,.upload-button:focus-within {
+button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible,#csv-file:focus-visible + .upload-button {
   outline: 3px solid #a5a5a5;
   outline-offset: 3px;
 }
@@ -609,6 +609,13 @@ td:first-child {
 td:nth-child(2) {
   width: 34%;
   color: #6b6b6b;
+}
+.row-identity {
+  display: block;
+  margin-top: 5px;
+  color: #555;
+  font-size: 11px;
+  font-weight: 400;
 }
 .batch-alternative {
   margin-top: 8px;

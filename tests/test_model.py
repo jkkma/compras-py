@@ -1,12 +1,16 @@
 import csv
+import gzip
 from io import StringIO
 import json
 from pathlib import Path
 from shutil import which
 import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from unicodedata import normalize
 import unittest
 
-from compras_py.model import MODEL_PATH, load_model, suggest
+from compras_py.model import CLASSES, MODEL_PATH, SCHEMA_VERSION, THRESHOLD, load_model, suggest
 from compras_py.predict import predict_batch
 
 
@@ -30,8 +34,16 @@ class PredictionTest(unittest.TestCase):
         with self.assertRaisesRegex(TypeError, "The title must be a string"):
             suggest(self.model, None)
 
+    def test_canonically_equivalent_titles_get_the_same_suggestion(self):
+        title = "Adquisición de vehículos"
+        decomposed = normalize("NFD", title)
+        self.assertNotEqual(title, decomposed)
+        prediction = suggest(self.model, title)
+        self.assertEqual("25000000", prediction["suggestion"]["code"])
+        self.assertEqual(prediction, suggest(self.model, decomposed))
+
     def test_batch_preserves_rows_and_disarms_formulas(self):
-        for title_column in ("title", "titulo"):
+        for title_column in ("title", "titulo", " TÍTULO ", normalize("NFD", " TÍTULO ")):
             with self.subTest(title_column=title_column):
                 outfile = StringIO()
                 predict_batch(self.model, StringIO(f'{title_column}\n"Compra de combustibles, gasoil"\n=42\n'), outfile)
@@ -47,12 +59,58 @@ class PredictionTest(unittest.TestCase):
                 self.assertEqual("Compra de combustibles, gasoil", first["title"])
                 self.assertEqual("'=42", second["title"])
 
+    def test_batch_preserves_record_numbers_and_empty_titles(self):
+        infile = StringIO('title\r\n\r\n"Primera línea\r\nSegunda línea"\r\n""\r\nGasoil\r\n')
+        outfile = StringIO()
+        predict_batch(self.model, infile, outfile)
+        output = list(csv.DictReader(StringIO(outfile.getvalue())))
+        self.assertEqual(["2", "3", "4", "5"], [record["row"] for record in output])
+        self.assertEqual(["", "Primera línea\r\nSegunda línea", "", "Gasoil"], [record["title"] for record in output])
+        self.assertEqual(["empty", "empty"], [output[index]["reason"] for index in (0, 2)])
+
     def test_batch_rejects_bad_headers_and_row_shapes(self):
-        for bad_csv in ("description\na\n", "titulo,titulo\na,b\n", "title,titulo\na,b\n", "title\na,b\n"):
+        for bad_csv in ("description\na\n", "titulo,titulo\na,b\n", "title,TÍTULO\na,b\n", "title\na,b\n"):
             outfile = StringIO()
             with self.subTest(bad_csv=bad_csv), self.assertRaises(ValueError):
                 predict_batch(self.model, StringIO(bad_csv), outfile)
             self.assertEqual("", outfile.getvalue())
+
+        outfile = StringIO()
+        with self.assertRaisesRegex(ValueError, "Row 3 has the wrong number of columns"):
+            predict_batch(self.model, StringIO('title\n"a\nb"\nc,d\n'), outfile)
+        self.assertEqual("", outfile.getvalue())
+
+    def test_cli_reports_invalid_custom_artifact(self):
+        with TemporaryDirectory() as directory:
+            artifact = Path(directory) / "partial-model.json.gz"
+            with gzip.open(artifact, "wt", encoding="utf-8") as stream:
+                json.dump({
+                    "schema": SCHEMA_VERSION, "classes": list(CLASSES), "version": "test",
+                    "training_sha256": "0" * 64, "threshold": THRESHOLD,
+                }, stream)
+            result = subprocess.run(
+                [sys.executable, "-m", "compras_py.predict", "--model", str(artifact), "Gasoil"],
+                capture_output=True, text=True,
+            )
+        self.assertEqual(2, result.returncode)
+        self.assertIn("missing model field 'categories'", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_training_rejects_unknown_category(self):
+        with TemporaryDirectory() as directory:
+            data = Path(directory) / "tenders.csv"
+            artifact = Path(directory) / "model.json.gz"
+            data.write_text(
+                "group_id,date,release_date,title,code\n"
+                "example,2025-01-01,2025-01-01,Gasoil,99999999\n", encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, "-m", "compras_py.train", "--data", str(data), "--output", str(artifact)],
+                capture_output=True, text=True,
+            )
+            self.assertFalse(artifact.exists())
+        self.assertEqual(1, result.returncode)
+        self.assertIn("Unknown DNCP categories: 99999999", result.stderr)
 
     @unittest.skipUnless(which("node"), "Node.js verifies browser inference parity")
     def test_browser_and_python_parity(self):
@@ -69,6 +127,8 @@ class PredictionTest(unittest.TestCase):
             "a Ñ 😀",
             "año_2026 井戸 café",
             "𐐀𐐁 4×4",
+            "Adquisición de vehículos",
+            normalize("NFD", "Adquisición de vehículos"),
             "\uFEFF",
             "\t \u00a0",
             "🐘",

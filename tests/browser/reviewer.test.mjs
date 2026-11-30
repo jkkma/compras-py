@@ -51,6 +51,13 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   const singleNote = page.locator('#single-other-text');
   await otherOption.check();
   await singleNote.fill('Consultar el pliego.');
+  await page.locator('#analyze').click();
+  assert.equal(await otherOption.isChecked(), true);
+  assert.equal(await singleNote.inputValue(), 'Consultar el pliego.');
+  await singleResult.locator('input[type=radio]').first().check();
+  await page.locator('#analyze').click();
+  assert.equal(await singleNote.inputValue(), 'Consultar el pliego.');
+  await otherOption.check();
   await spanish.click();
   assert.equal(await otherOption.isChecked(), true);
   assert.equal(await singleNote.inputValue(), 'Consultar el pliego.');
@@ -89,9 +96,12 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   await page.locator('#export-csv').click();
   const download = await downloadEvent;
   const csv = await readFile(await download.path(), 'utf8');
-  assert.match(csv, /"title","model_status","alternative_codes","decision","category_code","category_or_note","model_version"/);
+  assert.match(csv, /"title","model_status","alternative_codes","decision","category_code","category_or_note","model_version","source_row","source_id"/);
   assert.match(csv, /"category_selected","15000000","Fuels, fuel additives, lubricants and anti-corrosion materials"/);
   assert.match(csv, /"none_manual_review","","Confirm the tender documents\."/);
+  assert.match(csv, /"2","1"\r?\n/);
+  assert.match(csv, /"3","2"\r?\n/);
+  assert.match(await page.locator('#batch-body').innerText(), /Source row 2 · ID 1/);
 
   await upload.setInputFiles({
     name: 'without-title.csv',
@@ -148,4 +158,72 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   assert.deepEqual(errors, []);
   assert.deepEqual(writes, []);
+});
+
+test('language remains responsive while the model loads', async (t) => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  let releaseModel;
+  let modelRequested;
+  const gate = new Promise(resolve => { releaseModel = resolve; });
+  const requested = new Promise(resolve => { modelRequested = resolve; });
+  await page.route('**/assets/model.json.gz', async route => {
+    modelRequested();
+    await gate;
+    await route.continue();
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  await requested;
+  await page.locator('#language-en').click();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.match(await page.locator('#model-status').innerText(), /Loading model/);
+  releaseModel();
+  await page.getByText('Model available', { exact: true }).waitFor();
+  assert.equal(await page.locator('#language-en').getAttribute('aria-pressed'), 'true');
+  assert.match(await page.locator('#title-input').inputValue(), /Purchase of fuel/);
+  assert.match(await page.locator('#single-result').innerText(), /Options to review/);
+});
+
+test('CSV identity, strict UTF-8, and keyboard focus', async (t) => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(url);
+  await page.locator('#single-result input[type=radio]').first().waitFor();
+  await page.locator('#tab-batch').focus();
+  await page.locator('#tab-batch').press('Enter');
+  await page.locator('#tab-batch').press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'csv-file');
+  assert.notEqual(await page.locator('.upload-button').evaluate(node => getComputedStyle(node).outlineStyle), 'none');
+
+  const upload = page.locator('#csv-file');
+  await upload.setInputFiles({
+    name: 'duplicates.csv', mimeType: 'text/csv',
+    buffer: Buffer.from('id,title,unused\r\n001,"Combustibles\ny lubricantes",one\r\n002,"Combustibles\ny lubricantes",two\r\n'),
+  });
+  const rows = page.locator('#batch-body tr');
+  await rows.nth(1).waitFor();
+  assert.match(await rows.nth(0).innerText(), /Fila de origen 2 · ID 001/);
+  assert.match(await rows.nth(1).innerText(), /Fila de origen 3 · ID 002/);
+  assert.equal(await rows.nth(0).locator('select').getAttribute('aria-label'), 'Decisión para la fila 2');
+  assert.equal(await rows.nth(1).locator('input').getAttribute('aria-label'), 'Otra categoría o nota para la fila 3');
+  await rows.nth(0).locator('select').selectOption('other');
+  const downloadEvent = page.waitForEvent('download');
+  await page.locator('#export-csv').click();
+  const csv = await readFile(await (await downloadEvent).path(), 'utf8');
+  assert.match(csv, /"2","001"\r?\n/);
+  assert.match(csv, /"3","002"\r?\n/);
+  assert.doesNotMatch(csv, /"unused"/);
+
+  await upload.setInputFiles({ name: 'valid.csv', mimeType: 'text/csv', buffer: Buffer.from('ti\u0301tulo\nPrueba \uFFFD\n') });
+  await page.getByText('Prueba \uFFFD', { exact: true }).waitFor();
+  assert.match(await rows.first().innerText(), /Fila de origen 2/);
+  const noIdDownload = page.waitForEvent('download');
+  await page.locator('#export-csv').click();
+  assert.match(await readFile(await (await noIdDownload).path(), 'utf8'), /"2",""\r?\n/);
+  await upload.setInputFiles({ name: 'invalid.csv', mimeType: 'text/csv', buffer: Buffer.from([0x74, 0x69, 0x74, 0x6c, 0x65, 0x0a, 0xc3, 0x28]) });
+  await page.waitForFunction(() => document.querySelector('#batch-message').classList.contains('error'));
+  assert.match(await page.locator('#batch-message').innerText(), /Guardá el archivo con codificación UTF-8/);
+  assert.match(await rows.first().innerText(), /Prueba \uFFFD/);
 });

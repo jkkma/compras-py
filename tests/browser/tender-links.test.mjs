@@ -63,7 +63,7 @@ async function openMockDestination(page, link, expectedHref, activateWithKeyboar
   await popup.close();
 }
 
-test('published tender index contains official, category-matched records', () => {
+test('published tender index covers the supported categories with DNCP links', () => {
   assert.equal(index.schema_version, 1);
   assert.ok(Array.isArray(notices) && notices.length > 0);
   assert.equal(supportedCodes.length, 9, 'the shipped model should support exactly nine category codes');

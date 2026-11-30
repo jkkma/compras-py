@@ -27,17 +27,17 @@ from .train import fingerprint, fit, label_for
 
 REFERENCE_THRESHOLD_COUNTS = {
     "q1_novel_rows": 888,
-    "q1_accepted": 80,
-    "q1_correct": 76,
+    "q1_accepted": 82,
+    "q1_correct": 78,
 }
 REFERENCE_EVALUATION_COUNTS = {
     "q2": {
-        "rows": 1497, "accepted": 189, "correct": 178, "in_scope": 391, "top3_correct": 386,
-        "novel_rows": 1204, "novel_accepted": 102, "novel_correct": 97,
+        "rows": 1497, "accepted": 189, "correct": 177, "in_scope": 391, "top1_correct": 353, "top3_correct": 386,
+        "novel_rows": 1204, "novel_accepted": 102, "novel_correct": 96,
     },
     "q3": {
-        "rows": 2726, "accepted": 289, "correct": 266, "in_scope": 707, "top3_correct": 699,
-        "novel_rows": 2277, "novel_accepted": 197, "novel_correct": 180,
+        "rows": 2726, "accepted": 292, "correct": 269, "in_scope": 707, "top1_correct": 639, "top3_correct": 699,
+        "novel_rows": 2277, "novel_accepted": 200, "novel_correct": 183,
     },
 }
 KEYWORDS = {
@@ -125,7 +125,7 @@ def routing_counts(truth: np.ndarray, prediction: np.ndarray, accepted: np.ndarr
         "correct": correct,
         "accepted_accuracy": accuracy,
         "accepted_accuracy_wilson_95": wilson_interval(correct, count),
-        "coverage": count / len(truth),
+        "coverage": count / len(truth) if len(truth) else None,
         "manual_review": len(truth) - count,
         "accepted_outside_scope": int((accepted & (truth == OTHER)).sum()),
         "meets_accuracy_and_support_target": (
@@ -139,8 +139,11 @@ def benchmark(truth: np.ndarray, predictions: np.ndarray, accepted: np.ndarray) 
     return {
         "rows": len(truth),
         "classification_correct": correct,
-        "classification_accuracy": correct / len(truth),
-        "macro_f1": float(f1_score(truth, predictions, labels=CLASSES, average="macro", zero_division=0)),
+        "classification_accuracy": correct / len(truth) if len(truth) else None,
+        "macro_f1": (
+            float(f1_score(truth, predictions, labels=CLASSES, average="macro", zero_division=0))
+            if len(truth) else None
+        ),
         "routing": routing_counts(truth, predictions, accepted),
     }
 
@@ -152,20 +155,26 @@ def model_benchmark(
     in_scope = truth != OTHER
     top_three = int((ranked[in_scope] == truth[in_scope, None]).any(axis=1).sum())
     scope_count = int(in_scope.sum())
-    categories = classification_report(truth, predictions, labels=CLASSES, output_dict=True, zero_division=0)
+    if len(truth):
+        categories = classification_report(truth, predictions, labels=CLASSES, output_dict=True, zero_division=0)
+    else:
+        categories = {code: {"precision": None, "recall": None, "f1-score": None, "support": 0} for code in CLASSES}
+    by_suggested_class = {}
+    for code in SUPPORTED_CODES:
+        predicted_class = predictions == code
+        by_suggested_class[code] = routing_counts(
+            truth[predicted_class], predictions[predicted_class], accepted[predicted_class],
+        )
     metrics.update(
         in_scope={
             "rows": scope_count,
-            "top1_correct": int((truth[in_scope] == predictions[in_scope]).sum()),
+            "top1_correct": int((truth[in_scope] == ranked[in_scope, 0]).sum()),
             "top3_correct": top_three,
             "top3_recall": top_three / scope_count if scope_count else None,
         },
         confusion_matrix=confusion_matrix(truth, predictions, labels=CLASSES).tolist(),
         by_class={code: categories[code] for code in CLASSES},
-        by_suggested_class={
-            code: routing_counts(truth, predictions, accepted & (predictions == code))
-            for code in SUPPORTED_CODES
-        },
+        by_suggested_class=by_suggested_class,
     )
     return metrics
 
@@ -264,7 +273,7 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
     q1_novel = novel_titles(q1, train)
     q1_predictions, q1_scores, _ = scores_for(model, q1)
     q1_threshold, curve = known_threshold(q1_labels[q1_novel], q1_predictions[q1_novel], q1_scores[q1_novel])
-    if q1_threshold != THRESHOLD:
+    if q1_novel.any() and q1_threshold != THRESHOLD:
         raise ValueError(f"Threshold replay differs from the frozen cutoff: {q1_threshold}")
 
     truth = np.asarray([label_for(row.code) for row in test])
@@ -292,13 +301,13 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
     rules = np.asarray([keyword_prediction(row.title) for row in test])
 
     return {
-        "schema": 1,
+        "schema": 2,
         "split": split,
         "window": {
             "start": BACKTEST_START if split == "q2" else FINAL_START,
             "stop_exclusive": FINAL_START if split == "q2" else FINAL_STOP,
         },
-        "interpretation": "retrospective benchmark using compiled tender titles and DNCP codes",
+        "interpretation": "retrospective agreement with DNCP category codes in the frozen compiled records",
         "model_version": model.version,
         "training_sha256": model.training_sha256,
         "model_sha256": sha256_file(model_path),
@@ -310,8 +319,10 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
         "threshold_selection": {
             "eligible_rows": int(q1_novel.sum()), "threshold": q1_threshold,
             "minimum_accepted": MINIMUM_ACCEPTED, "target_observed_accuracy": TARGET_ACCURACY,
-            "selected": curve[round(100 * THRESHOLD)], "curve": curve,
+            "selected": curve[round(100 * q1_threshold)] if q1_threshold is not None else None,
+            "curve": curve,
         },
+        "applied_threshold": model.threshold,
         "full_stream": model_benchmark(truth, predicted, accepted, ranked),
         "unseen_titles": model_benchmark(truth[unseen], predicted[unseen], accepted[unseen], ranked[unseen]),
         "baselines_full_stream": {
@@ -330,6 +341,8 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
 def verify_reference_counts(report: dict) -> None:
     split = report["split"]
     selected = report["threshold_selection"]
+    if selected["threshold"] != THRESHOLD:
+        raise ValueError(f"Threshold replay differs from the frozen cutoff: {selected['threshold']}")
     full = report["full_stream"]
     unseen = report["unseen_titles"]
     actual = {
@@ -340,6 +353,7 @@ def verify_reference_counts(report: dict) -> None:
         "accepted": full["routing"]["accepted"],
         "correct": full["routing"]["correct"],
         "in_scope": full["in_scope"]["rows"],
+        "top1_correct": full["in_scope"]["top1_correct"],
         "top3_correct": full["in_scope"]["top3_correct"],
         "novel_rows": unseen["rows"],
         "novel_accepted": unseen["routing"]["accepted"],

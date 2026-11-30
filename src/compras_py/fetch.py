@@ -47,10 +47,11 @@ def resolve_archive(source: dict, cache_dir: Path, *, allow_download: bool = Fal
                         raise DataError(f"{filename}: download exceeds the pinned size. The upstream archive may have changed.")
                     temporary.write(chunk)
         _check_archive(partial, source)
-        if destination.exists():
+        # Install the verified file only if another writer has left the path free.
+        try:
+            destination.hardlink_to(partial)
+        except FileExistsError:
             _check_archive(destination, source)
-        else:
-            partial.replace(destination)
     finally:
         partial.unlink(missing_ok=True)
     return destination

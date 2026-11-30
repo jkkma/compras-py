@@ -175,11 +175,14 @@ def build_index(data_dir: Path, cache_dir: Path, *, allow_download: bool = False
     notices = [row for sample in samples.values() for row in sample]
     if len({row["url"] for row in notices}) != len(notices):
         raise DataError("The same public DNCP notice is linked from multiple records")
-    return (json.dumps({
+    payload = (json.dumps({
         "schema_version": index["schema_version"],
         "source": {field: source[field] for field in ("publisher", "license", "archive_index", "snapshot_date")},
         "notices": notices,
     }, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    if len(payload) != index["size_bytes"] or hashlib.sha256(payload).hexdigest() != index["sha256"]:
+        raise DataError(f"{index['path']}: rebuilt index differs from the pinned size or SHA-256 in the manifest")
+    return payload
 
 
 def main(argv: list[str] | None = None) -> None:

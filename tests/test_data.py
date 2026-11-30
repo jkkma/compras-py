@@ -1,13 +1,16 @@
 import csv
 import hashlib
 import io
+import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from compras_py.data import Category, DataError, TENDER_FIELDS, read_tenders, verify_frozen
+from compras_py.data import (
+    Category, DataError, TENDER_FIELDS, read_manifest, read_tenders, verify_frozen, verify_pinned_file,
+)
 from compras_py.fetch import resolve_archive
 from compras_py.prepare import SOURCE_FIELDS, SourceTender, prepare_tenders, process_key, read_source_archive
 
@@ -21,6 +24,24 @@ class DataTests(unittest.TestCase):
             verify_frozen(ROOT / "data"),
             {"train": 8734, "threshold": 1234, "development": 1497, "test": 2726},
         )
+
+    def test_published_notice_index_matches_pin(self):
+        index = read_manifest(ROOT / "data")["notice_index"]
+        verify_pinned_file(ROOT / index["path"], index)
+
+    def test_notice_index_pin_rejects_cross_category_links(self):
+        index = read_manifest(ROOT / "data")["notice_index"]
+        published = json.loads((ROOT / index["path"]).read_bytes())
+        first = published["notices"][0]
+        other = next(notice for notice in published["notices"] if notice["category_id"] != first["category_id"])
+        first["url"], other["url"] = other["url"], first["url"]
+        payload = (json.dumps(published, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+        self.assertEqual(len(payload), index["size_bytes"])
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "tender-notices.json"
+            path.write_bytes(payload)
+            with self.assertRaisesRegex(DataError, "pinned size or SHA-256"):
+                verify_pinned_file(path, index)
 
     def test_reader_respects_half_open_window_before_inspecting_payload(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -101,3 +122,28 @@ class DataTests(unittest.TestCase):
                 with self.assertRaisesRegex(DataError, "exceeds the pinned size"):
                     resolve_archive(manifest, cache, allow_download=True)
             self.assertEqual(list(cache.iterdir()), [])
+
+    def test_download_preserves_archive_created_during_install(self):
+        payload = b"verified archive"
+        existing = b"different archive"
+        manifest = {
+            "filename": "2026.zip", "url": "https://example.com/2026.zip",
+            "size_bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest(),
+        }
+        hardlink_to = Path.hardlink_to
+
+        def install_after_concurrent_write(destination, partial):
+            destination.write_bytes(existing)
+            hardlink_to(destination, partial)
+
+        with tempfile.TemporaryDirectory() as temporary:
+            cache = Path(temporary)
+            archive = cache / manifest["filename"]
+            with (
+                patch("compras_py.fetch.urlopen", return_value=io.BytesIO(payload)),
+                patch.object(Path, "hardlink_to", install_after_concurrent_write),
+            ):
+                with self.assertRaisesRegex(DataError, "original pinned archive"):
+                    resolve_archive(manifest, cache, allow_download=True)
+            self.assertEqual(archive.read_bytes(), existing)
+            self.assertEqual(list(cache.iterdir()), [archive])

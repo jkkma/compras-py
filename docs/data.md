@@ -16,7 +16,7 @@ The category table retains the original DNCP labels in `source_label` for matchi
 
 The demo includes 432 published notices in `site/assets/tender-notices.json`, with 48 examples for each of its nine supported categories. Each entry carries the DNCP planning number, the published Spanish title, the category code, and the publication date. Its link opens the individual convocatoria using the UUID from `compiledRelease/tender/id` in the pinned archives.
 
-Some reissued calls share an archive identifier with an earlier call. The index skips titles that explicitly identify a later call. The [manifest](../data/manifest.json) records additional exclusions where the archive and the public notice disagree. On November 29, 2026, all 432 linked DNCP pages were checked against the index for the tender number, category code, title, and publication date.
+Some reissued calls share an archive identifier with an earlier call. The index skips titles that explicitly identify a later call. A check of individual DNCP notices found 16 category differences and two publication date differences among candidate notices. Those candidates were excluded from the link index. On November 29, 2026, all 432 included links were checked for the tender number, category code, title, and publication date. [Manifest exclusions](../data/manifest.json)
 
 For each suggested category, the reviewer looks for an indexed notice that shares specific words with the input title. If none share a word, it labels the most recent indexed notice in that category as an example. The linked notice provides a real procurement record to inspect. A title alone can refer to several different processes.
 
@@ -28,7 +28,7 @@ For each suggested category, the reviewer looks for an indexed notice that share
 | `date` | Tender publication date from `compiledRelease/tender/datePublished` |
 | `release_date` | Compiled record date from `compiledRelease/date` |
 | `title` | The publisher's title, with leading and trailing whitespace removed |
-| `code` | The official tender-level category code matched from `compiledRelease/tender/mainProcurementCategoryDetails`. An empty value represents an unmapped detail. |
+| `code` | The tender-level category code matched from the archived `compiledRelease/tender/mainProcurementCategoryDetails`. An empty value represents an unmapped detail. |
 
 Only `title` is used as a feature. Dates use the local calendar days in the source timestamps. Some independent processes repeat the same wording, so later evaluation can distinguish titles with and without an earlier normalized match.
 
@@ -50,6 +50,8 @@ Only `title` is used as a feature. Dates use the local calendar days in the sour
 
 The benchmark is retrospective. The compiled snapshot may contain amendments after the tender was published. For 1,314 tenders published in 2025, the source compiled release date falls in 2026. This timing difference establishes the possibility of hindsight. Measuring day-one routing requires verifying that the original published titles and eligible historical labels can actually be retrieved. A source release tagged as `tender` can also carry later awards and amendments. [DNCP release history](https://www.contrataciones.gov.py/datos/open-contracting-info) · [Example of a later cumulative release](https://www.contrataciones.gov.py/datos/api/v3/doc/ocds/releases/ocid/ocds-03ad3f-443855-1)
 
+The benchmark scores agreement with the pinned archive labels. The tenders excluded from the notice index remain in the benchmark with their archived values. For example, Q3 tender `487093` has category `43000000` in the archive and was listed under `81000000` on its individual public notice when checked. The 16 category differences come from a check of selected notice candidates, so they cannot establish a discrepancy rate for the full dataset. [Manifest exclusions](../data/manifest.json) · [Public notice for tender 487093](https://www.contrataciones.gov.py/licitaciones/convocatoria/1f18761d-bdcf-65f2-a9ce-ad3c06789ffc.html)
+
 ## Rebuild from publisher archives
 
 From the repository root, place the five matching files into a cache as `2022.zip` through `2026.zip` and run the command below with an environment where `compras_py` is installed.
@@ -64,7 +66,7 @@ The optional `--download` flag fetches missing archives. The five ZIPs total abo
 
 Reconstruction uses the included category table and verifies the uncompressed CSV SHA-256 in the manifest. The command requires an output path separate from the tracked frozen file. The tracked gzip also has its own checksum.
 
-The following commands rebuild the demo's notice index from the same archives and compare it with the published copy.
+The following commands rebuild the demo's notice index from the same archives and compare it with the published copy. The rebuild verifies the index's byte size and SHA-256 in the manifest before writing the output.
 
 ```bash
 python -m compras_py.prepare_notices --cache-dir .cache/dncp --output .cache/rebuilt-notices.json

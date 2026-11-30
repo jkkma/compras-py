@@ -12,7 +12,7 @@ The demo opens in Spanish. Use the language button to switch to English, as show
 
 1. Enter a Spanish tender title or choose an example. In the English interface, examples show English descriptions while the model evaluates their original Spanish titles. For a small batch, upload a comma-separated UTF-8 CSV with a `title` column and up to 100 rows. The aliases `titulo` and `título` are also supported. Include only one title column.
 2. Open a linked **DNCP notice** beside a suggestion to see a published tender in that category. The link opens in a new tab so you can return to your review. Compare the examples with the tender you are reviewing, then select a category or record your own decision.
-3. In batch mode, download the review. Rows without a decision are exported as pending. The downloaded CSV uses English column names. Quoted CSV fields may contain commas and line breaks.
+3. In batch mode, include an optional `id` column to distinguish tenders with the same title. The table and downloaded CSV identify each tender by its source row and, when supplied, its ID. The export uses `source_row` for the CSV record number (header = 1) and `source_id` for the input ID. A quoted field can span lines within one record. Rows without a decision are exported as pending.
 
 The review runs in your browser. Check the tender specification before confirming a category, especially when a purchase spans multiple categories. The model was trained and evaluated on Spanish titles. Its performance on English translations has not been established.
 
@@ -23,9 +23,9 @@ The model combines word and character TF-IDF with logistic regression. It was tr
 | July–September 2026 measure | Result | Interpretation |
 | --- | --- | --- |
 | Correct category among the top three | **699 / 707 (98.9%)** | Only 707 of the 2,726 titles belonged to one of the nine supported categories. |
-| Correct top suggestion above the threshold | **266 / 289 (92.0%)** | These 289 cases cover **10.6% of all 2,726** titles. Accuracy was below the 95% target. |
+| Correct top suggestion above the threshold | **269 / 292 (92.1%)** | These 292 cases cover **10.7% of all 2,726** titles. Accuracy was below the 95% target. |
 
-This is a **retrospective** test: compiled records may include changes made after the original publication. The [final report](reports/q3.json) includes counts, comparisons and error examples. The [development report](reports/q2.json) covers April–June. See [data and provenance](docs/data.md) and the [model card](docs/model.md) for methods and limitations.
+This **retrospective** test scores suggestions against the archived category for each tender. Compiled records can include later amendments, and some archived codes differ from those on individual public notices. The quarterly reports contain counts, comparisons and error examples. [Final report](reports/q3.json) · [Development report](reports/q2.json) · [Data and provenance](docs/data.md) · [Model card](docs/model.md)
 
 ## Run locally
 

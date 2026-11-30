@@ -26,7 +26,7 @@ function decodeFloats(encoded, count) {
 
 export function prepareModel(payload) {
   if (
-    payload.schema !== 1 || payload.threshold !== 0.78
+    ![1, 2].includes(payload.schema) || payload.threshold !== 0.78
     || typeof payload.version !== "string"
     || payload.classes?.join() !== CLASSES.join()
     || payload.categories?.map(category => category.code).join() !== SUPPORTED_CODES.join()
@@ -56,6 +56,7 @@ export function prepareModel(payload) {
     return vocabulary;
   });
   return {
+    schema: payload.schema,
     version: payload.version,
     threshold: payload.threshold,
     categories: payload.categories,
@@ -119,7 +120,7 @@ function weights(vocabulary, text) {
 
 function scoresFor(model, title) {
   const logits = [...model.intercept];
-  const text = title.toLowerCase();
+  const text = (model.schema >= 2 ? title.normalize("NFC") : title).toLowerCase();
   let hasFeatures = false;
   for (const vocabulary of model.vocabularies) {
     const [active, length] = weights(vocabulary, text);
