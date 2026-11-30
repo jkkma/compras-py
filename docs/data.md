@@ -1,0 +1,72 @@
+# Data and provenance
+
+compras-py retains one title per published procurement process in the [Dirección Nacional de Contrataciones Públicas (DNCP), Paraguay tender data](https://www.contrataciones.gov.py/datos/convocatorias). The source snapshot was retrieved on November 25, 2026. The records are public procurement notices and the categories are published by DNCP. [DNCP OCDS documentation](https://www.contrataciones.gov.py/datos/open-contracting-info) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Data publication registry](https://data.open-contracting.org/es/publication/63)
+
+The derived dataset selects a small subset of the publisher's columns, groups repeated calls, maps the published category description to a code, and keeps four publication windows. A model can train directly from the compressed CSV and category table without a data service or credentials. The complete publisher archives also contain tenderer and document details outside the dataset used here.
+
+| File | Contents |
+|---|---|
+| `data/tenders.csv.gz` | 14,191 title-bearing process records in the four windows below |
+| `data/categories.csv` | 25 legacy labels and 57 modern DNCP segment labels from the tender search filter, with English display labels |
+| `data/manifest.json` | Archive URLs, retrieval date, publisher checksums, derived hashes and cohort counts |
+
+The category table retains the original DNCP labels in `source_label` for matching and provides `label_en` for display.
+
+## Links to published tenders
+
+The demo includes 432 published notices in `site/assets/tender-notices.json`, with 48 examples for each of its nine supported categories. Each entry carries the DNCP planning number, the published Spanish title, the category code, and the publication date. Its link opens the individual convocatoria using the UUID from `compiledRelease/tender/id` in the pinned archives.
+
+Some reissued calls share an archive identifier with an earlier call. The index skips titles that explicitly identify a later call. The [manifest](../data/manifest.json) records additional exclusions where the archive and the public notice disagree. On November 29, 2026, all 432 linked DNCP pages were checked against the index for the tender number, category code, title, and publication date.
+
+For each suggested category, the reviewer looks for an indexed notice that shares specific words with the input title. If none share a word, it labels the most recent indexed notice in that category as an example. The linked notice provides a real procurement record to inspect. A title alone can refer to several different processes.
+
+## Record fields
+
+| Field | Meaning |
+|---|---|
+| `group_id` | A six-digit DNCP planning number prefixed with `pac:`, or the full Open Contracting Identifier prefixed with `ocid:` |
+| `date` | Tender publication date from `compiledRelease/tender/datePublished` |
+| `release_date` | Compiled record date from `compiledRelease/date` |
+| `title` | The publisher's title, with leading and trailing whitespace removed |
+| `code` | The official tender-level category code matched from `compiledRelease/tender/mainProcurementCategoryDetails`. An empty value represents an unmapped detail. |
+
+Only `title` is used as a feature. Dates use the local calendar days in the source timestamps. Some independent processes repeat the same wording, so later evaluation can distinguish titles with and without an earlier normalized match.
+
+## Extraction and splits
+
+1. Read `records.csv` by column name in the five pinned 2022–2026 ZIPs. The parser checks the archive size and SHA-256 against the manifest, verifies the ZIP member CRCs when reading, and checks the SHA-256 of `records.csv` against both the manifest and the publisher's `records.sha`. The combined source has 74,627 rows. Archive year follows the compiled release date. A release can be in a later archive than its publication date.
+2. Group by `compiledRelease/planning/identifier`. When absent, recover the six-digit planning number from OCIDs matching `ocds-03ad3f-<six digits>-<call number>`. An explicit planning number must agree with a recognizable OCID. Other records use a full OCID key. Keep the earliest published title-bearing record per process. Sort ties by the compiled timestamp and OCID. The grouping spans all five archives before choosing publication windows.
+3. Map the exact Unicode-normalized category label. When needed, remove a known procurement-type prefix and match the remaining label. Grouping by code allows the same DNCP segment to appear under different procurement types. Capture the legacy display code from the same portal selector as the modern labels. Legacy and out-of-scope modern codes remain in the full-stream benchmark as expected manual review cases. [DNCP tender search filter](https://www.contrataciones.gov.py/buscador/licitaciones.html) · [DNCP catalog manual](https://www.contrataciones.gov.py/dncp/wp-content/uploads/2024/09/Manual-de-codigo-de-catalogo.pdf)
+4. Apply the half-open publication windows. Each process belongs to one window.
+
+| Use | Publication window | Records | Modern | Legacy |
+|---|---|---:|---:|---:|
+| Train | January–December 2025 | 8,734 | 8,731 | 3 |
+| Tune the review threshold | January–March 2026 | 1,234 | 1,227 | 7 |
+| Development backtest | April–June 2026 | 1,497 | 1,493 | 4 |
+| Reserved final test | July–September 2026 | 2,726 | 2,725 | 1 |
+
+### What the dates can establish
+
+The benchmark is retrospective. The compiled snapshot may contain amendments after the tender was published. For 1,314 tenders published in 2025, the source compiled release date falls in 2026. This timing difference establishes the possibility of hindsight. Measuring day-one routing requires verifying that the original published titles and eligible historical labels can actually be retrieved. A source release tagged as `tender` can also carry later awards and amendments. [DNCP release history](https://www.contrataciones.gov.py/datos/open-contracting-info) · [Example of a later cumulative release](https://www.contrataciones.gov.py/datos/api/v3/doc/ocds/releases/ocid/ocds-03ad3f-443855-1)
+
+## Rebuild from publisher archives
+
+From the repository root, place the five matching files into a cache as `2022.zip` through `2026.zip` and run the command below with an environment where `compras_py` is installed.
+
+```bash
+python -m compras_py.prepare \
+  --cache-dir .cache/dncp \
+  --output .cache/rebuilt-tenders.csv.gz
+```
+
+The optional `--download` flag fetches missing archives. The five ZIPs total about 503 MB. The public URLs are mutable. The command compares byte sizes and SHA-256 hashes with the pinned snapshot and rejects changed files. Supply the matching originals to rebuild that snapshot. The frozen files in the repository are sufficient to rerun training even when the portal has updated its archives.
+
+Reconstruction uses the included category table and verifies the uncompressed CSV SHA-256 in the manifest. The command requires an output path separate from the tracked frozen file. The tracked gzip also has its own checksum.
+
+The following commands rebuild the demo's notice index from the same archives and compare it with the published copy.
+
+```bash
+python -m compras_py.prepare_notices --cache-dir .cache/dncp --output .cache/rebuilt-notices.json
+cmp .cache/rebuilt-notices.json site/assets/tender-notices.json
+```

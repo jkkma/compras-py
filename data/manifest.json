@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "source": {
+    "publisher": "Dirección Nacional de Contrataciones Públicas, Paraguay",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "archive_index": "https://www.contrataciones.gov.py/datos/convocatorias",
+    "snapshot_date": "2026-11-25",
+    "category_catalog": {
+      "url": "https://www.contrataciones.gov.py/buscador/licitaciones.html",
+      "page_sha256": "a2f392b53c1dcc46579a231f1c548fba5ac9ac974551e19ded420ad1fa3977e8",
+      "locator": "#categorias option",
+      "modern": 57,
+      "legacy": 25
+    },
+    "archives": [
+      {
+        "year": 2022,
+        "filename": "2022.zip",
+        "url": "https://www.contrataciones.gov.py/images/opendata-v3/final/ocds/2022/ten-masivo.zip",
+        "last_modified": "Wed, 25 Nov 2026 16:52:23 GMT",
+        "size_bytes": 106696059,
+        "sha256": "93c125a8b9cf1b6a0e0ff619a4af25d2f366b2641bd54f0e8e13a6b591f76c79",
+        "records_sha256": "9d5ade1a69413bd4f4900db0bc41b22c5440526005a3e45bda37f86ebb8198ea",
+        "records_rows": 29607
+      },
+      {
+        "year": 2023,
+        "filename": "2023.zip",
+        "url": "https://www.contrataciones.gov.py/images/opendata-v3/final/ocds/2023/ten-masivo.zip",
+        "last_modified": "Wed, 25 Nov 2026 16:53:07 GMT",
+        "size_bytes": 66763185,
+        "sha256": "4a51f325fa4d8bdb07cee2bb9a25f911da13688b7b3fbe9a3c3aeb2fe108da41",
+        "records_sha256": "8adeaba6d85f8138b0dd9cb6009e0460122d38d11d31f39696f4e77feaa7dd98",
+        "records_rows": 12677
+      },
+      {
+        "year": 2024,
+        "filename": "2024.zip",
+        "url": "https://www.contrataciones.gov.py/images/opendata-v3/final/ocds/2024/ten-masivo.zip",
+        "last_modified": "Wed, 25 Nov 2026 16:54:03 GMT",
+        "size_bytes": 104032483,
+        "sha256": "e70a08691747bbeb775bf97a891ff1728c675f2b1672dcf0bf1a0ac6f8786e17",
+        "records_sha256": "5939fa90e03ba416bb594d65f0700f32f2c701290bb9ba7679497311d2c124e6",
+        "records_rows": 12328
+      },
+      {
+        "year": 2025,
+        "filename": "2025.zip",
+        "url": "https://www.contrataciones.gov.py/images/opendata-v3/final/ocds/2025/ten-masivo.zip",
+        "last_modified": "Wed, 25 Nov 2026 16:55:07 GMT",
+        "size_bytes": 108478129,
+        "sha256": "f868cd6c2b6c7d2beeb293ebec8b36f77bd36d8cbb78d96149f0688de802d66e",
+        "records_sha256": "6117a6882b58f1e76f0e20a02e4ec923cf7d7105e585a0f2c58fa8c5f56bbc81",
+        "records_rows": 10488
+      },
+      {
+        "year": 2026,
+        "filename": "2026.zip",
+        "url": "https://www.contrataciones.gov.py/images/opendata-v3/final/ocds/2026/ten-masivo.zip",
+        "last_modified": "Wed, 25 Nov 2026 16:56:49 GMT",
+        "size_bytes": 116916197,
+        "sha256": "c50ba31bf1fddb8b751124422a0a40267cdd178a7c036e949b9f548a469c7cd3",
+        "records_sha256": "0659795b8a640102fb98ce7dd9b802ce3eafc8bbe8bdf1628002f230f6453bb2",
+        "records_rows": 9527
+      }
+    ]
+  },
+  "publication_window": {
+    "start": "2025-01-01",
+    "stop": "2026-10-01"
+  },
+  "cohorts": {
+    "train": {
+      "start": "2025-01-01",
+      "stop": "2026-01-01",
+      "rows": 8734,
+      "regimes": {
+        "modern": 8731,
+        "legacy": 3
+      }
+    },
+    "threshold": {
+      "start": "2026-01-01",
+      "stop": "2026-04-01",
+      "rows": 1234,
+      "regimes": {
+        "modern": 1227,
+        "legacy": 7
+      }
+    },
+    "development": {
+      "start": "2026-04-01",
+      "stop": "2026-07-01",
+      "rows": 1497,
+      "regimes": {
+        "modern": 1493,
+        "legacy": 4
+      }
+    },
+    "test": {
+      "start": "2026-07-01",
+      "stop": "2026-10-01",
+      "rows": 2726,
+      "regimes": {
+        "modern": 2725,
+        "legacy": 1
+      }
+    }
+  },
+  "derived": {
+    "categories.csv": {
+      "rows": 82,
+      "size_bytes": 9833,
+      "sha256": "86baad409211338faaef41bce6a07114972c623e737e1a4e1632ce16a8567780"
+    },
+    "tenders.csv.gz": {
+      "rows": 14191,
+      "size_bytes": 482867,
+      "sha256": "731b748d700ea9f507e729e86ec6349e98f60d7f7f49969b6745bcd072850c55",
+      "csv_sha256": "76b3f354d9d6e3680ec6f6dfd5604b35a65c6ef8e9f385a5093d5762b89f6385"
+    }
+  },
+  "notice_index": {
+    "path": "site/assets/tender-notices.json",
+    "schema_version": 1,
+    "rows": 432,
+    "max_rows_per_category": 48,
+    "size_bytes": 111447,
+    "sha256": "a3fbc5e4c530ef19f5a8c2f2db80754b30143716ed988b95c9c38f5d3788f8b0",
+    "source_id_field": "compiledRelease/tender/id",
+    "public_url_template": "https://www.contrataciones.gov.py/licitaciones/convocatoria/{tender_id}.html",
+    "excluded_notices": {
+      "459491": "The public notice lists category 10000000. The archive lists 50000000.",
+      "459847": "The public notice lists category 26000000. The archive lists 43000000.",
+      "460795": "The public notice lists category 22000000. The archive lists 25000000.",
+      "461816": "The public notice lists category 81000000. The archive lists 43000000.",
+      "462791": "The public notice lists category 81000000. The archive lists 73000000.",
+      "463027": "The public notice lists category 72000000. The archive lists 76000000.",
+      "463933": "The public notice lists category 78000000. The archive lists 73000000.",
+      "464002": "The public notice shows publication on 2025-03-21. The archive shows 2025-06-13.",
+      "465033": "The public notice shows publication on 2025-04-10. The archive shows 2025-07-01.",
+      "466309": "The public notice lists category 80000000. The archive lists 43000000.",
+      "466391": "The public notice lists category 49000000. The archive lists 90000000.",
+      "469275": "The public notice lists category 73000000. The archive lists 78000000.",
+      "475123": "The public notice lists category 72000000. The archive lists 90000000.",
+      "476981": "The public notice lists category 40000000. The archive lists 78000000.",
+      "480707": "The public notice lists category 73000000. The archive lists 78000000.",
+      "481846": "The public notice lists category 31000000. The archive lists 44000000.",
+      "485170": "The public notice lists category 49000000. The archive lists 90000000.",
+      "487093": "The public notice lists category 81000000. The archive lists 43000000."
+    }
+  },
+  "evaluation": {
+    "model": {
+      "path": "site/assets/model.json.gz",
+      "size_bytes": 3541408,
+      "sha256": "5e17f6b7f93ec961c2c4a256cf8745e89f2b5aa0b4b6955a51c7e8501fe360c1"
+    }
+  }
+}

@@ -1,0 +1,2327 @@
+{
+  "schema": 1,
+  "split": "q2",
+  "window": {
+    "start": "2026-04-01",
+    "stop_exclusive": "2026-07-01"
+  },
+  "interpretation": "retrospective benchmark using compiled tender titles and DNCP codes",
+  "model_version": "dncp-tfidf-v1-0609862a757c",
+  "training_sha256": "0609862a757c2d4aee7b1e5772c5e4004ae368c735f1e2f783a4247b53ce6886",
+  "model_sha256": "5e17f6b7f93ec961c2c4a256cf8745e89f2b5aa0b4b6955a51c7e8501fe360c1",
+  "data_sha256": "731b748d700ea9f507e729e86ec6349e98f60d7f7f49969b6745bcd072850c55",
+  "categories_sha256": "86baad409211338faaef41bce6a07114972c623e737e1a4e1632ce16a8567780",
+  "class_order": [
+    "15000000",
+    "25000000",
+    "43000000",
+    "44000000",
+    "50000000",
+    "73000000",
+    "76000000",
+    "78000000",
+    "90000000",
+    "MANUAL_REVIEW"
+  ],
+  "scope_labels": {
+    "15000000": "Fuels, fuel additives, lubricants and anti-corrosion materials",
+    "25000000": "Commercial, military and private vehicles, accessories and components",
+    "43000000": "Information technology, telecommunications and broadcasting",
+    "44000000": "Office equipment, accessories and supplies",
+    "50000000": "Food, beverages and tobacco",
+    "73000000": "Production, industrial manufacturing and machinery maintenance services",
+    "76000000": "Industrial cleaning services",
+    "78000000": "Transportation, storage and mail services",
+    "90000000": "Travel, food service, lodging and entertainment services"
+  },
+  "cohort_counts": {
+    "train": 8734,
+    "q1": 1234,
+    "q2": 1497
+  },
+  "threshold_selection": {
+    "eligible_rows": 888,
+    "threshold": 0.78,
+    "minimum_accepted": 50,
+    "target_observed_accuracy": 0.95,
+    "selected": {
+      "threshold": 0.78,
+      "accepted": 80,
+      "correct": 76,
+      "accepted_accuracy": 0.95,
+      "accepted_accuracy_wilson_95": [
+        0.8783772379535698,
+        0.9803864454644556
+      ],
+      "coverage": 0.09009009009009009,
+      "manual_review": 808,
+      "accepted_outside_scope": 3,
+      "meets_accuracy_and_support_target": true
+    },
+    "curve": [
+      {
+        "threshold": 0.0,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.01,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.02,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.03,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.04,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.05,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.06,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.07,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.08,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.09,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.1,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.11,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.12,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.13,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.14,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.15,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.16,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.17,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.18,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.19,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.2,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.21,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.22,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.23,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.24,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.25,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.26,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.27,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.28,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.29,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.3,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.31,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.32,
+        "accepted": 151,
+        "correct": 135,
+        "accepted_accuracy": 0.8940397350993378,
+        "accepted_accuracy_wilson_95": [
+          0.8348091199238035,
+          0.9337189016172593
+        ],
+        "coverage": 0.17004504504504506,
+        "manual_review": 737,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.33,
+        "accepted": 150,
+        "correct": 134,
+        "accepted_accuracy": 0.8933333333333333,
+        "accepted_accuracy_wilson_95": [
+          0.8337537774158531,
+          0.9332696303479265
+        ],
+        "coverage": 0.16891891891891891,
+        "manual_review": 738,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.34,
+        "accepted": 150,
+        "correct": 134,
+        "accepted_accuracy": 0.8933333333333333,
+        "accepted_accuracy_wilson_95": [
+          0.8337537774158531,
+          0.9332696303479265
+        ],
+        "coverage": 0.16891891891891891,
+        "manual_review": 738,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.35,
+        "accepted": 150,
+        "correct": 134,
+        "accepted_accuracy": 0.8933333333333333,
+        "accepted_accuracy_wilson_95": [
+          0.8337537774158531,
+          0.9332696303479265
+        ],
+        "coverage": 0.16891891891891891,
+        "manual_review": 738,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.36,
+        "accepted": 149,
+        "correct": 134,
+        "accepted_accuracy": 0.8993288590604027,
+        "accepted_accuracy_wilson_95": [
+          0.8405455698205105,
+          0.9380389904041128
+        ],
+        "coverage": 0.1677927927927928,
+        "manual_review": 739,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.37,
+        "accepted": 149,
+        "correct": 134,
+        "accepted_accuracy": 0.8993288590604027,
+        "accepted_accuracy_wilson_95": [
+          0.8405455698205105,
+          0.9380389904041128
+        ],
+        "coverage": 0.1677927927927928,
+        "manual_review": 739,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.38,
+        "accepted": 148,
+        "correct": 134,
+        "accepted_accuracy": 0.9054054054054054,
+        "accepted_accuracy_wilson_95": [
+          0.8474837473393878,
+          0.9428142446056517
+        ],
+        "coverage": 0.16666666666666666,
+        "manual_review": 740,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.39,
+        "accepted": 146,
+        "correct": 133,
+        "accepted_accuracy": 0.910958904109589,
+        "accepted_accuracy_wilson_95": [
+          0.8536207190922465,
+          0.9472257285093915
+        ],
+        "coverage": 0.16441441441441443,
+        "manual_review": 742,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.4,
+        "accepted": 146,
+        "correct": 133,
+        "accepted_accuracy": 0.910958904109589,
+        "accepted_accuracy_wilson_95": [
+          0.8536207190922465,
+          0.9472257285093915
+        ],
+        "coverage": 0.16441441441441443,
+        "manual_review": 742,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.41,
+        "accepted": 144,
+        "correct": 131,
+        "accepted_accuracy": 0.9097222222222222,
+        "accepted_accuracy_wilson_95": [
+          0.8516702919195349,
+          0.9464820054215877
+        ],
+        "coverage": 0.16216216216216217,
+        "manual_review": 744,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.42,
+        "accepted": 143,
+        "correct": 130,
+        "accepted_accuracy": 0.9090909090909091,
+        "accepted_accuracy_wilson_95": [
+          0.8506754764338811,
+          0.9461022247660702
+        ],
+        "coverage": 0.16103603603603603,
+        "manual_review": 745,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.43,
+        "accepted": 143,
+        "correct": 130,
+        "accepted_accuracy": 0.9090909090909091,
+        "accepted_accuracy_wilson_95": [
+          0.8506754764338811,
+          0.9461022247660702
+        ],
+        "coverage": 0.16103603603603603,
+        "manual_review": 745,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.44,
+        "accepted": 143,
+        "correct": 130,
+        "accepted_accuracy": 0.9090909090909091,
+        "accepted_accuracy_wilson_95": [
+          0.8506754764338811,
+          0.9461022247660702
+        ],
+        "coverage": 0.16103603603603603,
+        "manual_review": 745,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.45,
+        "accepted": 142,
+        "correct": 129,
+        "accepted_accuracy": 0.9084507042253521,
+        "accepted_accuracy_wilson_95": [
+          0.8496672408321313,
+          0.9457170136727353
+        ],
+        "coverage": 0.15990990990990991,
+        "manual_review": 746,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.46,
+        "accepted": 141,
+        "correct": 128,
+        "accepted_accuracy": 0.9078014184397163,
+        "accepted_accuracy_wilson_95": [
+          0.8486453120296745,
+          0.9453262547878328
+        ],
+        "coverage": 0.15878378378378377,
+        "manual_review": 747,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.47,
+        "accepted": 139,
+        "correct": 126,
+        "accepted_accuracy": 0.9064748201438849,
+        "accepted_accuracy_wilson_95": [
+          0.846559244977417,
+          0.9445276070677341
+        ],
+        "coverage": 0.15653153153153154,
+        "manual_review": 749,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.48,
+        "accepted": 139,
+        "correct": 126,
+        "accepted_accuracy": 0.9064748201438849,
+        "accepted_accuracy_wilson_95": [
+          0.846559244977417,
+          0.9445276070677341
+        ],
+        "coverage": 0.15653153153153154,
+        "manual_review": 749,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.49,
+        "accepted": 138,
+        "correct": 125,
+        "accepted_accuracy": 0.9057971014492754,
+        "accepted_accuracy_wilson_95": [
+          0.8454945222747072,
+          0.9441194659851178
+        ],
+        "coverage": 0.1554054054054054,
+        "manual_review": 750,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.5,
+        "accepted": 136,
+        "correct": 123,
+        "accepted_accuracy": 0.9044117647058824,
+        "accepted_accuracy_wilson_95": [
+          0.8433201759217401,
+          0.9432848904702151
+        ],
+        "coverage": 0.15315315315315314,
+        "manual_review": 752,
+        "accepted_outside_scope": 11,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.51,
+        "accepted": 133,
+        "correct": 121,
+        "accepted_accuracy": 0.9097744360902256,
+        "accepted_accuracy_wilson_95": [
+          0.8489087649793963,
+          0.9476334594266203
+        ],
+        "coverage": 0.14977477477477477,
+        "manual_review": 755,
+        "accepted_outside_scope": 10,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.52,
+        "accepted": 132,
+        "correct": 120,
+        "accepted_accuracy": 0.9090909090909091,
+        "accepted_accuracy_wilson_95": [
+          0.8478136758540943,
+          0.9472307894924988
+        ],
+        "coverage": 0.14864864864864866,
+        "manual_review": 756,
+        "accepted_outside_scope": 10,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.53,
+        "accepted": 131,
+        "correct": 119,
+        "accepted_accuracy": 0.9083969465648855,
+        "accepted_accuracy_wilson_95": [
+          0.8467026143464803,
+          0.9468218768286233
+        ],
+        "coverage": 0.14752252252252251,
+        "manual_review": 757,
+        "accepted_outside_scope": 10,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.54,
+        "accepted": 127,
+        "correct": 115,
+        "accepted_accuracy": 0.905511811023622,
+        "accepted_accuracy_wilson_95": [
+          0.8420914548255637,
+          0.9451208013535101
+        ],
+        "coverage": 0.14301801801801803,
+        "manual_review": 761,
+        "accepted_outside_scope": 10,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.55,
+        "accepted": 124,
+        "correct": 112,
+        "accepted_accuracy": 0.9032258064516129,
+        "accepted_accuracy_wilson_95": [
+          0.8384470662529209,
+          0.9437717923433067
+        ],
+        "coverage": 0.13963963963963963,
+        "manual_review": 764,
+        "accepted_outside_scope": 10,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.56,
+        "accepted": 123,
+        "correct": 111,
+        "accepted_accuracy": 0.9024390243902439,
+        "accepted_accuracy_wilson_95": [
+          0.8371946459754585,
+          0.9433072571124632
+        ],
+        "coverage": 0.13851351351351351,
+        "manual_review": 765,
+        "accepted_outside_scope": 10,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.57,
+        "accepted": 120,
+        "correct": 109,
+        "accepted_accuracy": 0.9083333333333333,
+        "accepted_accuracy_wilson_95": [
+          0.843291530273291,
+          0.9480428171514347
+        ],
+        "coverage": 0.13513513513513514,
+        "manual_review": 768,
+        "accepted_outside_scope": 9,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.58,
+        "accepted": 119,
+        "correct": 108,
+        "accepted_accuracy": 0.907563025210084,
+        "accepted_accuracy_wilson_95": [
+          0.8420362632956674,
+          0.9475994259188861
+        ],
+        "coverage": 0.134009009009009,
+        "manual_review": 769,
+        "accepted_outside_scope": 9,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.59,
+        "accepted": 118,
+        "correct": 107,
+        "accepted_accuracy": 0.9067796610169492,
+        "accepted_accuracy_wilson_95": [
+          0.8407607486861424,
+          0.9471483992277607
+        ],
+        "coverage": 0.13288288288288289,
+        "manual_review": 770,
+        "accepted_outside_scope": 9,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.6,
+        "accepted": 112,
+        "correct": 102,
+        "accepted_accuracy": 0.9107142857142857,
+        "accepted_accuracy_wilson_95": [
+          0.8434104235612726,
+          0.950778469919452
+        ],
+        "coverage": 0.12612612612612611,
+        "manual_review": 776,
+        "accepted_outside_scope": 8,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.61,
+        "accepted": 112,
+        "correct": 102,
+        "accepted_accuracy": 0.9107142857142857,
+        "accepted_accuracy_wilson_95": [
+          0.8434104235612726,
+          0.950778469919452
+        ],
+        "coverage": 0.12612612612612611,
+        "manual_review": 776,
+        "accepted_outside_scope": 8,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.62,
+        "accepted": 109,
+        "correct": 99,
+        "accepted_accuracy": 0.908256880733945,
+        "accepted_accuracy_wilson_95": [
+          0.8393146396581206,
+          0.9494025652605222
+        ],
+        "coverage": 0.12274774774774774,
+        "manual_review": 779,
+        "accepted_outside_scope": 8,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.63,
+        "accepted": 106,
+        "correct": 96,
+        "accepted_accuracy": 0.9056603773584906,
+        "accepted_accuracy_wilson_95": [
+          0.834999132489902,
+          0.9479474973467148
+        ],
+        "coverage": 0.11936936936936937,
+        "manual_review": 782,
+        "accepted_outside_scope": 8,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.64,
+        "accepted": 105,
+        "correct": 95,
+        "accepted_accuracy": 0.9047619047619048,
+        "accepted_accuracy_wilson_95": [
+          0.8335087237779633,
+          0.9474436901365668
+        ],
+        "coverage": 0.11824324324324324,
+        "manual_review": 783,
+        "accepted_outside_scope": 8,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.65,
+        "accepted": 105,
+        "correct": 95,
+        "accepted_accuracy": 0.9047619047619048,
+        "accepted_accuracy_wilson_95": [
+          0.8335087237779633,
+          0.9474436901365668
+        ],
+        "coverage": 0.11824324324324324,
+        "manual_review": 783,
+        "accepted_outside_scope": 8,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.66,
+        "accepted": 105,
+        "correct": 95,
+        "accepted_accuracy": 0.9047619047619048,
+        "accepted_accuracy_wilson_95": [
+          0.8335087237779633,
+          0.9474436901365668
+        ],
+        "coverage": 0.11824324324324324,
+        "manual_review": 783,
+        "accepted_outside_scope": 8,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.67,
+        "accepted": 102,
+        "correct": 94,
+        "accepted_accuracy": 0.9215686274509803,
+        "accepted_accuracy_wilson_95": [
+          0.8528127275871086,
+          0.95972331413254
+        ],
+        "coverage": 0.11486486486486487,
+        "manual_review": 786,
+        "accepted_outside_scope": 7,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.68,
+        "accepted": 100,
+        "correct": 92,
+        "accepted_accuracy": 0.92,
+        "accepted_accuracy_wilson_95": [
+          0.8500189229905127,
+          0.9589065385156194
+        ],
+        "coverage": 0.11261261261261261,
+        "manual_review": 788,
+        "accepted_outside_scope": 7,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.69,
+        "accepted": 99,
+        "correct": 92,
+        "accepted_accuracy": 0.9292929292929293,
+        "accepted_accuracy_wilson_95": [
+          0.8611851492148981,
+          0.9653297697167653
+        ],
+        "coverage": 0.11148648648648649,
+        "manual_review": 789,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.7,
+        "accepted": 98,
+        "correct": 91,
+        "accepted_accuracy": 0.9285714285714286,
+        "accepted_accuracy_wilson_95": [
+          0.8598398906366204,
+          0.9649715464019392
+        ],
+        "coverage": 0.11036036036036036,
+        "manual_review": 790,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.71,
+        "accepted": 97,
+        "correct": 90,
+        "accepted_accuracy": 0.9278350515463918,
+        "accepted_accuracy_wilson_95": [
+          0.8584683281060499,
+          0.964605841691335
+        ],
+        "coverage": 0.10923423423423423,
+        "manual_review": 791,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.72,
+        "accepted": 95,
+        "correct": 88,
+        "accepted_accuracy": 0.9263157894736842,
+        "accepted_accuracy_wilson_95": [
+          0.8556431471175041,
+          0.9638510303909453
+        ],
+        "coverage": 0.10698198198198199,
+        "manual_review": 793,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.73,
+        "accepted": 92,
+        "correct": 85,
+        "accepted_accuracy": 0.9239130434782609,
+        "accepted_accuracy_wilson_95": [
+          0.8511875992283273,
+          0.9626564402903846
+        ],
+        "coverage": 0.1036036036036036,
+        "manual_review": 796,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.74,
+        "accepted": 90,
+        "correct": 83,
+        "accepted_accuracy": 0.9222222222222223,
+        "accepted_accuracy_wilson_95": [
+          0.8480613981740798,
+          0.9618151846827111
+        ],
+        "coverage": 0.10135135135135136,
+        "manual_review": 798,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.75,
+        "accepted": 89,
+        "correct": 82,
+        "accepted_accuracy": 0.9213483146067416,
+        "accepted_accuracy_wilson_95": [
+          0.846448576179568,
+          0.961380177834826
+        ],
+        "coverage": 0.10022522522522523,
+        "manual_review": 799,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.76,
+        "accepted": 87,
+        "correct": 80,
+        "accepted_accuracy": 0.9195402298850575,
+        "accepted_accuracy_wilson_95": [
+          0.8431181100907793,
+          0.9604797289101311
+        ],
+        "coverage": 0.09797297297297297,
+        "manual_review": 801,
+        "accepted_outside_scope": 6,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.77,
+        "accepted": 85,
+        "correct": 80,
+        "accepted_accuracy": 0.9411764705882353,
+        "accepted_accuracy_wilson_95": [
+          0.8695856154916024,
+          0.9746148399665875
+        ],
+        "coverage": 0.09572072072072071,
+        "manual_review": 803,
+        "accepted_outside_scope": 4,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.78,
+        "accepted": 80,
+        "correct": 76,
+        "accepted_accuracy": 0.95,
+        "accepted_accuracy_wilson_95": [
+          0.8783772379535698,
+          0.9803864454644556
+        ],
+        "coverage": 0.09009009009009009,
+        "manual_review": 808,
+        "accepted_outside_scope": 3,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.79,
+        "accepted": 77,
+        "correct": 75,
+        "accepted_accuracy": 0.974025974025974,
+        "accepted_accuracy_wilson_95": [
+          0.9101541722024686,
+          0.9928478401921068
+        ],
+        "coverage": 0.08671171171171171,
+        "manual_review": 811,
+        "accepted_outside_scope": 2,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.8,
+        "accepted": 76,
+        "correct": 74,
+        "accepted_accuracy": 0.9736842105263158,
+        "accepted_accuracy_wilson_95": [
+          0.9090337890134194,
+          0.9927533409248718
+        ],
+        "coverage": 0.08558558558558559,
+        "manual_review": 812,
+        "accepted_outside_scope": 2,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.81,
+        "accepted": 73,
+        "correct": 71,
+        "accepted_accuracy": 0.9726027397260274,
+        "accepted_accuracy_wilson_95": [
+          0.9054985182830946,
+          0.9924542413203923
+        ],
+        "coverage": 0.08220720720720721,
+        "manual_review": 815,
+        "accepted_outside_scope": 2,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.82,
+        "accepted": 71,
+        "correct": 69,
+        "accepted_accuracy": 0.971830985915493,
+        "accepted_accuracy_wilson_95": [
+          0.9029849988335054,
+          0.9922407364173166
+        ],
+        "coverage": 0.07995495495495496,
+        "manual_review": 817,
+        "accepted_outside_scope": 2,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.83,
+        "accepted": 69,
+        "correct": 68,
+        "accepted_accuracy": 0.9855072463768116,
+        "accepted_accuracy_wilson_95": [
+          0.9223687753885529,
+          0.9974370753554117
+        ],
+        "coverage": 0.0777027027027027,
+        "manual_review": 819,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.84,
+        "accepted": 66,
+        "correct": 65,
+        "accepted_accuracy": 0.9848484848484849,
+        "accepted_accuracy_wilson_95": [
+          0.9190407973793359,
+          0.9973203594560177
+        ],
+        "coverage": 0.07432432432432433,
+        "manual_review": 822,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.85,
+        "accepted": 65,
+        "correct": 64,
+        "accepted_accuracy": 0.9846153846153847,
+        "accepted_accuracy_wilson_95": [
+          0.9178671527044854,
+          0.9972790553979766
+        ],
+        "coverage": 0.0731981981981982,
+        "manual_review": 823,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.86,
+        "accepted": 59,
+        "correct": 58,
+        "accepted_accuracy": 0.9830508474576272,
+        "accepted_accuracy_wilson_95": [
+          0.9100427403585771,
+          0.9970017660816444
+        ],
+        "coverage": 0.06644144144144144,
+        "manual_review": 829,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.87,
+        "accepted": 57,
+        "correct": 56,
+        "accepted_accuracy": 0.9824561403508771,
+        "accepted_accuracy_wilson_95": [
+          0.9070925082143229,
+          0.9968963353485918
+        ],
+        "coverage": 0.06418918918918919,
+        "manual_review": 831,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.88,
+        "accepted": 54,
+        "correct": 53,
+        "accepted_accuracy": 0.9814814814814815,
+        "accepted_accuracy_wilson_95": [
+          0.9022856251121808,
+          0.9967235122817709
+        ],
+        "coverage": 0.060810810810810814,
+        "manual_review": 834,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.89,
+        "accepted": 50,
+        "correct": 50,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.9286524008666414,
+          1.0
+        ],
+        "coverage": 0.05630630630630631,
+        "manual_review": 838,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": true
+      },
+      {
+        "threshold": 0.9,
+        "accepted": 48,
+        "correct": 48,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.9258998703338824,
+          0.9999999999999999
+        ],
+        "coverage": 0.05405405405405406,
+        "manual_review": 840,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.91,
+        "accepted": 43,
+        "correct": 43,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.9179901967742088,
+          1.0
+        ],
+        "coverage": 0.04842342342342342,
+        "manual_review": 845,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.92,
+        "accepted": 38,
+        "correct": 38,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.908190131774416,
+          0.9999999999999999
+        ],
+        "coverage": 0.04279279279279279,
+        "manual_review": 850,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.93,
+        "accepted": 36,
+        "correct": 36,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.9035813714055363,
+          1.0
+        ],
+        "coverage": 0.04054054054054054,
+        "manual_review": 852,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.94,
+        "accepted": 31,
+        "correct": 31,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.889744604539564,
+          1.0
+        ],
+        "coverage": 0.03490990990990991,
+        "manual_review": 857,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.95,
+        "accepted": 27,
+        "correct": 27,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.8754449702581328,
+          0.9999999999999998
+        ],
+        "coverage": 0.030405405405405407,
+        "manual_review": 861,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.96,
+        "accepted": 22,
+        "correct": 22,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.8513451253913791,
+          1.0
+        ],
+        "coverage": 0.024774774774774775,
+        "manual_review": 866,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.97,
+        "accepted": 18,
+        "correct": 18,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.8241207763533425,
+          1.0
+        ],
+        "coverage": 0.02027027027027027,
+        "manual_review": 870,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.98,
+        "accepted": 15,
+        "correct": 15,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.7961166989641515,
+          1.0
+        ],
+        "coverage": 0.016891891891891893,
+        "manual_review": 873,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 0.99,
+        "accepted": 9,
+        "correct": 9,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.7008549515804559,
+          1.0
+        ],
+        "coverage": 0.010135135135135136,
+        "manual_review": 879,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      {
+        "threshold": 1.0,
+        "accepted": 0,
+        "correct": 0,
+        "accepted_accuracy": null,
+        "accepted_accuracy_wilson_95": null,
+        "coverage": 0.0,
+        "manual_review": 888,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      }
+    ]
+  },
+  "full_stream": {
+    "rows": 1497,
+    "classification_correct": 1353,
+    "classification_accuracy": 0.9038076152304609,
+    "macro_f1": 0.8098135533057048,
+    "routing": {
+      "accepted": 189,
+      "correct": 178,
+      "accepted_accuracy": 0.9417989417989417,
+      "accepted_accuracy_wilson_95": [
+        0.8988022925998778,
+        0.967194060161995
+      ],
+      "coverage": 0.12625250501002003,
+      "manual_review": 1308,
+      "accepted_outside_scope": 9,
+      "meets_accuracy_and_support_target": false
+    },
+    "in_scope": {
+      "rows": 391,
+      "top1_correct": 278,
+      "top3_correct": 386,
+      "top3_recall": 0.9872122762148338
+    },
+    "confusion_matrix": [
+      [
+        22,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        46,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        15
+      ],
+      [
+        0,
+        1,
+        33,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        22
+      ],
+      [
+        0,
+        0,
+        1,
+        46,
+        0,
+        0,
+        0,
+        0,
+        1,
+        11
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        22,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        22,
+        0,
+        1,
+        0,
+        22
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        36,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        35,
+        1,
+        15
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        16,
+        9
+      ],
+      [
+        0,
+        1,
+        10,
+        5,
+        0,
+        5,
+        1,
+        7,
+        2,
+        1075
+      ]
+    ],
+    "by_class": {
+      "15000000": {
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1-score": 0.9565217391304348,
+        "support": 24.0
+      },
+      "25000000": {
+        "precision": 0.9583333333333334,
+        "recall": 0.7419354838709677,
+        "f1-score": 0.8363636363636363,
+        "support": 62.0
+      },
+      "43000000": {
+        "precision": 0.75,
+        "recall": 0.5892857142857143,
+        "f1-score": 0.66,
+        "support": 56.0
+      },
+      "44000000": {
+        "precision": 0.9019607843137255,
+        "recall": 0.7796610169491526,
+        "f1-score": 0.8363636363636363,
+        "support": 59.0
+      },
+      "50000000": {
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "f1-score": 0.9565217391304348,
+        "support": 24.0
+      },
+      "73000000": {
+        "precision": 0.6470588235294118,
+        "recall": 0.4888888888888889,
+        "f1-score": 0.5569620253164557,
+        "support": 45.0
+      },
+      "76000000": {
+        "precision": 0.972972972972973,
+        "recall": 0.9,
+        "f1-score": 0.935064935064935,
+        "support": 40.0
+      },
+      "78000000": {
+        "precision": 0.813953488372093,
+        "recall": 0.625,
+        "f1-score": 0.7070707070707071,
+        "support": 56.0
+      },
+      "90000000": {
+        "precision": 0.8,
+        "recall": 0.64,
+        "f1-score": 0.7111111111111111,
+        "support": 25.0
+      },
+      "MANUAL_REVIEW": {
+        "precision": 0.9141156462585034,
+        "recall": 0.9719710669077758,
+        "f1-score": 0.9421560035056967,
+        "support": 1106.0
+      }
+    },
+    "by_suggested_class": {
+      "15000000": {
+        "accepted": 18,
+        "correct": 18,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.8241207763533425,
+          1.0
+        ],
+        "coverage": 0.012024048096192385,
+        "manual_review": 1479,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "25000000": {
+        "accepted": 40,
+        "correct": 40,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.9123783988027135,
+          1.0
+        ],
+        "coverage": 0.026720106880427523,
+        "manual_review": 1457,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "43000000": {
+        "accepted": 21,
+        "correct": 18,
+        "accepted_accuracy": 0.8571428571428571,
+        "accepted_accuracy_wilson_95": [
+          0.6536393971937906,
+          0.9501898750027473
+        ],
+        "coverage": 0.014028056112224449,
+        "manual_review": 1476,
+        "accepted_outside_scope": 2,
+        "meets_accuracy_and_support_target": false
+      },
+      "44000000": {
+        "accepted": 38,
+        "correct": 36,
+        "accepted_accuracy": 0.9473684210526315,
+        "accepted_accuracy_wilson_95": [
+          0.8271453786822962,
+          0.9854457918527075
+        ],
+        "coverage": 0.025384101536406144,
+        "manual_review": 1459,
+        "accepted_outside_scope": 2,
+        "meets_accuracy_and_support_target": false
+      },
+      "50000000": {
+        "accepted": 12,
+        "correct": 12,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.7575059933447592,
+          1.0
+        ],
+        "coverage": 0.008016032064128256,
+        "manual_review": 1485,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "73000000": {
+        "accepted": 9,
+        "correct": 8,
+        "accepted_accuracy": 0.8888888888888888,
+        "accepted_accuracy_wilson_95": [
+          0.5650002944233439,
+          0.9801091123614551
+        ],
+        "coverage": 0.006012024048096192,
+        "manual_review": 1488,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": false
+      },
+      "76000000": {
+        "accepted": 29,
+        "correct": 29,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.8830302015002593,
+          1.0
+        ],
+        "coverage": 0.019372077488309953,
+        "manual_review": 1468,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "78000000": {
+        "accepted": 16,
+        "correct": 12,
+        "accepted_accuracy": 0.75,
+        "accepted_accuracy_wilson_95": [
+          0.5050168346449122,
+          0.8981793250878696
+        ],
+        "coverage": 0.01068804275217101,
+        "manual_review": 1481,
+        "accepted_outside_scope": 4,
+        "meets_accuracy_and_support_target": false
+      },
+      "90000000": {
+        "accepted": 6,
+        "correct": 5,
+        "accepted_accuracy": 0.8333333333333334,
+        "accepted_accuracy_wilson_95": [
+          0.43649717781352987,
+          0.9699466302516935
+        ],
+        "coverage": 0.004008016032064128,
+        "manual_review": 1491,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      }
+    }
+  },
+  "unseen_titles": {
+    "rows": 1204,
+    "classification_correct": 1077,
+    "classification_accuracy": 0.8945182724252492,
+    "macro_f1": 0.7685464332712809,
+    "routing": {
+      "accepted": 102,
+      "correct": 97,
+      "accepted_accuracy": 0.9509803921568627,
+      "accepted_accuracy_wilson_95": [
+        0.8903421993187709,
+        0.9788824034510856
+      ],
+      "coverage": 0.08471760797342193,
+      "manual_review": 1102,
+      "accepted_outside_scope": 3,
+      "meets_accuracy_and_support_target": true
+    },
+    "in_scope": {
+      "rows": 279,
+      "top1_correct": 174,
+      "top3_correct": 274,
+      "top3_recall": 0.982078853046595
+    },
+    "confusion_matrix": [
+      [
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        28,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        14
+      ],
+      [
+        0,
+        1,
+        29,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        20
+      ],
+      [
+        0,
+        0,
+        1,
+        21,
+        0,
+        0,
+        0,
+        0,
+        1,
+        9
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        9,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        17,
+        0,
+        1,
+        0,
+        21
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        26,
+        0,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        0,
+        27,
+        1,
+        15
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        9
+      ],
+      [
+        0,
+        1,
+        8,
+        1,
+        0,
+        4,
+        1,
+        5,
+        2,
+        903
+      ]
+    ],
+    "by_class": {
+      "15000000": {
+        "precision": 1.0,
+        "recall": 0.875,
+        "f1-score": 0.9333333333333333,
+        "support": 8.0
+      },
+      "25000000": {
+        "precision": 0.9333333333333333,
+        "recall": 0.6511627906976745,
+        "f1-score": 0.7671232876712328,
+        "support": 43.0
+      },
+      "43000000": {
+        "precision": 0.7631578947368421,
+        "recall": 0.58,
+        "f1-score": 0.6590909090909091,
+        "support": 50.0
+      },
+      "44000000": {
+        "precision": 0.9545454545454546,
+        "recall": 0.65625,
+        "f1-score": 0.7777777777777778,
+        "support": 32.0
+      },
+      "50000000": {
+        "precision": 1.0,
+        "recall": 0.8181818181818182,
+        "f1-score": 0.9,
+        "support": 11.0
+      },
+      "73000000": {
+        "precision": 0.6296296296296297,
+        "recall": 0.4358974358974359,
+        "f1-score": 0.5151515151515151,
+        "support": 39.0
+      },
+      "76000000": {
+        "precision": 0.9629629629629629,
+        "recall": 0.8666666666666667,
+        "f1-score": 0.9122807017543859,
+        "support": 30.0
+      },
+      "78000000": {
+        "precision": 0.8181818181818182,
+        "recall": 0.574468085106383,
+        "f1-score": 0.675,
+        "support": 47.0
+      },
+      "90000000": {
+        "precision": 0.7142857142857143,
+        "recall": 0.5263157894736842,
+        "f1-score": 0.6060606060606061,
+        "support": 19.0
+      },
+      "MANUAL_REVIEW": {
+        "precision": 0.905717151454363,
+        "recall": 0.9762162162162162,
+        "f1-score": 0.9396462018730489,
+        "support": 925.0
+      }
+    },
+    "by_suggested_class": {
+      "15000000": {
+        "accepted": 4,
+        "correct": 4,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.5101091635454027,
+          1.0
+        ],
+        "coverage": 0.0033222591362126247,
+        "manual_review": 1200,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "25000000": {
+        "accepted": 23,
+        "correct": 23,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.8568833815495731,
+          1.0
+        ],
+        "coverage": 0.01910299003322259,
+        "manual_review": 1181,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "43000000": {
+        "accepted": 17,
+        "correct": 16,
+        "accepted_accuracy": 0.9411764705882353,
+        "accepted_accuracy_wilson_95": [
+          0.7301796936242461,
+          0.9895395990150025
+        ],
+        "coverage": 0.014119601328903655,
+        "manual_review": 1187,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "44000000": {
+        "accepted": 13,
+        "correct": 13,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.7719046276458016,
+          0.9999999999999999
+        ],
+        "coverage": 0.01079734219269103,
+        "manual_review": 1191,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "50000000": {
+        "accepted": 5,
+        "correct": 5,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.5655175352168251,
+          1.0
+        ],
+        "coverage": 0.004152823920265781,
+        "manual_review": 1199,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "73000000": {
+        "accepted": 7,
+        "correct": 6,
+        "accepted_accuracy": 0.8571428571428571,
+        "accepted_accuracy_wilson_95": [
+          0.4868721707256811,
+          0.9743203756552565
+        ],
+        "coverage": 0.005813953488372093,
+        "manual_review": 1197,
+        "accepted_outside_scope": 1,
+        "meets_accuracy_and_support_target": false
+      },
+      "76000000": {
+        "accepted": 20,
+        "correct": 20,
+        "accepted_accuracy": 1.0,
+        "accepted_accuracy_wilson_95": [
+          0.8388748419471806,
+          1.0
+        ],
+        "coverage": 0.016611295681063124,
+        "manual_review": 1184,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      },
+      "78000000": {
+        "accepted": 10,
+        "correct": 8,
+        "accepted_accuracy": 0.8,
+        "accepted_accuracy_wilson_95": [
+          0.49016247153664183,
+          0.9433178485456247
+        ],
+        "coverage": 0.008305647840531562,
+        "manual_review": 1194,
+        "accepted_outside_scope": 2,
+        "meets_accuracy_and_support_target": false
+      },
+      "90000000": {
+        "accepted": 3,
+        "correct": 2,
+        "accepted_accuracy": 0.6666666666666666,
+        "accepted_accuracy_wilson_95": [
+          0.2076596008020477,
+          0.9385080552796037
+        ],
+        "coverage": 0.0024916943521594683,
+        "manual_review": 1201,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      }
+    }
+  },
+  "baselines_full_stream": {
+    "majority": {
+      "label": "MANUAL_REVIEW",
+      "rows": 1497,
+      "classification_correct": 1106,
+      "classification_accuracy": 0.738810955243821,
+      "macro_f1": 0.08497887053399923,
+      "routing": {
+        "accepted": 0,
+        "correct": 0,
+        "accepted_accuracy": null,
+        "accepted_accuracy_wilson_95": null,
+        "coverage": 0.0,
+        "manual_review": 1497,
+        "accepted_outside_scope": 0,
+        "meets_accuracy_and_support_target": false
+      }
+    },
+    "keyword_rules": {
+      "rows": 1497,
+      "classification_correct": 1158,
+      "classification_accuracy": 0.7735470941883767,
+      "macro_f1": 0.4733965966932964,
+      "routing": {
+        "accepted": 257,
+        "correct": 130,
+        "accepted_accuracy": 0.5058365758754864,
+        "accepted_accuracy_wilson_95": [
+          0.44507689861580335,
+          0.5664243405413594
+        ],
+        "coverage": 0.17167668670674682,
+        "manual_review": 1240,
+        "accepted_outside_scope": 78,
+        "meets_accuracy_and_support_target": false
+      }
+    },
+    "word_tfidf": {
+      "threshold": 0.68,
+      "rows": 1497,
+      "classification_correct": 1328,
+      "classification_accuracy": 0.8871075484301937,
+      "macro_f1": 0.7648240821556437,
+      "routing": {
+        "accepted": 186,
+        "correct": 171,
+        "accepted_accuracy": 0.9193548387096774,
+        "accepted_accuracy_wilson_95": [
+          0.8712173334277276,
+          0.9505209789992881
+        ],
+        "coverage": 0.12424849699398798,
+        "manual_review": 1311,
+        "accepted_outside_scope": 12,
+        "meets_accuracy_and_support_target": false
+      }
+    },
+    "three_most_frequent": {
+      "codes": [
+        "43000000",
+        "25000000",
+        "44000000"
+      ],
+      "in_scope_top3_correct": 177
+    }
+  },
+  "error_examples": [
+    {
+      "kind": "wrong_in_scope_acceptance",
+      "group_id": "pac:480449",
+      "date": "2026-05-07",
+      "title": "Adquisición de Servicios de Catering y Ceremonial",
+      "title_en": "Procurement of catering and ceremonial services",
+      "source_code": "44000000",
+      "expected": "44000000",
+      "prediction": "90000000",
+      "score": 0.8133085303221881,
+      "shortlist": [
+        "90000000",
+        "50000000",
+        "25000000"
+      ]
+    },
+    {
+      "kind": "wrong_in_scope_acceptance",
+      "group_id": "pac:480476",
+      "date": "2026-04-30",
+      "title": "Adquisición de Fotocopiadoras, Proyectores, Relojes Biométricos, Switches, Monitores y Licencias de Software Ofimático - Ad Referendum",
+      "title_en": "Procurement of photocopiers, projectors, biometric time clocks, network switches, monitors and office software licenses (subject to approval)",
+      "source_code": "44000000",
+      "expected": "44000000",
+      "prediction": "43000000",
+      "score": 0.7974231739319776,
+      "shortlist": [
+        "43000000",
+        "44000000",
+        "25000000"
+      ]
+    },
+    {
+      "kind": "outside_scope_acceptance",
+      "group_id": "pac:482337",
+      "date": "2026-06-19",
+      "title": "ADQUISICIÓN DE TINTAS Y TÓNER",
+      "title_en": "Procurement of ink and toner",
+      "source_code": "12000000",
+      "expected": "MANUAL_REVIEW",
+      "prediction": "44000000",
+      "score": 0.9510123072304286,
+      "shortlist": [
+        "44000000",
+        "25000000",
+        "43000000"
+      ]
+    },
+    {
+      "kind": "outside_scope_acceptance",
+      "group_id": "pac:485873",
+      "date": "2026-06-16",
+      "title": "ADQUISICIÓN DE RELOJES BIOMÉTRICOS",
+      "title_en": "Procurement of biometric time clocks",
+      "source_code": "72000000",
+      "expected": "MANUAL_REVIEW",
+      "prediction": "44000000",
+      "score": 0.9083885639061874,
+      "shortlist": [
+        "44000000",
+        "43000000",
+        "25000000"
+      ]
+    },
+    {
+      "kind": "in_scope_missing_from_shortlist",
+      "group_id": "pac:480825",
+      "date": "2026-04-06",
+      "title": "SERVICIO DE REACONDICIONAMIENTO DE SILO DE CEMENTO",
+      "title_en": "Reconditioning service for a cement silo",
+      "source_code": "73000000",
+      "expected": "73000000",
+      "prediction": "MANUAL_REVIEW",
+      "score": 0.9819755457398527,
+      "shortlist": [
+        "78000000",
+        "43000000",
+        "76000000"
+      ]
+    },
+    {
+      "kind": "in_scope_missing_from_shortlist",
+      "group_id": "pac:481256",
+      "date": "2026-04-10",
+      "title": "Servicios de Ceremonial para la LV Reunión de Ministros del Interior y Seguridad del MERCOSUR y Estados Asociados (RMIS)",
+      "title_en": "Ceremonial services for the 55th Meeting of Interior and Security Ministers of MERCOSUR and Associated States (RMIS)",
+      "source_code": "78000000",
+      "expected": "78000000",
+      "prediction": "MANUAL_REVIEW",
+      "score": 0.8743717372852126,
+      "shortlist": [
+        "90000000",
+        "43000000",
+        "50000000"
+      ]
+    },
+    {
+      "kind": "in_scope_sent_to_review",
+      "group_id": "pac:490089",
+      "date": "2026-06-16",
+      "title": "CONSTRUCCIÓN DE MURALLA Y REJA EN LA ESCUELA BÁSICA N° 741 MCAL. FRANCISCO SOLANO LÓPEZ",
+      "title_en": "Construction of a wall and iron fence at Marshal Francisco Solano López Basic School No. 741",
+      "source_code": "73000000",
+      "expected": "73000000",
+      "prediction": "MANUAL_REVIEW",
+      "score": 0.9920005280969596,
+      "shortlist": [
+        "43000000",
+        "73000000",
+        "25000000"
+      ]
+    },
+    {
+      "kind": "in_scope_sent_to_review",
+      "group_id": "pac:488213",
+      "date": "2026-05-08",
+      "title": "Servicio de mudanza e instalación de equipos laboratoriales (Laboratorio de Fertilizantes)",
+      "title_en": "Relocation and installation of laboratory equipment (Fertilizer Laboratory)",
+      "source_code": "78000000",
+      "expected": "78000000",
+      "prediction": "MANUAL_REVIEW",
+      "score": 0.9901448515602633,
+      "shortlist": [
+        "73000000",
+        "78000000",
+        "43000000"
+      ]
+    }
+  ]
+}

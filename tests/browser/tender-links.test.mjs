@@ -1,0 +1,212 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
+import test from 'node:test';
+import { chromium } from 'playwright';
+
+const url = process.env.DEMO_URL || 'http://127.0.0.1:8000/';
+const chromiumPath = process.env.CHROMIUM_PATH || undefined;
+const indexUrl = new URL('../../site/assets/tender-notices.json', import.meta.url);
+const index = JSON.parse(await readFile(indexUrl, 'utf8'));
+const notices = index.notices;
+const modelUrl = new URL('../../site/assets/model.json.gz', import.meta.url);
+const model = JSON.parse(gunzipSync(await readFile(modelUrl)).toString('utf8'));
+const supportedCodes = model.categories.map((category) => category.code);
+const officialUrl = /^https:\/\/www\.contrataciones\.gov\.py\/licitaciones\/convocatoria\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}\.html$/i;
+
+function noticeFor(categoryCode, href) {
+  return notices.find((notice) => notice.category_id === categoryCode && notice.url === href);
+}
+
+async function verifyLinks(options, language) {
+  const count = await options.count();
+  assert.equal(count, 3, 'the sample should show three ranked category options');
+  const codes = [];
+  for (let index = 0; index < count; index += 1) {
+    const option = options.nth(index);
+    const code = await option.getAttribute('data-category-code');
+    codes.push(code);
+    const links = option.locator('.tender-source a');
+    assert.equal(await links.count(), 1, `category ${code} should have one reference link`);
+    const link = links.first();
+    const href = await link.getAttribute('href');
+    assert.match(href, officialUrl, `category ${code} should link to an official DNCP HTTPS record`);
+    const record = noticeFor(code, href);
+    assert.ok(record, `category ${code} URL should match its indexed source record`);
+    const linkText = await link.innerText();
+    assert.ok(linkText.includes(record.title), `category ${code} link should retain the original Spanish tender title`);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    const rel = (await link.getAttribute('rel')).split(/\s+/);
+    assert.ok(rel.includes('noopener'));
+    assert.ok(rel.includes('noreferrer'));
+    assert.match(await option.locator('.tender-source').innerText(), language === 'es'
+      ? /Convocatoria relacionada de la DNCP|Ejemplo de convocatoria de la DNCP/
+      : /Related DNCP tender|Example DNCP tender/);
+    assert.match(await option.locator('.tender-source').innerText(), new RegExp(`ID ${record.id}`));
+  }
+  assert.equal(new Set(codes).size, 3, 'the three options should link to three distinct category records');
+  return codes;
+}
+
+async function openMockDestination(page, link, expectedHref, activateWithKeyboard = false) {
+  const popupPromise = page.waitForEvent('popup');
+  if (activateWithKeyboard) {
+    await link.focus();
+    await link.press('Enter');
+  } else {
+    await link.click();
+  }
+  const popup = await popupPromise;
+  await popup.waitForLoadState('load');
+  assert.equal(popup.url(), expectedHref);
+  assert.equal(await popup.title(), 'Mock official DNCP record');
+  await popup.close();
+}
+
+test('published tender index contains official, category-matched records', () => {
+  assert.equal(index.schema_version, 1);
+  assert.ok(Array.isArray(notices) && notices.length > 0);
+  assert.equal(supportedCodes.length, 9, 'the shipped model should support exactly nine category codes');
+  const ids = new Set();
+  const categories = new Set();
+  const categoryCounts = new Map();
+  for (const notice of notices) {
+    assert.equal(typeof notice.id, 'string');
+    assert.ok(notice.id.length > 0);
+    assert.ok(!ids.has(notice.id), `duplicate public tender ID ${notice.id}`);
+    ids.add(notice.id);
+    assert.match(notice.category_id, /^\d{8}$/);
+    categories.add(notice.category_id);
+    categoryCounts.set(notice.category_id, (categoryCounts.get(notice.category_id) ?? 0) + 1);
+    assert.ok(notice.title.trim().length > 0, `tender ${notice.id} needs its original title`);
+    assert.match(notice.url, officialUrl, `tender ${notice.id} must link to its canonical official page`);
+    assert.match(notice.published_on, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  assert.deepEqual([...categories].sort(), [...supportedCodes].sort(), 'the index should cover exactly the shipped model category codes');
+  assert.deepEqual(
+    [...categoryCounts].sort(([left], [right]) => left.localeCompare(right)),
+    [...supportedCodes].sort().map((code) => [code, 48]),
+    'the index should include exactly 48 notices for every supported category',
+  );
+});
+
+test('single and batch option links work in both languages without changing review decisions', async (t) => {
+  const browser = await chromium.launch({ executablePath: chromiumPath });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const networkWrites = [];
+  const mockedDestinations = [];
+  context.on('request', (request) => {
+    if (!['GET', 'HEAD'].includes(request.method())) networkWrites.push(`${request.method()} ${request.url()}`);
+  });
+  await context.route('https://www.contrataciones.gov.py/**', async (route) => {
+    mockedDestinations.push({ url: route.request().url(), method: route.request().method() });
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html; charset=utf-8',
+      body: '<!doctype html><title>Mock official DNCP record</title><h1>Mocked destination</h1>',
+    });
+  });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(url);
+  await page.locator('#single-result .option[data-category-code]').first().waitFor();
+  await page.waitForFunction(() => {
+    const options = [...document.querySelectorAll('#single-result .option[data-category-code]')];
+    return options.length === 3 && options.every((option) => option.querySelector('.tender-source a'));
+  });
+
+  const spanish = page.locator('#language-es');
+  const english = page.locator('#language-en');
+  const singleOptions = page.locator('#single-result .option[data-category-code]');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+  const codes = await verifyLinks(singleOptions, 'es');
+  const selectedCode = codes[1];
+  await page.locator(`#single-result input[type=radio][value="${selectedCode}"]`).check();
+  const selectedRadio = page.locator(`#single-result input[type=radio][value="${selectedCode}"]`);
+  const spanishLink = singleOptions.first().locator('.tender-source a');
+  const spanishHref = await spanishLink.getAttribute('href');
+  await openMockDestination(page, spanishLink, spanishHref);
+  assert.equal(await selectedRadio.isChecked(), true, 'opening a link should not change the selected category');
+
+  await english.click();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  await verifyLinks(singleOptions, 'en');
+  const englishLink = singleOptions.nth(2).locator('.tender-source a');
+  const englishHref = await englishLink.getAttribute('href');
+  await openMockDestination(page, englishLink, englishHref, true);
+  assert.equal(await selectedRadio.isChecked(), true, 'keyboard opening should preserve the selected category');
+
+  await page.locator('#tab-batch').click();
+  await page.locator('#csv-file').setInputFiles({
+    name: 'tender-links.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('title,id\r\n"Adquisición de combustibles y lubricantes para vehículos",1\r\n'),
+  });
+  const batchOptions = page.locator('#batch-body .batch-alternative[data-category-code]');
+  await batchOptions.first().waitFor();
+  await page.waitForFunction(() => {
+    const alternatives = [...document.querySelectorAll('#batch-body .batch-alternative[data-category-code]')];
+    return alternatives.length === 3 && alternatives.every((alternative) => alternative.querySelector('.tender-source a'));
+  });
+  await verifyLinks(batchOptions, 'en');
+  const batchDecision = page.locator('#batch-body select').first();
+  await batchDecision.selectOption(codes[0]);
+  const batchLink = batchOptions.nth(1).locator('.tender-source a');
+  const batchHref = await batchLink.getAttribute('href');
+  await openMockDestination(page, batchLink, batchHref);
+  assert.equal(await batchDecision.inputValue(), codes[0], 'opening a batch link should not change the row decision');
+
+  await spanish.click();
+  assert.equal(await page.locator('html').getAttribute('lang'), 'es');
+  await verifyLinks(batchOptions, 'es');
+  assert.equal(await batchDecision.inputValue(), codes[0]);
+  assert.deepEqual(networkWrites, [], 'the page should make no network write requests');
+  assert.ok(mockedDestinations.length >= 3, 'all link activations should have been intercepted before reaching DNCP');
+  assert.ok(mockedDestinations.every((request) => request.method === 'GET'));
+  assert.deepEqual(pageErrors, []);
+  await context.close();
+});
+
+test('review remains available when the tender index cannot be loaded', async (t) => {
+  const browser = await chromium.launch({ executablePath: chromiumPath });
+  t.after(() => browser.close());
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const networkWrites = [];
+  context.on('request', (request) => {
+    if (!['GET', 'HEAD'].includes(request.method())) networkWrites.push(`${request.method()} ${request.url()}`);
+  });
+  await context.route('**/assets/tender-notices.json', (route) => route.fulfill({ status: 404, body: 'missing source index' }));
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(url);
+  const options = page.locator('#single-result .option[data-category-code]');
+  await options.first().waitFor();
+  await page.waitForFunction(() => [...document.querySelectorAll('#single-result .tender-source')]
+    .every((source) => source.textContent.includes('No hay una convocatoria de referencia de la DNCP.')));
+  assert.equal(await page.locator('#single-result .tender-source a').count(), 0);
+  await options.first().locator('input[type=radio]').check();
+  assert.equal(await options.first().locator('input[type=radio]').isChecked(), true);
+
+  await page.locator('#language-en').click();
+  assert.match(await options.first().locator('.tender-source').innerText(), /No DNCP reference tender available\./);
+  assert.equal(await options.first().locator('input[type=radio]').isChecked(), true);
+
+  await page.locator('#tab-batch').click();
+  await page.locator('#csv-file').setInputFiles({
+    name: 'without-source.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('title\r\nAdquisición de combustibles y lubricantes para vehículos\r\n'),
+  });
+  const batchOptions = page.locator('#batch-body .batch-alternative[data-category-code]');
+  await batchOptions.first().waitFor();
+  assert.equal(await page.locator('#batch-body .tender-source a').count(), 0);
+  assert.equal(await page.locator('#batch-body select').first().inputValue(), '');
+  await page.locator('#batch-body select').first().selectOption(await batchOptions.first().getAttribute('data-category-code'));
+  assert.notEqual(await page.locator('#batch-body select').first().inputValue(), '');
+  assert.deepEqual(networkWrites, []);
+  assert.deepEqual(pageErrors, []);
+  await context.close();
+});
