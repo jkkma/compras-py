@@ -13,6 +13,7 @@ from compras_py.evaluate import (
     verify_evaluation_artifacts, wilson_interval,
 )
 from compras_py.model import MODEL_PATH, OTHER
+from compras_py.train import select_dual_threshold
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +82,35 @@ class EvaluationPolicyTest(unittest.TestCase):
         self.assertIsNone(known_threshold(gold[:49], predictions[:49], scores[:49])[0])
         self.assertIsNone(known_threshold(gold, np.asarray([OTHER] * 60), scores)[0])
         self.assertIsNone(wilson_interval(0, 0))
+
+    def test_select_dual_threshold_on_0005_grid(self):
+        # At t=0.855: 50 novel (48 correct = 96%) + 50 repeat (48 correct) -> 96/100 = 96% full.
+        # At t=0.850: 1 extra error drops full to 96/101 (<96%) and novel to 48/51 (<95%).
+        truth = ["15000000"] * 101
+        predicted = (
+            ["15000000"] * 48 + [OTHER] * 2
+            + ["15000000"] * 48 + [OTHER] * 2
+            + [OTHER]
+        )
+        eligible = [True] * 101
+        scores = [0.90] * 47 + [0.855] * 3 + [0.90] * 47 + [0.855] * 3 + [0.850]
+        novel_mask = [True] * 50 + [False] * 50 + [True]
+        threshold, curve = select_dual_threshold(truth, predicted, eligible, scores, novel_mask)
+        self.assertEqual(0.855, threshold)
+        point = next(row for row in curve if row["threshold"] == 0.855)
+        self.assertEqual((100, 96, 50, 48), (
+            point["accepted"], point["correct"], point["novel_accepted"], point["novel_correct"],
+        ))
+        # Breaking exact full 96% requirement (95/100 = 95%) must fail selection.
+        predicted_fail_full = list(predicted)
+        predicted_fail_full[50] = OTHER
+        self.assertIsNone(select_dual_threshold(truth, predicted_fail_full, eligible, scores, novel_mask)[0])
+        # Breaking exact novel 95% requirement (47/50 = 94%) must fail selection.
+        predicted_fail_novel = list(predicted)
+        predicted_fail_novel[0] = OTHER
+        self.assertIsNone(select_dual_threshold(truth, predicted_fail_novel, eligible, scores, novel_mask)[0])
+        # Requiring at least 100 full acceptances rejects 99/99 even at 100%.
+        self.assertIsNone(select_dual_threshold(truth[:99], truth[:99], eligible[:99], [0.9] * 99, novel_mask[:99])[0])
 
     def test_evaluation_rejects_model_that_differs_from_pinned_artifact(self):
         with tempfile.TemporaryDirectory() as directory:

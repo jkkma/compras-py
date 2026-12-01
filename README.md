@@ -18,14 +18,14 @@ The review runs in your browser. Check the tender specification before confirmin
 
 ## Evaluation
 
-The model combines word and character TF-IDF with logistic regression. It was trained on 2025 tenders grouped by procurement process, with nine target categories and an additional review class. A threshold was selected using January–March 2026 data. April–June was used for development and July–September for the final evaluation.
+Schema 3 model `dncp-tfidf-v3-0609862a-96ce158a` uses word and character TF-IDF with logistic regression to rank nine supported categories. A second logistic regression estimates whether the first category will match the archived code. The model routes the case to a suggestion when that acceptance score is at least 0.855 and the top category scores at least as high as the internal manual-review class. A person still makes the category decision. Both models were fitted on 2025 tenders grouped by process. January–March 2026 set the cutoff, April–June was used for development, and July–September was the reserved final evaluation. [Model card](docs/model.md)
 
 | July–September 2026 measure | Result | Interpretation |
 | --- | --- | --- |
-| Correct category among the top three | **699 / 707 (98.9%)** | Only 707 of the 2,726 titles belonged to one of the nine supported categories. |
-| Correct top suggestion above the threshold | **269 / 292 (92.1%)** | These 292 cases cover **10.7% of all 2,726** titles. Accuracy was below the 95% target. |
+| Correct category among the top three | **699 / 707 (98.9%)** | This measures the shortlist on the 707 titles with an archived code in the nine supported categories. |
+| Accepted suggestions matching the archived code | **263 / 289 (91.0%)** | The model accepted **10.6% of all 2,726** titles for suggestion. Accuracy fell short of the 95% target. The 95% Wilson interval was 87.1–93.8%. |
 
-This **retrospective** test scores suggestions against the archived category for each tender. Compiled records can include later amendments, and some archived codes differ from those on individual public notices. The quarterly reports contain counts, comparisons and error examples. [Final report](reports/q3.json) · [Development report](reports/q2.json) · [Data and provenance](docs/data.md) · [Model card](docs/model.md)
+This **retrospective** test scores suggestions against the archived category for each tender. Compiled records can include later amendments, and some archived codes differ from those on individual public notices. The quarterly reports contain counts, comparisons and error examples. [Final report](reports/q3.json) · [Development report](reports/q2.json) · [Data and provenance](docs/data.md)
 
 ## Run locally
 
@@ -48,7 +48,7 @@ make reproduce
 make test
 ```
 
-`make reproduce` checks the refit against the pinned Float64 model in `data/model.json.gz`, verifies the compact browser export, and recreates the development and final reports. Run `make browser-model` to rebuild the browser export from the pinned model. Train a separate model with `python -m compras_py.train --output /tmp/model.json.gz`. [Python training code](src/compras_py/train.py) · [Browser inference](site/inference.mjs) · [Browser tests](tests/browser/reviewer.test.mjs)
+`make reproduce` checks the refit against the pinned model in `data/model.json.gz`, verifies the CPM2 browser export, and checks the regenerated quarterly reports against their reference counts. Both artifacts store classifier coefficients as Float16 and keep Float64 IDF weights, classifier intercepts and acceptance parameters. Run `make browser-model` to rebuild the 763,686-byte `site/assets/model.f16.bin.gz` from the pinned model. Train a separate model with `python -m compras_py.train --output /tmp/model.json.gz`. `make test` uses Node.js for Python and JavaScript parity checks when it is available. [Python training code](src/compras_py/train.py) · [Browser inference](site/inference.mjs) · [Parity tests](tests/test_model.py) · [Browser tests](tests/browser/reviewer.test.mjs)
 
 ## Data and attribution
 

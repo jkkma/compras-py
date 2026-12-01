@@ -7,8 +7,8 @@ import { chromium } from 'playwright';
 const url = process.env.DEMO_URL || 'http://127.0.0.1:8000/';
 const chromiumPath = process.env.CHROMIUM_PATH || undefined;
 const indexUrl = new URL('../../site/assets/tender-notices.json', import.meta.url);
-const index = JSON.parse(await readFile(indexUrl, 'utf8'));
-const notices = index.notices;
+const noticeIndex = JSON.parse(await readFile(indexUrl, 'utf8'));
+const notices = noticeIndex.notices;
 const modelUrl = new URL('../../data/model.json.gz', import.meta.url);
 const model = JSON.parse(gunzipSync(await readFile(modelUrl)).toString('utf8'));
 const supportedCodes = model.categories.map((category) => category.code);
@@ -18,7 +18,11 @@ function noticeFor(categoryCode, href) {
   return notices.find((notice) => notice.category_id === categoryCode && notice.url === href);
 }
 
-async function verifyLinks(options, language) {
+async function verifyLinks(options, language, expectedRelation) {
+  const captions = {
+    es: { related: 'Convocatoria relacionada de la DNCP', example: 'Ejemplo de convocatoria de la DNCP' },
+    en: { related: 'Related DNCP tender', example: 'Example DNCP tender' },
+  };
   const count = await options.count();
   assert.equal(count, 3, 'the sample should show three ranked category options');
   const codes = [];
@@ -41,10 +45,13 @@ async function verifyLinks(options, language) {
     const rel = (await link.getAttribute('rel')).split(/\s+/);
     assert.ok(rel.includes('noopener'));
     assert.ok(rel.includes('noreferrer'));
-    assert.match(await option.locator('.tender-source').innerText(), language === 'es'
-      ? /Convocatoria relacionada de la DNCP|Ejemplo de convocatoria de la DNCP/
-      : /Related DNCP tender|Example DNCP tender/);
-    assert.match(await option.locator('.tender-source').innerText(), new RegExp(`ID ${record.id}`));
+    const sourceText = await option.locator('.tender-source').innerText();
+    assert.ok(sourceText.includes(captions[language][expectedRelation]), `category ${code} should show a ${expectedRelation} caption in ${language}`);
+    assert.ok(sourceText.includes(`ID ${record.id}`));
+    if (expectedRelation === 'example') {
+      assert.ok(!notices.some((notice) => notice.category_id === code && notice.published_on > record.published_on),
+        `category ${code} should link to its newest example`);
+    }
   }
   assert.equal(new Set(codes).size, 3, 'the three options should link to three distinct category records');
   return codes;
@@ -66,29 +73,26 @@ async function openMockDestination(page, link, expectedHref, activateWithKeyboar
 }
 
 test('published tender index covers the supported categories with DNCP links', () => {
-  assert.equal(index.schema_version, 1);
+  assert.equal(noticeIndex.schema_version, 1);
   assert.ok(Array.isArray(notices) && notices.length > 0);
   assert.equal(supportedCodes.length, 9, 'the shipped model should support exactly nine category codes');
   const ids = new Set();
-  const categories = new Set();
   const categoryCounts = new Map();
   for (const notice of notices) {
     assert.equal(typeof notice.id, 'string');
-    assert.ok(notice.id.length > 0);
+    assert.match(notice.id, /^\d+$/);
     assert.ok(!ids.has(notice.id), `duplicate public tender ID ${notice.id}`);
     ids.add(notice.id);
     assert.match(notice.category_id, /^\d{8}$/);
-    categories.add(notice.category_id);
     categoryCounts.set(notice.category_id, (categoryCounts.get(notice.category_id) ?? 0) + 1);
-    assert.ok(notice.title.trim().length > 0, `tender ${notice.id} needs its original title`);
-    assert.match(notice.url, officialUrl, `tender ${notice.id} must link to its canonical official page`);
+    assert.ok(notice.title.trim().length > 0, `notice ${notice.id} needs its original title`);
+    assert.match(notice.url, officialUrl, `notice ${notice.id} must link to its canonical official page`);
     assert.match(notice.published_on, /^\d{4}-\d{2}-\d{2}$/);
   }
-  assert.deepEqual([...categories].sort(), [...supportedCodes].sort(), 'the index should cover exactly the shipped model category codes');
   assert.deepEqual(
     [...categoryCounts].sort(([left], [right]) => left.localeCompare(right)),
     [...supportedCodes].sort().map((code) => [code, 48]),
-    'the index should include exactly 48 notices for every supported category',
+    'the index should contain exactly 48 notices for each supported model category',
   );
 });
 
@@ -112,7 +116,12 @@ test('single and batch option links work in both languages without changing revi
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
-  await page.goto(url);
+  const [indexResponse] = await Promise.all([
+    page.waitForResponse('**/assets/tender-notices.json'),
+    page.goto(url),
+  ]);
+  assert.equal(indexResponse.status(), 200);
+  assert.deepEqual(await indexResponse.json(), noticeIndex, 'the site should serve the shipped notice index');
   await page.locator('#single-result .option[data-category-code]').first().waitFor();
   await page.waitForFunction(() => {
     const options = [...document.querySelectorAll('#single-result .option[data-category-code]')];
@@ -123,7 +132,7 @@ test('single and batch option links work in both languages without changing revi
   const english = page.locator('#language-en');
   const singleOptions = page.locator('#single-result .option[data-category-code]');
   assert.equal(await page.locator('html').getAttribute('lang'), 'es');
-  const codes = await verifyLinks(singleOptions, 'es');
+  const codes = await verifyLinks(singleOptions, 'es', 'related');
   const selectedCode = codes[1];
   await page.locator(`#single-result input[type=radio][value="${selectedCode}"]`).check();
   const selectedRadio = page.locator(`#single-result input[type=radio][value="${selectedCode}"]`);
@@ -134,7 +143,7 @@ test('single and batch option links work in both languages without changing revi
 
   await english.click();
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
-  await verifyLinks(singleOptions, 'en');
+  await verifyLinks(singleOptions, 'en', 'related');
   const englishLink = singleOptions.nth(2).locator('.tender-source a');
   const englishHref = await englishLink.getAttribute('href');
   await openMockDestination(page, englishLink, englishHref, true);
@@ -152,7 +161,7 @@ test('single and batch option links work in both languages without changing revi
     const alternatives = [...document.querySelectorAll('#batch-body .batch-alternative[data-category-code]')];
     return alternatives.length === 3 && alternatives.every((alternative) => alternative.querySelector('.tender-source a'));
   });
-  await verifyLinks(batchOptions, 'en');
+  await verifyLinks(batchOptions, 'en', 'related');
   const batchDecision = page.locator('#batch-body select').first();
   await batchDecision.selectOption(codes[0]);
   const batchLink = batchOptions.nth(1).locator('.tender-source a');
@@ -162,8 +171,22 @@ test('single and batch option links work in both languages without changing revi
 
   await spanish.click();
   assert.equal(await page.locator('html').getAttribute('lang'), 'es');
-  await verifyLinks(batchOptions, 'es');
+  await verifyLinks(batchOptions, 'es', 'related');
   assert.equal(await batchDecision.inputValue(), codes[0]);
+
+  await page.locator('#tab-single').click();
+  await page.locator('#custom-title').click();
+  // Nanocelulosa has no matching terms in the shipped notice index.
+  await page.locator('#title-input').fill('Suministro de nanocelulosa');
+  await page.locator('#analyze').click();
+  await page.waitForFunction(() => {
+    const options = [...document.querySelectorAll('#single-result .option[data-category-code]')];
+    return options.length === 3 && options.every((option) => option.querySelector('.tender-source a'));
+  });
+  await verifyLinks(singleOptions, 'es', 'example');
+  await english.click();
+  await verifyLinks(singleOptions, 'en', 'example');
+
   assert.deepEqual(networkWrites, [], 'the page should make no network write requests');
   assert.ok(mockedDestinations.length >= 3, 'all link activations should have been intercepted before reaching DNCP');
   assert.ok(mockedDestinations.every((request) => request.method === 'GET'));

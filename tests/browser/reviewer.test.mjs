@@ -1,9 +1,32 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
+import { loadModel } from '../../site/inference.mjs';
 
 const url = process.env.DEMO_URL || 'http://127.0.0.1:8000/';
+
+test('CPM2 rejects invalid IDFs, non-finite half coefficients and trailing bytes', async (t) => {
+  const artifact = new URL('../../site/assets/model.f16.bin.gz', import.meta.url);
+  const bytes = gunzipSync(await readFile(artifact));
+  assert.equal(bytes.toString('ascii', 0, 4), 'CPM2');
+  const metadataEnd = 8 + bytes.readUInt32LE(4);
+  const idfStart = 8 * Math.ceil(metadataEnd / 8);
+  let response;
+  t.mock.method(globalThis, 'fetch', async () => new Response(response));
+
+  response = Buffer.from(bytes);
+  response.writeDoubleLE(0, idfStart);
+  await assert.rejects(loadModel(), /invalid numeric value/);
+
+  response = Buffer.from(bytes);
+  response.writeUInt16LE(0x7c00, response.length - 2); // binary16 positive infinity
+  await assert.rejects(loadModel(), /invalid numeric value/);
+
+  response = Buffer.concat([bytes, Buffer.alloc(1)]);
+  await assert.rejects(loadModel(), /unexpected data/);
+});
 
 test('review in Spanish and English, preserve decisions and export a batch', async (t) => {
   const browser = await chromium.launch({
@@ -168,7 +191,7 @@ test('the latest CSV selection is reviewed after a delayed model loads', async (
   let modelRequested;
   const gate = new Promise(resolve => { releaseModel = resolve; });
   const requested = new Promise(resolve => { modelRequested = resolve; });
-  await page.route('**/assets/model.f32.bin.gz', async route => {
+  await page.route('**/assets/model.f16.bin.gz', async route => {
     modelRequested();
     await gate;
     await route.continue();

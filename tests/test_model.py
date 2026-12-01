@@ -10,7 +10,11 @@ from tempfile import TemporaryDirectory
 from unicodedata import normalize
 import unittest
 
-from compras_py.model import CLASSES, MODEL_PATH, SCHEMA_VERSION, THRESHOLD, load_model, suggest
+from compras_py.model import (
+    CLASSES, LEGACY_THRESHOLD, MODEL_PATH, SCHEMA_VERSION, SUPPORTED_CODES,
+    THRESHOLD, _decode_floats, compute_policy_sha256, encode_f16, encode_f64, load_model,
+    prepare_model, preprocess_title, suggest,
+)
 from compras_py.pack_browser_model import BROWSER_MODEL_PATH, pack_model
 from compras_py.predict import predict_batch
 
@@ -113,6 +117,70 @@ class PredictionTest(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("Unknown DNCP categories: 99999999", result.stderr)
 
+    def test_v3_preprocessing_float16_and_policy_digest(self):
+        self.assertEqual("adquisicion de vehiculos 4x4 a4", preprocess_title("Adquisicio\u0301n de Vehículos 2025 4x4 A4"))
+        self.assertEqual("ñ2025", preprocess_title("ñ2025"))
+        self.assertEqual("ref_2025", preprocess_title("REF_2025"))
+        self.assertEqual("ax-", preprocess_title("AX-2025"))
+        self.assertEqual("/", preprocess_title("2025/2026"))
+        self.assertEqual("aeiouaeiouaeiouaeiouñ aeiouñ", preprocess_title("ÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛÄËÏÖÜÑ áéíóúñ"))
+
+        values = [-1.5, 0.0, 0.25, 3.5]
+        encoded = encode_f16(values)
+        self.assertEqual(values, list(_decode_floats(encoded, len(values), "f16")))
+        with self.assertRaisesRegex(ValueError, "Invalid numeric array"):
+            _decode_floats(encoded, len(values) + 1, "f16")
+        for non_finite in ("AH4=", "AHw=", "APw="):  # binary16 quiet NaN, +Inf, -Inf
+            with self.assertRaisesRegex(ValueError, "Invalid numeric array"):
+                _decode_floats(non_finite, 1, "f16")
+
+        with gzip.open(MODEL_PATH, "rt", encoding="utf-8") as stream:
+            payload = json.load(stream)
+        self.assertEqual(compute_policy_sha256(payload), payload["policy_sha256"])
+        tampered = dict(payload, threshold=0.5)
+        with self.assertRaisesRegex(ValueError, "policy_sha256"):
+            prepare_model(tampered)
+
+    def test_v3_score_decision_and_legacy_v1_v2_compatibility(self):
+        empty_decision = self.model.score_decision("   ")
+        self.assertEqual("empty", empty_decision["reason"])
+        self.assertIsNone(empty_decision["acceptance_score"])
+        unknown_decision = self.model.score_decision("🐘")
+        self.assertEqual("unknown_text", unknown_decision["reason"])
+        self.assertIsNone(unknown_decision["acceptance_score"])
+        valid_decision = self.model.score_decision("Compra de combustibles para vehículos")
+        self.assertEqual("above_threshold", valid_decision["reason"])
+        self.assertIsInstance(valid_decision["acceptance_score"], float)
+        self.assertEqual(
+            {"status", "reason", "suggestion", "alternatives", "model_version"},
+            set(suggest(self.model, "Compra de combustibles para vehículos")),
+        )
+
+        # Verify legacy v1 and v2 JSON models still load and score.
+        vocab = [
+            {"kind": "word", "terms": ["gasoil"], "idf": encode_f64([1.0])},
+            {"kind": "char", "terms": [" gaso"], "idf": encode_f64([1.0])},
+        ]
+        cats = [{"code": c, "label": c, "label_es": c} for c in SUPPORTED_CODES]
+        coefs = [0.0] * (2 * len(CLASSES))
+        coefs[0] = 3.0
+        coefs[len(CLASSES)] = 3.0
+        for legacy_schema in (1, 2):
+            legacy = prepare_model({
+                "schema": legacy_schema,
+                "version": f"legacy-v{legacy_schema}",
+                "training_sha256": "0" * 64,
+                "threshold": LEGACY_THRESHOLD,
+                "classes": list(CLASSES),
+                "categories": cats,
+                "vocabularies": vocab,
+                "intercept": [0.0] * len(CLASSES),
+                "coefficients": encode_f64(coefs),
+            })
+            res = suggest(legacy, "GASOIL")
+            self.assertEqual("suggestion", res["status"])
+            self.assertEqual("15000000", res["suggestion"]["code"])
+
     @unittest.skipUnless(which("node"), "Node.js verifies browser inference parity")
     def test_browser_and_python_parity(self):
         titles = [
@@ -130,6 +198,13 @@ class PredictionTest(unittest.TestCase):
             "𐐀𐐁 4×4",
             "Adquisición de vehículos",
             normalize("NFD", "Adquisición de vehículos"),
+            "ñ2025",
+            "REF_2025",
+            "AX-2025",
+            "2025/2026",
+            "4x4",
+            "A4",
+            "ÁÉÍÓÚÀÈÌÒÙÂÊÎÔÛÄËÏÖÜÑ áéíóúñ",
             "\uFEFF",
             "\t \u00a0",
             "🐘",
@@ -138,7 +213,7 @@ class PredictionTest(unittest.TestCase):
         script = """
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-const {loadModel, suggest} = await import(process.argv[1]);
+const {loadModel, scoreDecision, suggest} = await import(process.argv[1]);
 const titles = JSON.parse(await readFile("/dev/stdin", "utf8"));
 const compressed = await readFile(process.argv[2]);
 const payload = gunzipSync(compressed);
@@ -146,8 +221,12 @@ globalThis.fetch = async () => new Response(compressed);
 const model = await loadModel();
 globalThis.fetch = async () => new Response(payload);
 const decoded = await loadModel();
-const predictions = titles.map(title => suggest(model, title));
-if (JSON.stringify(predictions) !== JSON.stringify(titles.map(title => suggest(decoded, title)))) {
+const predictions = titles.map(title => scoreDecision(model, title));
+const suggestions = titles.map(title => suggest(model, title));
+if (suggestions.some(item => Object.hasOwn(item, "acceptance_score"))) {
+  throw new Error("suggest() must keep its 5-key public contract");
+}
+if (JSON.stringify(predictions) !== JSON.stringify(titles.map(title => scoreDecision(decoded, title)))) {
   throw new Error("gzip and uncompressed loading paths disagree");
 }
 console.log(JSON.stringify(predictions));
@@ -158,9 +237,13 @@ console.log(JSON.stringify(predictions));
         )
         for title, browser in zip(titles, json.loads(completed.stdout), strict=True):
             with self.subTest(title=title):
-                python = suggest(self.model, title)
+                python = self.model.score_decision(title)
                 for key in ("status", "reason", "model_version"):
                     self.assertEqual(python[key], browser[key])
+                if python["acceptance_score"] is None:
+                    self.assertIsNone(browser["acceptance_score"])
+                else:
+                    self.assertAlmostEqual(python["acceptance_score"], browser["acceptance_score"], places=13)
                 self.assertEqual(
                     [candidate["code"] for candidate in python["alternatives"]],
                     [candidate["code"] for candidate in browser["alternatives"]],
@@ -181,13 +264,14 @@ console.log(JSON.stringify(predictions));
     def test_compact_browser_model_matches_all_pinned_tenders(self):
         with gzip.open("data/tenders.csv.gz", "rt", encoding="utf-8", newline="") as stream:
             rows = list(csv.DictReader(stream))
+        self.assertEqual(14_191, len(rows))
         titles = [row["title"] for row in rows]
         titles.extend(normalize("NFD", row["title"]) for row in rows if row["date"] >= "2026-04-01")
         script = """
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-const {loadModel, suggest} = await import(process.argv[1]);
+const {loadModel, scoreDecision, suggest} = await import(process.argv[1]);
 const titles = JSON.parse(readFileSync(0, "utf8"));
 const compressed = readFileSync(process.argv[2]);
 globalThis.fetch = async () => new Response(new ReadableStream({start(controller) {
@@ -207,10 +291,14 @@ const decoded = await loadModel();
 globalThis.DecompressionStream = gzipConstructor;
 assert.deepEqual(decoded, model);
 console.log(JSON.stringify(titles.map(title => {
-  const result = suggest(model, title);
+  const result = scoreDecision(model, title);
+  const publicResult = suggest(model, title);
+  assert.equal(publicResult.status, result.status);
+  assert.equal(publicResult.reason, result.reason);
   return [
     result.status, result.reason, result.model_version, result.suggestion?.code ?? null,
     result.alternatives.map(({code, score}) => [code, score]),
+    result.acceptance_score,
   ];
 })));
 """
@@ -222,7 +310,7 @@ console.log(JSON.stringify(titles.map(title => {
         self.assertEqual(18_414, len(titles))
         for index, (title, browser) in enumerate(zip(titles, json.loads(completed.stdout), strict=True)):
             with self.subTest(row=index):
-                python = suggest(self.model, title)
+                python = self.model.score_decision(title)
                 self.assertEqual(
                     [python["status"], python["reason"], python["model_version"],
                      (python["suggestion"] or {}).get("code")],
@@ -231,4 +319,8 @@ console.log(JSON.stringify(titles.map(title => {
                 self.assertEqual([candidate["code"] for candidate in python["alternatives"]],
                                  [code for code, _ in browser[4]])
                 for candidate, (_, score) in zip(python["alternatives"], browser[4], strict=True):
-                    self.assertAlmostEqual(candidate["score"], score, delta=1e-7)
+                    self.assertAlmostEqual(candidate["score"], score, delta=1e-12)
+                if python["acceptance_score"] is None:
+                    self.assertIsNone(browser[5])
+                else:
+                    self.assertAlmostEqual(python["acceptance_score"], browser[5], delta=1e-12)

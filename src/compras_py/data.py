@@ -11,6 +11,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date as calendar_date
 from pathlib import Path
+import unicodedata
 
 
 TENDERS_FILENAME = "tenders.csv.gz"
@@ -49,6 +50,14 @@ def validate_date(value: str | None, context: str) -> None:
         parsed = None
     if parsed is None or parsed.isoformat() != value:
         raise DataError(f"{context}: expected a date in YYYY-MM-DD format")
+
+
+def title_key(title: str) -> str:
+    """Return a year- and accent-folded token key for grouping duplicate titles."""
+    normalized = unicodedata.normalize("NFKD", title).casefold()
+    normalized = "".join(character for character in normalized if not unicodedata.combining(character))
+    without_year = re.sub(r"\b20\d{2}\b", " ", normalized)
+    return " ".join(re.findall(r"\w+", without_year))
 
 
 def read_tenders(path: Path, *, start: str, stop: str) -> list[Tender]:

@@ -153,8 +153,8 @@
   "evaluation": {
     "model": {
       "path": "data/model.json.gz",
-      "size_bytes": 3541414,
-      "sha256": "d3c6bc4134ef3cbe5fae152d8c024d190225e6165f86c727fb10ba55fe620c2e"
+      "size_bytes": 945629,
+      "sha256": "f2c3fd49726db0282f0aa5fa2442822b9faea9b874454ea8bc41badf27136bfe"
     }
   }
 }

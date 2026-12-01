@@ -64,7 +64,7 @@ const translations = {
   "The model knows nine categories, not the full catalog. Ambiguous titles or titles outside that set can produce incorrect suggestions.": "El modelo conoce nueve categorías, no todo el catálogo. Los títulos ambiguos o fuera de ese conjunto pueden producir sugerencias incorrectas.",
   "View methodology and code": "Ver metodología y código",
   "RETROSPECTIVE TEST · JUL–SEP 2026": "PRUEBA RETROSPECTIVA · JUL–SEP 2026",
-  "Across the full workflow, 269 of 292 cases above the threshold matched the archived category. Those 292 represent 10.7% of the 2,726 titles. The result fell short of the 95% target. Human confirmation remains necessary.": "En el flujo completo, 269 de 292 casos que superaron el umbral coincidieron con la categoría archivada. Esos 292 representan el 10,7 % de los 2.726 títulos. El resultado quedó por debajo del objetivo de 95 %. La confirmación humana sigue siendo necesaria.",
+  "Across the full workflow, 263 of 289 cases above the threshold matched the archived category. Those 289 represent 10.6% of the 2,726 titles. The result fell short of the 95% target. Human confirmation remains necessary.": "En el flujo completo, 263 de 289 casos que superaron el umbral coincidieron con la categoría archivada. Esos 289 representan el 10,6 % de los 2.726 títulos. El resultado quedó por debajo del objetivo de 95 %. La confirmación humana sigue siendo necesaria.",
   "Independent project. Public data from": "Proyecto independiente. Datos públicos de la",
   "Code and methodology ↗": "Código y metodología ↗",
   "Enter a title to continue.": "Ingresá un título para continuar.",

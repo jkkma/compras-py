@@ -6,12 +6,12 @@ import { chromium } from 'playwright';
 
 const url = process.env.DEMO_URL || 'http://127.0.0.1:8000/';
 const chromiumPath = process.env.CHROMIUM_PATH || undefined;
-const modelRoute = '**/assets/model.f32.bin.gz';
+const modelRoute = '**/assets/model.f16.bin.gz';
 
 async function ready(page) {
   await page.goto(url);
   await page.getByText(/Model available|Modelo disponible/).waitFor();
-  await page.locator('#single-result h3').waitFor();
+  await page.locator('#single-result .tender-source a').first().waitFor();
 }
 
 async function injectAxe(page) {

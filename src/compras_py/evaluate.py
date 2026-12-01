@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from pathlib import Path
 import re
-import unicodedata
 from collections import Counter
 
 import numpy as np
@@ -15,29 +13,32 @@ from sklearn.metrics import classification_report, confusion_matrix, f1_score
 
 from .data import (
     CATEGORIES_FILENAME, TENDERS_FILENAME, Tender, read_categories, read_manifest, read_tenders,
-    sha256_file, verify_pinned_file,
+    sha256_file, title_key, verify_pinned_file,
 )
 from .model import (
     BACKTEST_START, CLASSES, FINAL_START, FINAL_STOP, MINIMUM_ACCEPTED, MODEL_PATH,
-    OTHER, START, SUPPORTED_CODES, TARGET_ACCURACY, THRESHOLD, THRESHOLD_START,
+    OTHER, Q1_FULL_MIN_ACCEPTED, Q1_FULL_TARGET_PCT, Q1_NOVEL_MIN_ACCEPTED, Q1_NOVEL_TARGET_PCT,
+    START, SUPPORTED_CODES, TARGET_ACCURACY, THRESHOLD, THRESHOLD_START, THRESHOLD_STEP,
     load_model,
 )
-from .train import fingerprint, fit, label_for
+from .train import fingerprint, fit, label_for, select_dual_threshold, wilson_interval
 
 
 REFERENCE_THRESHOLD_COUNTS = {
+    "q1_accepted": 202,
+    "q1_correct": 196,
     "q1_novel_rows": 888,
-    "q1_accepted": 82,
-    "q1_correct": 78,
+    "q1_novel_accepted": 80,
+    "q1_novel_correct": 77,
 }
 REFERENCE_EVALUATION_COUNTS = {
     "q2": {
-        "rows": 1497, "accepted": 189, "correct": 177, "in_scope": 391, "top1_correct": 353, "top3_correct": 386,
-        "novel_rows": 1204, "novel_accepted": 102, "novel_correct": 96,
+        "rows": 1497, "accepted": 191, "correct": 182, "in_scope": 391, "top1_correct": 355, "top3_correct": 387,
+        "novel_rows": 1204, "novel_accepted": 104, "novel_correct": 100,
     },
     "q3": {
-        "rows": 2726, "accepted": 292, "correct": 269, "in_scope": 707, "top1_correct": 639, "top3_correct": 699,
-        "novel_rows": 2277, "novel_accepted": 200, "novel_correct": 183,
+        "rows": 2726, "accepted": 289, "correct": 263, "in_scope": 707, "top1_correct": 640, "top3_correct": 699,
+        "novel_rows": 2277, "novel_accepted": 195, "novel_correct": 176,
     },
 }
 KEYWORDS = {
@@ -81,14 +82,24 @@ ERROR_TITLE_TRANSLATIONS = {
     "ADQUISICIÓN DE ARTÍCULOS DE FERRETERIA": "Procurement of hardware supplies",
     "CONSTRUCCIÓN DE CERRAMIENTO PERIMETRAL METALICO EN EL PREDIO DE USO PUBLICO DE LA COMUNIDAD LA PALOMA":
         "Construction of a metal perimeter fence on public-use land in the La Paloma community",
+    "Servicio de Hotelería y Ceremonial - Contrato Abierto -  Plurianual":
+        "Hotel and ceremonial services — open multi-year contract",
+    "SERVICIO DE MANTENIMIENTO Y REPARACIONES MENORES DE VEHICULOS DEL EIME":
+        "Maintenance and minor repair service for EIME vehicles",
+    "Adquisición de Pet Coke": "Procurement of petroleum coke",
+    "Adquisición de Cintas y Tóner.": "Procurement of ribbons and toner",
+    "Adquisición De Toner Para Impresoras Láser De La Sindicatura General De Quiebras":
+        "Procurement of toner for laser printers at the General Insolvency Office",
+    "CONTRATACIÓN DE SERVICIOS DE CEREMONIAL Y DE CATERING":
+        "Contracting of ceremonial and catering services",
+    "ADQUISICION DE PASAJES": "Procurement of travel tickets",
+    '"SERVICIO LOGÍSTICO PARA PROGRAMA ANUAL DE INTEGRACIÓN FAMILIAR EN EL DEPARTAMENTO CENTRAL"':
+        "Logistics service for the annual family integration program in Central Department",
+    "ADQUISICIÓN DE VEHÍCULO INSTITUCIONAL PARA LA FIA/UNE":
+        "Procurement of an institutional vehicle for FIA/UNE",
+    "Servicio De Ceremonial Para Actos De Graduación En Las Filiales De La Facultad De Ciencias Económicas - UNA":
+        "Ceremonial services for graduation ceremonies at regional branches of the Faculty of Economic Sciences — UNA",
 }
-
-
-def title_key(title: str) -> str:
-    normalized = unicodedata.normalize("NFKD", title).casefold()
-    normalized = "".join(character for character in normalized if not unicodedata.combining(character))
-    without_year = re.sub(r"\b20\d{2}\b", " ", normalized)
-    return " ".join(re.findall(r"\w+", without_year))
 
 
 def novel_titles(rows: list[Tender], earlier: list[Tender]) -> np.ndarray:
@@ -105,17 +116,6 @@ def keyword_prediction(title: str) -> str:
     return matches[0] if len(matches) == 1 else OTHER
 
 
-def wilson_interval(correct: int, accepted: int) -> list[float] | None:
-    if not accepted:
-        return None
-    z = 1.959963984540054
-    accuracy = correct / accepted
-    divisor = 1 + z * z / accepted
-    center = (accuracy + z * z / (2 * accepted)) / divisor
-    margin = z * math.sqrt(accuracy * (1 - accuracy) / accepted + z * z / (4 * accepted**2)) / divisor
-    return [max(0.0, center - margin), min(1.0, center + margin)]
-
-
 def routing_counts(truth: np.ndarray, prediction: np.ndarray, accepted: np.ndarray) -> dict:
     count = int(accepted.sum())
     correct = int((truth[accepted] == prediction[accepted]).sum())
@@ -128,6 +128,8 @@ def routing_counts(truth: np.ndarray, prediction: np.ndarray, accepted: np.ndarr
         "coverage": count / len(truth) if len(truth) else None,
         "manual_review": len(truth) - count,
         "accepted_outside_scope": int((accepted & (truth == OTHER)).sum()),
+        "accepted_wrong_in_scope": int((accepted & (truth != OTHER) & (prediction != truth)).sum()),
+        "correct_per_1000": (correct / len(truth) * 1000.0) if len(truth) else None,
         "meets_accuracy_and_support_target": (
             count >= MINIMUM_ACCEPTED and accuracy is not None and accuracy >= TARGET_ACCURACY
         ),
@@ -180,17 +182,27 @@ def model_benchmark(
 
 
 def scores_for(model, rows: list[Tender]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    scored = [model.scores(row.title) for row in rows]
-    values = np.asarray([scores for scores, _ in scored])
-    has_features = np.asarray([known for _, known in scored], dtype=bool)
-    top = np.asarray(CLASSES)[values.argmax(axis=1)]
-    top[~has_features] = OTHER
-    confidence = values.max(axis=1)
-    confidence[~has_features] = 0
-    top_three_indices = np.argsort(values[:, :-1], axis=1, kind="stable")[:, -1:-4:-1]
-    ranked = np.asarray(SUPPORTED_CODES)[top_three_indices]
-    ranked[~has_features] = ""
-    return top, confidence, ranked
+    decisions = [model.score_decision(row.title) for row in rows]
+    predicted = []
+    confidence = []
+    ranked = []
+    for decision in decisions:
+        alternatives = decision["alternatives"]
+        if not alternatives:
+            predicted.append(OTHER)
+            confidence.append(0.0)
+            ranked.append(["", "", ""])
+            continue
+        codes = [entry["code"] for entry in alternatives] + ["", "", ""]
+        ranked.append(codes[:3])
+        predicted.append(OTHER if decision["reason"] == "other" else alternatives[0]["code"])
+        score = decision["acceptance_score"]
+        confidence.append(0.0 if score is None else float(score))
+    return (
+        np.asarray(predicted, dtype=object),
+        np.asarray(confidence, dtype=float),
+        np.asarray(ranked, dtype=object),
+    )
 
 
 def known_threshold(
@@ -272,8 +284,15 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
     q1_labels = np.asarray([label_for(row.code) for row in q1])
     q1_novel = novel_titles(q1, train)
     q1_predictions, q1_scores, _ = scores_for(model, q1)
-    q1_threshold, curve = known_threshold(q1_labels[q1_novel], q1_predictions[q1_novel], q1_scores[q1_novel])
-    if q1_novel.any() and q1_threshold != THRESHOLD:
+    if model.schema >= 3:
+        q1_threshold, curve = select_dual_threshold(
+            q1_labels, q1_predictions, q1_predictions != OTHER, q1_scores, q1_novel,
+        )
+    else:
+        q1_threshold, curve = known_threshold(
+            q1_labels[q1_novel], q1_predictions[q1_novel], q1_scores[q1_novel],
+        )
+    if q1_novel.any() and q1_threshold != model.threshold:
         raise ValueError(f"Threshold replay differs from the frozen cutoff: {q1_threshold}")
 
     truth = np.asarray([label_for(row.code) for row in test])
@@ -282,7 +301,7 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
         earlier += cohorts["q2"]
     unseen = novel_titles(test, earlier)
     predicted, scores, ranked = scores_for(model, test)
-    accepted = (predicted != OTHER) & (scores >= THRESHOLD)
+    accepted = (predicted != OTHER) & (scores >= model.threshold)
 
     simple = fit(train, word_and_char=False)
     q1_word = simple.predict_proba([row.title for row in q1])
@@ -299,9 +318,12 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
         code for code, _ in Counter(label_for(row.code) for row in train if label_for(row.code) != OTHER).most_common(3)
     ]
     rules = np.asarray([keyword_prediction(row.title) for row in test])
+    selected_point = next(
+        (point for point in curve if point["threshold"] == q1_threshold), None
+    ) if q1_threshold is not None else None
 
     return {
-        "schema": 2,
+        "schema": 3 if model.schema >= 3 else 2,
         "split": split,
         "window": {
             "start": BACKTEST_START if split == "q2" else FINAL_START,
@@ -310,16 +332,24 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
         "interpretation": "retrospective agreement with DNCP category codes in the frozen compiled records",
         "model_version": model.version,
         "training_sha256": model.training_sha256,
+        "policy_sha256": model.policy_sha256,
         "model_sha256": sha256_file(model_path),
         "data_sha256": sha256_file(path),
         "categories_sha256": sha256_file(category_path),
-        "class_order": list(CLASSES),
+        "class_order": list(model.classes),
         "scope_labels": model.labels,
         "cohort_counts": {name: len(rows) for name, rows in cohorts.items()},
         "threshold_selection": {
-            "eligible_rows": int(q1_novel.sum()), "threshold": q1_threshold,
-            "minimum_accepted": MINIMUM_ACCEPTED, "target_observed_accuracy": TARGET_ACCURACY,
-            "selected": curve[round(100 * q1_threshold)] if q1_threshold is not None else None,
+            "rule": "q1_dual_0.005_grid" if model.schema >= 3 else "q1_novel_0.01_grid",
+            "full_rows": len(q1),
+            "eligible_rows": int(q1_novel.sum()),
+            "threshold": q1_threshold,
+            "step": THRESHOLD_STEP if model.schema >= 3 else 0.01,
+            "minimum_accepted": Q1_FULL_MIN_ACCEPTED if model.schema >= 3 else MINIMUM_ACCEPTED,
+            "target_observed_accuracy": Q1_FULL_TARGET_PCT / 100 if model.schema >= 3 else TARGET_ACCURACY,
+            "novel_minimum_accepted": Q1_NOVEL_MIN_ACCEPTED if model.schema >= 3 else MINIMUM_ACCEPTED,
+            "novel_target_observed_accuracy": Q1_NOVEL_TARGET_PCT / 100 if model.schema >= 3 else TARGET_ACCURACY,
+            "selected": selected_point,
             "curve": curve,
         },
         "applied_threshold": model.threshold,
@@ -341,7 +371,7 @@ def evaluate(path: Path, model_path: Path, category_path: Path, split: str) -> d
 def verify_reference_counts(report: dict) -> None:
     split = report["split"]
     selected = report["threshold_selection"]
-    if selected["threshold"] != THRESHOLD:
+    if selected["threshold"] != THRESHOLD or report["applied_threshold"] != THRESHOLD:
         raise ValueError(f"Threshold replay differs from the frozen cutoff: {selected['threshold']}")
     full = report["full_stream"]
     unseen = report["unseen_titles"]
@@ -349,6 +379,8 @@ def verify_reference_counts(report: dict) -> None:
         "q1_novel_rows": selected["eligible_rows"],
         "q1_accepted": selected["selected"]["accepted"],
         "q1_correct": selected["selected"]["correct"],
+        "q1_novel_accepted": selected["selected"]["novel_accepted"],
+        "q1_novel_correct": selected["selected"]["novel_correct"],
         "rows": full["rows"],
         "accepted": full["routing"]["accepted"],
         "correct": full["routing"]["correct"],
