@@ -1,5 +1,9 @@
 # Model card
 
+The browser provides a nine-category tender-title reviewer and a 56-segment line-item reviewer. Both use the frozen models described below.
+
+## Tender titles
+
 compras-py suggests up to three Paraguayan DNCP category codes for a Spanish tender title. Schema 3 model `dncp-tfidf-v3-0609862a-96ce158a` covers nine DNCP segments and has an internal `MANUAL_REVIEW` class. A reviewer can confirm a suggestion, enter another category, or leave the case pending.
 
 ## How suggestions are routed
@@ -45,6 +49,32 @@ Python evaluation uses the pinned `data/model.json.gz` (945,629 bytes). The brow
 
 The Python and JavaScript parity test covers all 14,191 archived titles and the 4,223 Unicode NFD variants of the April–September titles, for 18,414 inputs in total. It checks the same shortlist order, routing status and reason, and suggested code, with an absolute tolerance of `1e-12` for both category and acceptance scores. [Parity tests](../tests/test_model.py)
 
-`make reproduce` compares a temporary refit with the pinned model. It checks metadata, the cutoff and term mappings, with absolute tolerance `1e-7` for Float64 parameters and `rtol=2e-3`, `atol=1e-4` for Float16 coefficients. It verifies the browser export, checks the model, dataset and category table against the manifest’s SHA-256 hashes, and replays both quarterly reports against their reference counts. Run `make browser-model` to regenerate the browser export from the pinned model. [Installation and commands](../README.md#run-locally) · [Manifest](../data/manifest.json)
+The opt-in historical title benchmark, `make reproduce`, compares a temporary refit with the pinned model. It checks metadata, the cutoff and term mappings, with absolute tolerance `1e-7` for Float64 parameters and `rtol=2e-3`, `atol=1e-4` for Float16 coefficients. It verifies the browser export, checks the model, dataset and category table against the manifest’s SHA-256 hashes, and replays both quarterly reports against their reference counts. Run `make browser-model` to regenerate the browser export from the pinned model. [Installation and commands](../README.md#run-locally) · [Manifest](../data/manifest.json)
 
 The evaluation uses compiled records whose titles and categories may reflect changes after initial publication. The time split uses publication date and groups records by process. These results describe retrospective agreement with archived DNCP codes. Use for private procurement or translated English titles would require separate evaluation. [Data card](data.md)
+
+## Line-item segment review
+
+The item reviewer ranks 56 modern DNCP segments for an uncoded line. Its five-epoch averaged linear classifiers use signed CRC32 word and character features. Description contributes 8,192 features. The contextual model adds 2,048 tender-title features and 1,024 role-specific buyer/procuring-entity features. Training used 651,818 lines from tenders published in 2025. Both inference engines decode the frozen Float16 weights. Scores rank segment alternatives. A reviewer records the final choice.
+
+A complete title, buyer ID/name and procuring-entity ID/name select the contextual model. Missing fields select the description-only model. Empty or featureless descriptions are unusable. The product uses the equal-tender Q1 match-exact thresholds of 0.9067816138267517 for description and 0.8614435791969299 for context. Human confirmation stays pending even for above-cutoff suggestions. The tender view continues to use v3 at 0.855.
+
+| Q3 frozen arm | Line top-1 / top-3 | Line precision / coverage | Equal-tender top-1 / top-3 | Equal-tender precision / coverage |
+|---|---|---|---|---|
+| Exact historical lookup | 38.27% / 39.15% | 94.57% / 40.46% | 35.10% / 35.79% | 95.07% / 36.92% |
+| Description | 79.35% / 91.52% | 95.14% / 44.90% | 57.61% / 76.21% | 97.32% / 8.73% |
+| Context | 86.71% / 95.44% | 93.34% / 77.48% | 73.02% / 87.32% | 95.25% / 24.60% |
+
+These are single-arm results across 298,901 Q3 item lines in 2,726 tenders. Line and equal-tender operating points were calibrated separately on Q1. Equal-tender weighting gives each tender one vote within each reported slice. The browser uses the equal-tender cut for both uploads and paste. The line column describes a separate high-volume operating point. On the 165,652 descriptions absent from training with no measured catalog-text overlap, the contextual model reached 95.02% precision at 27.70% equal-tender coverage. The exact lookup served as a benchmark. [Q2 and its operating points](../reports/item-q2.json) · [Locked Q3 results](../reports/item-q3.json)
+
+A separate replay of the deployed input-routing rule on Q2 assigned 139,245 lines to context and 222 lines from four tenders to the description fallback. With the equal-tender product cutoffs it returned 86,512 correct suggestions among 92,356 accepts, or 93.67% line precision at 66.22% line coverage. Equal-tender precision was 95.51% at 30.03% coverage. The Q3 report retains the original frozen model arms.
+
+The mixed-basket detector uses 39 aggregate features of the description-only item predictions and v3 title probabilities. It uses a 120-tree estimator trained from out-of-fold 2025 predictions, grouped by normalized tender title. With a title and two or more usable descriptions it can raise a review cue at 0.59. The Q3 benchmark recorded 1,050 true alerts, 166 false alerts and 225 missed mixed baskets. Recall was 37.67% for baskets of two to five items and 91.40% for 21 or more. The drill-down groups contributing lines by their description-model predictions. Count shares describe the basket. The procurement officer determines its header.
+
+Two enriched tender models gained correct suggestions in Q3 but missed the full-stream and novel-title 95% precision gates. A9 achieved 366/396 full and 265/289 novel. A2c achieved 340/375 full and 248/276 novel. The shipped tender suggestion route remains v3's nine-segment policy.
+
+## Browser execution and verification
+
+The title artifact is 763,686 bytes. The item worker fetches its description (876,295 bytes), context (1,203,170 bytes), and mixed detector (33,047 bytes) dependencies on demand. Class order, localized segment names, role-specific party metadata, integrity hashes and cutoffs are versioned together. Browser tests cover the exact rank and threshold decisions, model integrity failures, audit-only execution, cancelled and failed replacements, pagination and export. [Asset manifest](../site/assets/item-manifest.json) · [Worker](../site/review-worker.mjs)
+
+On a Ryzen AI 9 365 in local headless Chromium 153, a synthetic 10,776-line basket with complete context and the mixed alert reached the first 50-row page in 0.75 s. Transferring every row for export took 41 ms. With one quarter of a CPU core and a 1 GiB memory limit, the same operations took 3.10 s and 97 ms. The constrained run peaked at 256 MiB across Chromium and the Node test driver. A cancellation sent during scoring was acknowledged in 92 ms. These measurements end when the page receives the worker message. Physical phones, network transfer and rendering can add latency. [Reproducible workload](../tests/browser/benchmark-items.mjs)

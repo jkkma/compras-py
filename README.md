@@ -1,8 +1,8 @@
 # compras-py
 
-**Review category suggestions for Paraguayan public tenders.** Given a Spanish tender title, compras-py suggests up to three DNCP categories for a person to review.
+**Review category suggestions and catalog consistency for Paraguayan public tenders.** compras-py runs locally in the browser with three review modes: a nine-category tender-title reviewer, a 56-segment line-item / OCDS reviewer with a mixed-basket review cue, and a deterministic coded-file OCDS auditor.
 
-**[Try the reviewer →](https://jkkma.github.io/compras-py/)** · [Model](docs/model.md) · [Data](docs/data.md) · [Evaluation](reports/q3.json)
+**[Try the reviewer →](https://jkkma.github.io/compras-py/)** · [Model](docs/model.md) · [Data](docs/data.md) · [Title Evaluation](reports/q3.json) · [Line-Item Evaluation](reports/item-q3.json)
 
 [![The tender category reviewer in English](site/assets/reviewer.png)](https://jkkma.github.io/compras-py/)
 
@@ -10,26 +10,44 @@ The demo opens in Spanish. Use the language button to switch to English, as show
 
 ## Using the reviewer
 
-1. Enter a Spanish tender title or choose an example. In the English interface, examples show English descriptions while the model evaluates their original Spanish titles. For a small batch, upload a comma-separated UTF-8 CSV with a `title` column and up to 100 rows. The aliases `titulo` and `título` are also supported. Include only one title column.
-2. Open a linked **DNCP notice** beside a suggestion to see a published tender in that category. The link opens in a new tab so you can return to your review. Compare the examples with the tender you are reviewing, then select a category or record your own decision.
-3. In batch mode, include an optional `id` column to distinguish tenders with the same title. The table and downloaded CSV identify each tender by its source row and, when supplied, its ID. The export uses `source_row` for the CSV record number (header = 1) and `source_id` for the input ID. A quoted field can span lines within one record. Rows without a decision are exported as pending.
+1. **Single title / Title CSV (`Un título` / `Archivo CSV`)**: Enter a Spanish tender title or upload a comma-separated UTF-8 CSV with a `title` (`titulo` / `título`) column (up to 100 rows) and an optional `id` column. The reviewer suggests up to three of its nine supported DNCP categories and links a published **DNCP notice** beside each alternative. No decision is pre-selected; rows without a decision export as `pending`.
+2. **Line items / OCDS (`Ítems / OCDS`)**: Paste uncoded Spanish item descriptions (one per line) or upload a local UTF-8 item CSV or OCDS JSON file (release, release package, or record package with `compiledRelease`; up to 25,000 items / 25 MiB). The reviewer ranks up to three of **56 modern DNCP UNSPSC segments** per line inside a local Web Worker with paginated tables and formula-safe CSV export:
+   - **Contextual route** runs only when all five tender context fields (title, buyer ID/name, procuring-entity ID/name) are provided; partial or missing context falls back visibly to the **description-only route**.
+   - **Mixed-basket review cue** flags baskets with a title and at least two usable descriptions whose description-only item predictions suggest multiple segments, with drill-down filters for the contributing segments. It is a review cue and never overrides a tender header automatically.
+   - Catalog codes in uploaded files are isolated from ML inputs; models for this tab load lazily only when you open it.
+3. **Coded OCDS audit (`Auditoría OCDS`)**: Upload an already-coded OCDS JSON or coded CSV to check consistency between the archived tender header and item `catalogoNivel5DNCP` codes (homogeneous disagreements, mixed headers outside item-count modes, missing header codes, missing item quantities, and exact-decimal value checks when comparable). This tab runs strictly local deterministic rules and loads **no ML models**.
 
-The review runs in your browser. Check the tender specification before confirming a category, especially when a purchase spans multiple categories. The model was trained and evaluated on Spanish titles. Its performance on English translations has not been established.
+Everything runs locally in your browser without sending titles or files to a server. Always verify the tender specification before confirming a category. The ML models were trained and evaluated on Spanish DNCP text; performance on translated English text has not been established.
 
 ## Evaluation
 
-Schema 3 model `dncp-tfidf-v3-0609862a-96ce158a` uses word and character TF-IDF with logistic regression to rank nine supported categories. A second logistic regression estimates whether the first category will match the archived code. The model routes the case to a suggestion when that acceptance score is at least 0.855 and the top category scores at least as high as the internal manual-review class. A person still makes the category decision. Both models were fitted on 2025 tenders grouped by process. January–March 2026 set the cutoff, April–June was used for development, and July–September was the reserved final evaluation. [Model card](docs/model.md)
+All models were trained on 2025 DNCP records, calibrated on January–March 2026 (Q1), developed on April–June 2026 (Q2), and evaluated once on the reserved July–September 2026 (Q3) cohort (`2,726` tenders, `298,901` item lines).
 
-| July–September 2026 measure | Result | Interpretation |
+### Tender titles (9 supported categories, schema 3 v3)
+
+Schema 3 model `dncp-tfidf-v3-0609862a-96ce158a` uses word and character TF-IDF with logistic regression plus an acceptance model routed at **0.855**. Two enriched tender-level arms (`A9` and `A2c`) missed the 95% full-stream and novel-title precision gates on Q3 (`366/396` and `340/375`) and were not shipped. [Model card](docs/model.md) · [Q3 title report](reports/q3.json)
+
+| July–September 2026 title measure | Result | Interpretation |
 | --- | --- | --- |
-| Correct category among the top three | **699 / 707 (98.9%)** | This measures the shortlist on the 707 titles with an archived code in the nine supported categories. |
-| Accepted suggestions matching the archived code | **263 / 289 (91.0%)** | The model accepted **10.6% of all 2,726** titles for suggestion. Accuracy fell short of the 95% target. The 95% Wilson interval was 87.1–93.8%. |
+| Correct category among the top three | **699 / 707 (98.9%)** | Shortlist accuracy on the 707 titles with an archived code in the nine supported categories. |
+| Accepted suggestions matching the archived code | **263 / 289 (91.0%)** | Accepted **10.6% of all 2,726** titles; fell short of the 95% target (95% Wilson interval 87.1–93.8%). |
 
-This **retrospective** test scores suggestions against the archived category for each tender. Compiled records can include later amendments, and some archived codes differ from those on individual public notices. The quarterly reports contain counts, comparisons and error examples. [Final report](reports/q3.json) · [Development report](reports/q2.json) · [Data and provenance](docs/data.md)
+### Line-item segments (56 modern segments) & mixed-basket cue
+
+Item models use five-epoch averaged linear classifiers over signed CRC32 features (`876 KB` description-only; `1.20 MB` contextual) with Q1 equal-tender match-exact cutoffs (`0.9068` description, `0.8614` context). The `33 KB` mixed-basket cue uses 120 trees over 39 description-item and v3-title aggregate features (cutoff `0.59`). [Model card](docs/model.md) · [Q3 item report](reports/item-q3.json) · [Q2 item report](reports/item-q2.json)
+
+| July–September 2026 item measure (298,901 lines / 2,726 tenders) | Result | Interpretation |
+| --- | --- | --- |
+| Description-only route (top-1 / top-3; equal-tender P / C) | **79.35% / 91.52%** · **97.32% / 8.73%** | Line-weighted operating point: 95.14% precision at 44.90% coverage. |
+| Contextual route (top-1 / top-3; equal-tender P / C) | **86.71% / 95.44%** · **95.25% / 24.60%** | On 165,652 unseen non-overlapping lines: **95.02%** equal-tender precision at **27.70%** coverage. |
+| Mixed-basket review cue (`>= 2` items + title) | **86.35% precision / 82.35% recall** | `1,050` true alerts, `166` false alerts, `225` missed (`0.939` AUROC across all 2,726 tenders; `0.901` among the 2,166 with 2+ items; recall `37.67%` on 2–5 items, `91.40%` on 21+). |
+| Deterministic coded-file audit | **40** homogeneous disagreements · **403** mixed headers outside count modes | Missing quantity affected `239,429 / 298,901` lines (80.10%). |
+
+These **retrospective** evaluations measure agreement with archived DNCP compiled records, which can include later amendments and differ from individual public notices. Human confirmation remains necessary. [Data and provenance](docs/data.md)
 
 ## Run locally
 
-To serve the included interface and model from the repository root:
+To serve the included interface and models from the repository root:
 
 ```sh
 python3 -m http.server 8000 --directory site
@@ -37,19 +55,28 @@ python3 -m http.server 8000 --directory site
 
 Open <http://localhost:8000/> in a modern browser with JavaScript and support for browser gzip decompression.
 
-To refit the model and reproduce the evaluations using the included data and Python 3.12:
+To run the Python test suite, asset integrity checks, and Chromium browser tests:
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip install -e . --no-deps
-make reproduce
 make test
+make verify-assets
 ```
 
-`make reproduce` checks the refit against the pinned model in `data/model.json.gz`, verifies the CPM2 browser export, and checks the regenerated quarterly reports against their reference counts. Both artifacts store classifier coefficients as Float16 and keep Float64 IDF weights, classifier intercepts and acceptance parameters. Run `make browser-model` to rebuild the 763,686-byte `site/assets/model.f16.bin.gz` from the pinned model. Train a separate model with `python -m compras_py.train --output /tmp/model.json.gz`. `make test` uses Node.js for Python and JavaScript parity checks when it is available. [Python training code](src/compras_py/train.py) · [Browser inference](site/inference.mjs) · [Parity tests](tests/test_model.py) · [Browser tests](tests/browser/reviewer.test.mjs)
+Run `make reproduce` to refit the pinned title model and verify quarterly reports, or `make reproduce-items BUNDLE=/path/to/dev-bundle OUTPUT=/tmp/item-models` to refit the line-item models from the bounded pre-July development bundle (see [Data and provenance](docs/data.md#reproducing-the-line-item-reviewer)). To run browser unit, Playwright, accessibility, and worker tests against a local Pages subpath:
+
+```sh
+npm --prefix tests/browser ci
+npx --prefix tests/browser playwright install --with-deps chromium --only-shell
+python3 tests/browser/serve.py --port 8000 &
+DEMO_URL=http://127.0.0.1:8000/compras-py/ npm --prefix tests/browser test
+```
+
+[Title training](src/compras_py/train.py) · [Line-item training](src/compras_py/item_train.py) · [Coded audit](src/compras_py/coded_audit.py) · [Browser worker](site/review-worker.mjs) · [Browser tests](tests/browser/item-reviewer.test.mjs)
 
 ## Data and attribution
 
-Source: [Dirección Nacional de Contrataciones Públicas (DNCP), Paraguay — tender data](https://www.contrataciones.gov.py/datos/convocatorias), snapshot retrieved November 25, 2026. The data is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Preparation groups tenders by process and maps the published category to a code. See the [data card](docs/data.md) for the transformation rules and the [manifest](data/manifest.json) for source URLs and hashes. This is an independent project.
+Source: [Dirección Nacional de Contrataciones Públicas (DNCP), Paraguay — tender data](https://www.contrataciones.gov.py/datos/convocatorias), snapshot retrieved November 25, 2026. The data is distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the [data card](docs/data.md) for transformation rules and the [manifests](data/manifest.json) (`site/assets/item-manifest.json`) for checksums and provenance. This is an independent project.

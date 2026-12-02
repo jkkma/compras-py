@@ -1,0 +1,135 @@
+[
+  {
+    "id": "empty",
+    "description": "",
+    "tender": {},
+    "desc": {
+      "codes": [
+        "78000000",
+        "72000000",
+        "41000000"
+      ],
+      "confidence": 0.0765032023191452,
+      "usable": false
+    },
+    "context": {
+      "codes": [
+        "72000000",
+        "84000000",
+        "22000000"
+      ],
+      "confidence": 0.023326100781559944,
+      "usable": false
+    }
+  },
+  {
+    "id": "punctuation",
+    "description": "???? ◦  ",
+    "tender": {
+      "title": "Taller de capacitación 2025"
+    },
+    "desc": {
+      "codes": [
+        "78000000",
+        "72000000",
+        "41000000"
+      ],
+      "confidence": 0.0765032023191452,
+      "usable": false
+    },
+    "context": {
+      "codes": [
+        "72000000",
+        "86000000",
+        "78000000"
+      ],
+      "confidence": 0.3114183843135834,
+      "usable": false
+    }
+  },
+  {
+    "id": "mixed_unicode",
+    "description": "Caída de señorío; CAÑO _ 💧 № 𝟛 fıbra ¾",
+    "tender": {
+      "title": "Reparación de vías nº. 4",
+      "buyer_name": "Dirección de Obras Públicas",
+      "proc_name": "Dirección de Contratos"
+    },
+    "desc": {
+      "codes": [
+        "72000000",
+        "40000000",
+        "78000000"
+      ],
+      "confidence": 0.2678816318511963,
+      "usable": true
+    },
+    "context": {
+      "codes": [
+        "72000000",
+        "80000000",
+        "78000000"
+      ],
+      "confidence": 0.677531361579895,
+      "usable": true
+    }
+  },
+  {
+    "id": "context_buyer",
+    "description": "Reparación y mantenimiento",
+    "tender": {
+      "title": "Mantenimiento de edificios",
+      "buyer_id": "1",
+      "buyer_name": "Gobierno Central",
+      "proc_id": "12",
+      "proc_name": "Oficina de Obras"
+    },
+    "desc": {
+      "codes": [
+        "73000000",
+        "72000000",
+        "78000000"
+      ],
+      "confidence": 0.5580490827560425,
+      "usable": true
+    },
+    "context": {
+      "codes": [
+        "72000000",
+        "73000000",
+        "80000000"
+      ],
+      "confidence": 0.6897555589675903,
+      "usable": true
+    }
+  },
+  {
+    "id": "context_proc",
+    "description": "Reparación y mantenimiento",
+    "tender": {
+      "title": "Mantenimiento de edificios",
+      "buyer_id": "1",
+      "buyer_name": "Gobierno Central",
+      "proc_id": "97",
+      "proc_name": "Sistemas Informáticos"
+    },
+    "desc": {
+      "codes": [
+        "73000000",
+        "72000000",
+        "78000000"
+      ],
+      "confidence": 0.5580490827560425,
+      "usable": true
+    },
+    "context": {
+      "codes": [
+        "72000000",
+        "73000000",
+        "80000000"
+      ],
+      "confidence": 0.6952232122421265,
+      "usable": true
+    }
+  }
+]

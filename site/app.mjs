@@ -137,7 +137,187 @@ const translations = {
   "Title": "Título",
   "Source row": "Fila de origen",
   "The CSV must contain at most one id column.": "El CSV debe contener como máximo una columna id.",
-  "titles in the nine categories had their archived category among the top three. This measure includes only cases within scope.": "títulos de las nueve categorías tuvieron su categoría archivada entre las tres primeras. Esta medida solo incluye casos dentro del alcance."
+  "titles in the nine categories had their archived category among the top three. This measure includes only cases within scope.": "títulos de las nueve categorías tuvieron su categoría archivada entre las tres primeras. Esta medida solo incluye casos dentro del alcance.",
+  "Items / OCDS": "Ítems / OCDS",
+  "56 segments": "56 segmentos",
+  "OCDS Audit": "Auditoría OCDS",
+  "rules": "reglas",
+  "PASTE ITEMS": "PEGAR ÍTEMS",
+  "Item descriptions (one per line)": "Descripciones de ítems (una por línea)",
+  "Each non-empty line is evaluated separately. Duplicates and original line numbers are preserved.": "Cada línea no vacía se evalúa por separado. Se conservan duplicados y el número de línea original.",
+  "e.g. Regular diesel\nSuper gasoline\n15W40 lubricant": "Ej. Gasoil común\nNafta súper\nLubricante 15W40",
+  "Optional tender context": "Contexto opcional de la convocatoria",
+  "The contextual model runs only when the title and complete buyer and procuring entity details are provided. With partial context, the description-only model is used and the applied route is shown.": "El modelo contextual se activa solo con título y los datos completos de comprador y entidad convocante. Con contexto parcial se usa el modelo por descripción y se indica la ruta aplicada.",
+  "Tender title (optional)": "Título de la convocatoria (opcional)",
+  "e.g. Purchase of fuels and lubricants": "Ej. Adquisición de combustibles y lubricantes",
+  "Search known buyer (optional)": "Buscar comprador conocido (opcional)",
+  "Type to filter 2025 entities": "Escribí para filtrar entidades de 2025",
+  "Buyer ID": "ID de comprador",
+  "e.g. DNCP-SICP-CODE-21": "Ej. DNCP-SICP-CODE-21",
+  "Buyer name": "Nombre de comprador",
+  "e.g. Corte Suprema de Justicia (CSJ)": "Ej. Corte Suprema de Justicia (CSJ)",
+  "Use the same buyer as procuring entity (UOC)": "Usar el mismo comprador como entidad convocante (UOC)",
+  "Search known procuring entity (optional)": "Buscar entidad convocante conocida (opcional)",
+  "Type to filter 2025 UOCs": "Escribí para filtrar UOC de 2025",
+  "Procuring entity ID": "ID de entidad convocante",
+  "Procuring entity name": "Nombre de entidad convocante",
+  "Run mixed-basket review cue when a title and at least two items are present": "Calcular alerta de canasta mixta cuando haya título y al menos dos ítems",
+  "Review items": "Revisar ítems",
+  "Cancel processing": "Cancelar proceso",
+  "Try an example basket:": "Probá una canasta de ejemplo:",
+  "Homogeneous basket (fuel)": "Canasta homogénea (combustible)",
+  "Mixed basket (IT and power)": "Canasta mixta (TI y energía)",
+  "UPLOAD LOCAL FILE": "CARGAR ARCHIVO LOCAL",
+  "Item CSV or OCDS JSON": "CSV de ítems o JSON OCDS",
+  "Upload a UTF-8 CSV with a": "Cargá un CSV UTF-8 con una columna",
+  "(or": "(o",
+  ") column and optional tender columns, or an OCDS JSON file (release, release package, or record package with": ") y columnas opcionales de licitación, o un archivo JSON OCDS (release, release package o record package con",
+  "). Catalog codes never enter the ML model.": "). Los códigos del catálogo nunca ingresan al modelo de IA.",
+  "Choose item CSV or OCDS JSON": "Elegir CSV de ítems o JSON OCDS",
+  "Treat a CSV without a tender ID column as a single basket": "Tratar un CSV sin columna de licitación como una sola canasta",
+  "Large files run in a local Web Worker with paginated results.": "Si cargás un archivo grande, el procesamiento corre en un Worker local con resultados paginados.",
+  "Load or paste items to suggest UNSPSC segments. Item models download only when you use this tab.": "Cargá o pegá ítems para sugerir segmentos UNSPSC. Los modelos de ítems se descargan solo al usar esta pestaña.",
+  "REVIEW ITEM SEGMENTS": "REVISAR SEGMENTOS POR ÍTEM",
+  "Download item review": "Descargar revisión de ítems",
+  "Filter reviewed items": "Filtrar ítems revisados",
+  "Basket": "Canasta",
+  "All baskets": "Todas las canastas",
+  "Status": "Estado",
+  "All": "Todos",
+  "Unusable input": "Sin señal utilizable",
+  "Suggested segment": "Segmento sugerido",
+  "All segments": "Todos los segmentos",
+  "Search text": "Buscar texto",
+  "Filter by description or ID": "Filtrar por descripción o ID",
+  "Per page": "Por página",
+  "Reviewed items table": "Tabla de ítems revisados",
+  "DNCP segment suggestions by item": "Sugerencias de segmentos DNCP por ítem",
+  "Item": "Ítem",
+  "Segment alternatives": "Alternativas de segmento",
+  "← Previous": "← Anterior",
+  "Next →": "Siguiente →",
+  "AUDIT CODED FILE": "AUDITAR ARCHIVO CODIFICADO",
+  "Check consistency between header and coded items": "Verificá coherencia entre encabezado e ítems codificados",
+  "Upload an OCDS JSON or coded CSV containing the tender header code and item catalog codes (": "Subí un archivo JSON OCDS o un CSV codificado con el código de encabezado y los códigos de catálogo de los ítems (",
+  "). This audit applies local deterministic rules, downloads no ML models, and does not modify your file.": "). Esta auditoría aplica reglas determinísticas locales, no descarga modelos de aprendizaje automático y no modifica tu archivo.",
+  "Choose OCDS JSON or coded CSV": "Elegir JSON OCDS o CSV codificado",
+  "Try OCDS sample": "Probar ejemplo OCDS",
+  "Cancel audit": "Cancelar auditoría",
+  "Audit flags identify cases for human review; they do not automatically replace the tender header category.": "Las banderas de auditoría identifican casos para revisión humana; no reemplazan automáticamente la categoría del encabezado.",
+  "AUDIT RESULTS": "RESULTADOS DE AUDITORÍA",
+  "Download audit report": "Descargar reporte de auditoría",
+  "Coded file audit table": "Tabla de auditoría de archivos codificados",
+  "Deterministic coded file audit results": "Resultados determinísticos de auditoría de archivos codificados",
+  "Tender": "Convocatoria",
+  "Header vs. items": "Encabezado vs. ítems",
+  "Flags and review note": "Banderas y nota de revisión",
+  "Parsing input…": "Analizando entrada…",
+  "Loading item models…": "Cargando modelos de ítems…",
+  "Scoring line items…": "Evaluando ítems…",
+  "Running coded-file audit…": "Ejecutando auditoría de archivo codificado…",
+  "Processing…": "Procesando…",
+  "Analyzing pasted line items locally…": "Analizando ítems pegados localmente…",
+  "Reading and reviewing file locally…": "Leyendo y revisando archivo localmente…",
+  "Running local coded-file audit…": "Ejecutando auditoría local del archivo codificado…",
+  "Selection required before reviewing the file.": "Se requiere elegir una opción antes de revisar el archivo.",
+  "Selection required before auditing the file.": "Se requiere elegir una opción antes de auditar el archivo.",
+  "Choose which OCDS release to load": "Elegí qué entrega OCDS cargar",
+  "This file contains multiple release versions sharing the same OCID. Select one specific release; versions are never merged silently.": "Este archivo contiene varias versiones de entregas con el mismo OCID. Elegí una entrega específica; nunca se combinan versiones silenciosamente.",
+  "This file contains multiple OCDS releases. Select one release or load each distinct release as a separate basket.": "Este archivo contiene varias entregas OCDS. Elegí una entrega o cargá cada entrega distinta como una canasta separada.",
+  "Conflicting tender metadata in CSV": "Metadatos de licitación contradictorios en el CSV",
+  "Rows sharing the same tender ID have different metadata values. Choose how to proceed before running the review.": "Filas con el mismo identificador de licitación tienen distintos metadatos. Elegí cómo continuar antes de ejecutar la revisión.",
+  "Keep first tender metadata per group": "Conservar los primeros metadatos de licitación por grupo",
+  "Review each CSV row independently": "Revisar cada fila del CSV por separado",
+  "Dismiss": "Cerrar",
+  "Background worker restarted": "El proceso local en segundo plano se reinició",
+  "Your recorded decisions and visible page are still on screen, but the worker’s stored rows for pagination and full export were cleared. Reload the previous input to restore pagination and full CSV export while keeping your decisions.": "Tus decisiones registradas y la página visible siguen en pantalla, pero las filas en memoria del proceso local para paginación y exportación completa se perdieron. Recargá la entrada anterior para recuperar la paginación y la exportación completa conservando tus decisiones.",
+  "Reload previous input and keep decisions": "Recargar entrada anterior y conservar decisiones",
+  "Processing cancelled.": "Procesamiento cancelado.",
+  "Audit cancelled.": "Auditoría cancelada.",
+  "Context model": "Modelo contextual",
+  "Description model": "Modelo por descripción",
+  "Description model (partial context)": "Modelo por descripción (contexto parcial)",
+  "Complete tender context": "Contexto completo de convocatoria",
+  "Partial context → description model used": "Contexto parcial → modelo por descripción",
+  "No tender context": "Sin contexto de convocatoria",
+  "Mixed-basket review cue": "Alerta de posible canasta mixta",
+  "Line-item descriptions point to more than one UNSPSC segment. Review individual lines before choosing a single tender header category; this cue does not override the header automatically.": "Las descripciones de ítems apuntan a más de un segmento UNSPSC. Revisá las líneas individuales antes de definir una sola categoría de encabezado; esta alerta no reemplaza el encabezado automáticamente.",
+  "Segments driving this cue (description-only model):": "Segmentos que activaron esta alerta (modelo por descripción):",
+  "Show all items": "Mostrar todos los ítems",
+  "Small-basket note (2–5 items): recall of the mixed-basket cue is lower on very small baskets; inspect items directly.": "Nota para canastas pequeñas (2–5 ítems): la sensibilidad de la alerta es menor en canastas muy pequeñas; inspeccioná los ítems directamente.",
+  "No mixed-basket cue triggered. Small-basket note (2–5 items): recall is lower on very small baskets; inspect items directly.": "No se activó la alerta de canasta mixta. Nota para canastas pequeñas (2–5 ítems): la sensibilidad es menor en canastas muy pequeñas; inspeccioná los ítems directamente.",
+  "Mixed-basket cue was turned off for this run.": "La alerta de canasta mixta fue desactivada para esta ejecución.",
+  "Mixed-basket cue requires a tender title and at least two usable line items.": "La alerta de canasta mixta requiere un título de convocatoria y al menos dos ítems utilizables.",
+  "No line items match the current filters.": "Ningún ítem coincide con los filtros actuales.",
+  "(Empty description)": "(Descripción vacía)",
+  "Not enough recognizable text for segment suggestions.": "No hay suficiente texto reconocible para sugerir segmentos.",
+  "Top alternative": "Primera alternativa",
+  "Other segment or note (optional)": "Otro segmento o nota (opcional)",
+  "Reviewer note (optional)": "Nota de revisión (opcional)",
+  "Audited tenders": "Convocatorias auditadas",
+  "Confirmed mixed baskets": "Canastas mixtas confirmadas",
+  "Homogeneous disagreement": "Desacuerdo homogéneo",
+  "Mixed header outside modes": "Encabezado fuera de las modas",
+  "Header absent from items": "Encabezado ausente en ítems",
+  "Tenders with missing quantity": "Convocatorias sin cantidad",
+  "Value winners differ from count": "Ganadores por valor difieren",
+  "Audit unavailable: missing required catalog or header codes.": "Auditoría no disponible: faltan códigos de catálogo o encabezado.",
+  "Archive header": "Encabezado archivado",
+  "Archive position": "Posición del encabezado",
+  "Item-count mode(s)": "Moda(s) por cantidad de ítems",
+  "Item segments": "Segmentos de ítems",
+  "Value check": "Verificación por valor",
+  "Not specified": "No especificado",
+  "Ineligible": "No elegible",
+  "differs from item-count mode": "difiere de la moda por cantidad",
+  "matches item-count mode": "coincide con la moda por cantidad",
+  "Mixed basket (confirmed)": "Canasta mixta (confirmada)",
+  "Incomplete item classification": "Clasificación de ítems incompleta",
+  "Missing item quantity": "Cantidad faltante en ítems",
+  "Value winners differ": "Ganadores por valor difieren",
+  "Positive-qty value differs": "Valor con cantidad positiva difiere",
+  "No discrepancy flag": "Sin bandera de discrepancia",
+  "Strict majority of items": "Mayoría estricta de ítems",
+  "Unique plurality of items": "Pluralidad única de ítems",
+  "Tied plurality of items": "Pluralidad empatada de ítems",
+  "Below top item-count mode": "Por debajo de la moda de ítems",
+  "Absent from item segments": "Ausente entre los segmentos de ítems",
+  "Legacy or non-standard archive code": "Código archivado heredado o no estándar",
+  "Missing or unmapped archive header code": "Código de encabezado faltante o no mapeado",
+  "Incomplete item classifications or no items": "Clasificación de ítems incompleta o sin ítems",
+  "no items": "sin ítems",
+  "unclassified items present": "hay ítems sin clasificar",
+  "missing item quantity": "falta cantidad en ítems",
+  "invalid or unverified quantity": "cantidad inválida o sin precisión exacta",
+  "missing unit price": "falta precio unitario",
+  "invalid or unverified unit price": "precio unitario inválido o sin precisión exacta",
+  "missing currency": "falta moneda",
+  "mixed currencies": "monedas mezcladas",
+  "The local worker encountered an error.": "El proceso local en segundo plano encontró un error.",
+  "Could not read the file.": "No se pudo leer el archivo.",
+  "Could not review the input.": "No se pudo revisar la entrada.",
+  "Could not audit the file.": "No se pudo auditar el archivo.",
+  "Could not export the review.": "No se pudo exportar la revisión.",
+  "Unsupported input payload.": "Tipo de entrada no admitido.",
+  "Expected a CSV or OCDS JSON file.": "Se esperaba un archivo CSV o JSON OCDS.",
+  "Unsupported review mode.": "Modo de revisión no admitido.",
+  "The previous background review is no longer available.": "La revisión anterior en segundo plano ya no está disponible.",
+  "The file exceeds the maximum supported size.": "El archivo supera el tamaño máximo admitido (25 MiB).",
+  "Enter at least one line item description.": "Ingresá al menos una descripción de ítem.",
+  "The input exceeds the maximum supported number of line items.": "La entrada supera el límite máximo admitido de ítems.",
+  "The file exceeds the maximum supported number of line items.": "El archivo supera el límite máximo admitido de ítems.",
+  "Include one column named description, descripcion, descripción, or item.": "Incluí una columna llamada description, descripcion, descripción o item.",
+  "Include coded audit columns (archive_code or archive_detail, and classification_id).": "Incluí columnas de auditoría codificada (archive_code o archive_detail, y classification_id).",
+  "The file is not valid JSON.": "El archivo no es un JSON válido.",
+  "Unsupported OCDS JSON structure.": "Estructura JSON OCDS no admitida.",
+  "Expected an OCDS release, release package, or record package with compiledRelease.": "Se esperaba un release OCDS, un release package o un record package con compiledRelease.",
+  "No usable OCDS release or compiledRelease was found in the file.": "No se encontró ningún release o compiledRelease utilizable en el archivo.",
+  "Multiple release versions share the same OCID; select one specific release.": "Varias versiones de entrega comparten el mismo OCID; elegí una entrega específica.",
+  "The selected OCDS release index is invalid.": "El índice de entrega OCDS seleccionado no es válido.",
+  "Unsupported numeric identifier precision in this browser; convert large numeric IDs to JSON strings.": "Este navegador no conserva la precisión exacta de identificadores numéricos grandes; convertí los ID numéricos grandes a texto en el JSON.",
+  "Loading local review module…": "Cargando módulo local de revisión…",
+  "Could not load the local review module. Check your connection and retry.": "No se pudo cargar el módulo local de revisión. Comprobá tu conexión y volvé a intentarlo.",
+  "Retry loading module": "Reintentar carga del módulo"
 };
 let language = (() => { try { return localStorage.getItem('compras-py-language') === 'en' ? 'en' : 'es'; } catch { return 'es'; } })();
 const t = text => language === 'es' ? (translations[text] ?? text) : text;
@@ -150,7 +330,7 @@ const staticText = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
   const node = walker.currentNode;
-  if (!node.parentElement.closest('script, #single-result, #model-status, #batch-message, #batch-progress, #batch-body, #input-mode-note')) {
+  if (!node.parentElement.closest('script, #single-result, #model-status, #batch-message, #batch-progress, #batch-body, #input-mode-note, #items-message, #items-progress, #items-progress-wrap, #items-selection-box, #items-baskets-summary, #items-basket-filter, #items-filter-segment, #items-body, #items-page-info, #audit-message, #audit-selection-box, #audit-summary-text, #audit-cards, #audit-body, #audit-page-info')) {
     const current = node.nodeValue; const trimmed = current.trim(); if (trimmed) staticText.push([node, current.replace(trimmed, englishFor(trimmed))]);
   }
 }
@@ -185,6 +365,118 @@ let sampleSource = 'Adquisición de combustibles y lubricantes para vehículos';
 const sampleEnglish = 'Purchase of fuel and lubricants for vehicles';
 let tenderNotices;
 let noticesLoaded;
+let itemUi = null;
+let itemUiPromise = null;
+let itemUiLoadState = 'idle'; // 'idle' | 'loading' | 'ready' | 'failed'
+let lastItemUiTab = 'tab-items';
+let pendingEarlyAction = null;
+
+function renderItemUiLoaderState() {
+  if (itemUi || itemUiLoadState === 'idle' || itemUiLoadState === 'ready') return;
+  for (const [msgSel, boxSel] of [['#items-message', '#items-selection-box'], ['#audit-message', '#audit-selection-box']]) {
+    const msgEl = $(msgSel);
+    const boxEl = $(boxSel);
+    if (itemUiLoadState === 'loading') {
+      if (msgEl) {
+        msgEl.textContent = t('Loading local review module…');
+        msgEl.classList.remove('error');
+      }
+      if (boxEl) {
+        boxEl.hidden = true;
+        boxEl.replaceChildren();
+      }
+    } else if (itemUiLoadState === 'failed') {
+      if (msgEl) {
+        msgEl.textContent = t('Could not load the local review module. Check your connection and retry.');
+        msgEl.classList.add('error');
+      }
+      if (boxEl) {
+        boxEl.hidden = false;
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'button secondary';
+        retryBtn.dataset.retryItemUi = 'true';
+        retryBtn.textContent = t('Retry loading module');
+        retryBtn.addEventListener('click', () => { activateItemUi(lastItemUiTab); });
+        boxEl.replaceChildren(retryBtn);
+      }
+    }
+  }
+}
+
+function ensureItemUiLoaded(tabId) {
+  if (tabId) lastItemUiTab = tabId;
+  if (itemUi) {
+    return Promise.resolve(itemUi);
+  }
+  if (!itemUiPromise) {
+    itemUiLoadState = 'loading';
+    renderItemUiLoaderState();
+    itemUiPromise = import('./item-ui.mjs')
+      .then(({ createItemUi }) => {
+        itemUiLoadState = 'ready';
+        itemUi = createItemUi({ getLanguage: () => language, t });
+        for (const boxSel of ['#items-selection-box', '#audit-selection-box']) {
+          const boxEl = $(boxSel);
+          if (boxEl?.querySelector('[data-retry-item-ui]')) {
+            boxEl.hidden = true;
+            boxEl.replaceChildren();
+          }
+        }
+        itemUi.onActivate(lastItemUiTab);
+        const queued = pendingEarlyAction;
+        pendingEarlyAction = null;
+        if (queued) queued(itemUi);
+        return itemUi;
+      })
+      .catch(() => {
+        itemUiPromise = null;
+        itemUiLoadState = 'failed';
+        renderItemUiLoaderState();
+        return null;
+      });
+  }
+  return itemUiPromise;
+}
+
+function activateItemUi(tabId) {
+  lastItemUiTab = tabId;
+  if (itemUi) {
+    itemUi.onActivate(tabId);
+    return;
+  }
+  ensureItemUiLoaded(tabId);
+}
+
+// Queue and replay immediate user actions during the brief dynamic-import window when opening Items/Audit tabs.
+for (const [selector, panel, tabId] of [['#items-file', 'items', 'tab-items'], ['#audit-file', 'audit', 'tab-audit']]) {
+  $(selector)?.addEventListener('change', (event) => {
+    if (itemUi) return;
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    pendingEarlyAction = (ui) => ui.handleEarlyFile(panel, file);
+    ensureItemUiLoaded(tabId);
+  });
+}
+$('#items-analyze')?.addEventListener('click', () => {
+  if (itemUi) return;
+  pendingEarlyAction = (ui) => ui.triggerAnalyze();
+  ensureItemUiLoaded('tab-items');
+});
+$('#audit-sample-btn')?.addEventListener('click', () => {
+  if (itemUi) return;
+  pendingEarlyAction = (ui) => ui.triggerAuditSample();
+  ensureItemUiLoaded('tab-audit');
+});
+document.querySelectorAll('[data-item-example]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (itemUi) return;
+    const key = btn.dataset.itemExample;
+    pendingEarlyAction = (ui) => ui.triggerItemExample(key);
+    ensureItemUiLoaded('tab-items');
+  });
+});
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -315,6 +607,7 @@ for (const tab of document.querySelectorAll('[role="tab"]')) {
       document.getElementById(candidate.getAttribute('aria-controls')).hidden = !active;
     }
     if (tab.id === 'tab-batch') renderBatchIfNeeded();
+    if (tab.id === 'tab-items' || tab.id === 'tab-audit') activateItemUi(tab.id);
   });
   tab.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -644,4 +937,6 @@ function switchLanguage(next) {
   }
   if (batch.length) invalidateBatch();
   showBatchMessage();
+  if (itemUi) itemUi.onLanguageChange();
+  else renderItemUiLoaderState();
 }

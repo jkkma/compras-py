@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "compras-py"
 version = "1.0.0"
-description = "Category suggestions for public tender titles from Paraguay"
+description = "Review DNCP tender categories and item segments in Paraguayan public procurement"
 requires-python = ">=3.12"
 readme = "README.md"
 dependencies = [

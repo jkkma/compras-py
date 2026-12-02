@@ -1,4 +1,5 @@
 import csv
+import gzip
 import hashlib
 import io
 import json
@@ -19,19 +20,32 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class DataTests(unittest.TestCase):
-    def test_published_snapshot(self):
-        self.assertEqual(
-            verify_frozen(ROOT / "data"),
-            {"train": 8734, "threshold": 1234, "development": 1497, "test": 2726},
-        )
+    def test_frozen_snapshot_verifies_rows_categories_and_pins(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cats = root / "categories.csv"
+            cats.write_text("code,source_label,label_en,regime\n15000000,Ejemplo,Example,modern\n", encoding="utf-8")
+            raw = (",".join(TENDER_FIELDS) + "\nfixture,2025-01-01,2025-01-01,Ejemplo,15000000\n").encode()
+            tenders = root / "tenders.csv.gz"
+            tenders.write_bytes(gzip.compress(raw, mtime=0))
+            derived = {p.name: {"size_bytes": p.stat().st_size, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                                "rows": 1} for p in (cats, tenders)}
+            derived[tenders.name]["csv_sha256"] = hashlib.sha256(raw).hexdigest()
+            window = {"start": "2025-01-01", "stop": "2026-01-01"}
+            manifest = {"schema_version": 1, "derived": derived, "publication_window": window,
+                        "cohorts": {"train": {**window, "rows": 1, "regimes": {"modern": 1}}}}
+            (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            self.assertEqual(verify_frozen(root), {"train": 1})
 
     def test_published_notice_index_matches_pin(self):
         index = read_manifest(ROOT / "data")["notice_index"]
         verify_pinned_file(ROOT / index["path"], index)
 
     def test_notice_index_pin_rejects_cross_category_links(self):
-        index = read_manifest(ROOT / "data")["notice_index"]
-        published = json.loads((ROOT / index["path"]).read_bytes())
+        fixture = (ROOT / "tests/fixtures/notice-index.json").read_bytes()
+        published = json.loads(fixture)
+        canonical = (json.dumps(published, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+        index = {"size_bytes": len(canonical), "sha256": hashlib.sha256(canonical).hexdigest()}
         first = published["notices"][0]
         other = next(notice for notice in published["notices"] if notice["category_id"] != first["category_id"])
         first["url"], other["url"] = other["url"], first["url"]

@@ -23,7 +23,7 @@ const HEADER_SIZE = 8;
 const FLOAT_WIDTH = { f16: 2, f32: 4, f64: 8 };
 const LITTLE_ENDIAN = new Uint8Array(Uint32Array.of(1).buffer)[0] === 1;
 
-function decodeBinary16LE(view, offset) {
+export function decodeBinary16LE(view, offset) {
   const bits = view.getUint16(offset, true);
   const sign = bits & 0x8000 ? -1 : 1;
   const exponent = (bits >>> 10) & 31;
@@ -204,7 +204,7 @@ export function prepareModel(payload, readFloats = decodeFloats) {
   };
 }
 
-function parseModel(buffer) {
+export function parseModel(buffer) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const view = new DataView(buffer);
   const magic = buffer.byteLength >= 4 ? view.getUint32(0) : 0;
@@ -355,6 +355,18 @@ function scoresFor(model, title) {
   const exponentials = logits.map(value => Math.exp(value - maximum));
   const denominator = exponentials.reduce((sum, value) => sum + value, 0);
   return [exponentials.map(value => value / denominator), hasFeatures];
+}
+
+export function rawTitlePrediction(model, title) {
+  if (model.schema !== 3) throw new Error("Raw title probabilities require a v3 model.");
+  if (typeof title !== "string") throw new TypeError("The title must be a string.");
+  const [probabilities, hasFeatures] = scoresFor(model, title);
+  return {
+    probabilities,
+    hasFeatures: hasFeatures && !title.split(SEPARATORS).every(token => token.length === 0),
+    classes: model.classes,
+    policySha256: model.policy_sha256,
+  };
 }
 
 function preciseSum(values) {

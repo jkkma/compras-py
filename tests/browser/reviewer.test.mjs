@@ -238,7 +238,7 @@ test('CSV identity, strict UTF-8, and keyboard focus', async (t) => {
   await page.locator('#tab-batch').press('Enter');
   await page.locator('#tab-batch').press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'csv-file');
-  assert.notEqual(await page.locator('.upload-button').evaluate(node => getComputedStyle(node).outlineStyle), 'none');
+  assert.notEqual(await page.locator('label[for="csv-file"]').evaluate(node => getComputedStyle(node).outlineStyle), 'none');
 
   const upload = page.locator('#csv-file');
   await upload.setInputFiles({

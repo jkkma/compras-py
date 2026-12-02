@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "notices": [
+    {
+      "id": "1",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "15000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000001.html",
+      "published_on": "2025-01-01"
+    },
+    {
+      "id": "2",
+      "title": "Convocatoria de muestra",
+      "category_id": "15000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000002.html",
+      "published_on": "2025-01-02"
+    },
+    {
+      "id": "3",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "25000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000003.html",
+      "published_on": "2025-01-03"
+    },
+    {
+      "id": "4",
+      "title": "Convocatoria de muestra",
+      "category_id": "25000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000004.html",
+      "published_on": "2025-01-04"
+    },
+    {
+      "id": "5",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "43000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000005.html",
+      "published_on": "2025-01-05"
+    },
+    {
+      "id": "6",
+      "title": "Convocatoria de muestra",
+      "category_id": "43000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000006.html",
+      "published_on": "2025-01-06"
+    },
+    {
+      "id": "7",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "44000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000007.html",
+      "published_on": "2025-01-07"
+    },
+    {
+      "id": "8",
+      "title": "Convocatoria de muestra",
+      "category_id": "44000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000008.html",
+      "published_on": "2025-01-08"
+    },
+    {
+      "id": "9",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "50000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000009.html",
+      "published_on": "2025-01-09"
+    },
+    {
+      "id": "10",
+      "title": "Convocatoria de muestra",
+      "category_id": "50000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000010.html",
+      "published_on": "2025-01-10"
+    },
+    {
+      "id": "11",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "73000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000011.html",
+      "published_on": "2025-01-11"
+    },
+    {
+      "id": "12",
+      "title": "Convocatoria de muestra",
+      "category_id": "73000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000012.html",
+      "published_on": "2025-01-12"
+    },
+    {
+      "id": "13",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "76000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000013.html",
+      "published_on": "2025-01-13"
+    },
+    {
+      "id": "14",
+      "title": "Convocatoria de muestra",
+      "category_id": "76000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000014.html",
+      "published_on": "2025-01-14"
+    },
+    {
+      "id": "15",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "78000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000015.html",
+      "published_on": "2025-01-15"
+    },
+    {
+      "id": "16",
+      "title": "Convocatoria de muestra",
+      "category_id": "78000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000016.html",
+      "published_on": "2025-01-16"
+    },
+    {
+      "id": "17",
+      "title": "Ejemplo de combustibles y lubricantes para vehículos",
+      "category_id": "90000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000017.html",
+      "published_on": "2025-01-17"
+    },
+    {
+      "id": "18",
+      "title": "Convocatoria de muestra",
+      "category_id": "90000000",
+      "url": "https://www.contrataciones.gov.py/licitaciones/convocatoria/00000000-0000-0000-0000-000000000018.html",
+      "published_on": "2025-01-18"
+    }
+  ]
+}

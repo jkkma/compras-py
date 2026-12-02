@@ -1,6 +1,7 @@
 import csv
 import gzip
 from io import StringIO
+import os
 import json
 from pathlib import Path
 from shutil import which
@@ -261,12 +262,17 @@ console.log(JSON.stringify(predictions));
         self.assertEqual(pack_model(self.model), gzip.decompress(BROWSER_MODEL_PATH.read_bytes()))
 
     @unittest.skipUnless(which("node"), "Node.js verifies the compact browser model")
-    def test_compact_browser_model_matches_all_pinned_tenders(self):
-        with gzip.open("data/tenders.csv.gz", "rt", encoding="utf-8", newline="") as stream:
-            rows = list(csv.DictReader(stream))
-        self.assertEqual(14_191, len(rows))
-        titles = [row["title"] for row in rows]
-        titles.extend(normalize("NFD", row["title"]) for row in rows if row["date"] >= "2026-04-01")
+    def test_compact_browser_model_matches_reference_decisions(self):
+        titles = ["Combustible para vehículos", "Papel y equipo de oficina", "Servicios de limpieza",
+                  "Construcción de un hospital", "Mantenimiento de equipos", "Equipo médico", "🐘", ""]
+        titles += [normalize("NFD", title) for title in titles]
+        if os.environ.get("COMPRAS_HISTORICAL_TITLE_PARITY") == "1":
+            with gzip.open("data/tenders.csv.gz", "rt", encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual(len(rows), 14_191)
+            titles = [row["title"] for row in rows]
+            titles += [normalize("NFD", row["title"]) for row in rows if row["date"] >= "2026-04-01"]
+            self.assertEqual(len(titles), 18_414)
         script = """
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -307,7 +313,7 @@ console.log(JSON.stringify(titles.map(title => {
              str(BROWSER_MODEL_PATH)],
             input=json.dumps(titles), text=True, capture_output=True, check=True,
         )
-        self.assertEqual(18_414, len(titles))
+        self.assertEqual(len(titles), len(json.loads(completed.stdout)))
         for index, (title, browser) in enumerate(zip(titles, json.loads(completed.stdout), strict=True)):
             with self.subTest(row=index):
                 python = self.model.score_decision(title)

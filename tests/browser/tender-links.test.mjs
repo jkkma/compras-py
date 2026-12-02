@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 
 const url = process.env.DEMO_URL || 'http://127.0.0.1:8000/';
 const chromiumPath = process.env.CHROMIUM_PATH || undefined;
-const indexUrl = new URL('../../site/assets/tender-notices.json', import.meta.url);
+const indexUrl = new URL('../fixtures/notice-index.json', import.meta.url);
 const noticeIndex = JSON.parse(await readFile(indexUrl, 'utf8'));
 const notices = noticeIndex.notices;
 const modelUrl = new URL('../../data/model.json.gz', import.meta.url);
@@ -72,7 +72,7 @@ async function openMockDestination(page, link, expectedHref, activateWithKeyboar
   await popup.close();
 }
 
-test('published tender index covers the supported categories with DNCP links', () => {
+test('notice fixture covers the supported categories with DNCP links', () => {
   assert.equal(noticeIndex.schema_version, 1);
   assert.ok(Array.isArray(notices) && notices.length > 0);
   assert.equal(supportedCodes.length, 9, 'the shipped model should support exactly nine category codes');
@@ -91,8 +91,8 @@ test('published tender index covers the supported categories with DNCP links', (
   }
   assert.deepEqual(
     [...categoryCounts].sort(([left], [right]) => left.localeCompare(right)),
-    [...supportedCodes].sort().map((code) => [code, 48]),
-    'the index should contain exactly 48 notices for each supported model category',
+    [...supportedCodes].sort().map((code) => [code, 2]),
+    'the index should contain two synthetic notices for each supported model category',
   );
 });
 
@@ -100,6 +100,7 @@ test('single and batch option links work in both languages without changing revi
   const browser = await chromium.launch({ executablePath: chromiumPath });
   t.after(() => browser.close());
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await context.route('**/assets/tender-notices.json', route => route.fulfill({ json: noticeIndex }));
   const networkWrites = [];
   const mockedDestinations = [];
   context.on('request', (request) => {
@@ -121,7 +122,7 @@ test('single and batch option links work in both languages without changing revi
     page.goto(url),
   ]);
   assert.equal(indexResponse.status(), 200);
-  assert.deepEqual(await indexResponse.json(), noticeIndex, 'the site should serve the shipped notice index');
+  assert.deepEqual(await indexResponse.json(), noticeIndex, 'the test server should serve the fixture index');
   await page.locator('#single-result .option[data-category-code]').first().waitFor();
   await page.waitForFunction(() => {
     const options = [...document.querySelectorAll('#single-result .option[data-category-code]')];
@@ -176,7 +177,7 @@ test('single and batch option links work in both languages without changing revi
 
   await page.locator('#tab-single').click();
   await page.locator('#custom-title').click();
-  // Nanocelulosa has no matching terms in the shipped notice index.
+  // Nanocelulosa has no matching terms in the fixture notice index.
   await page.locator('#title-input').fill('Suministro de nanocelulosa');
   await page.locator('#analyze').click();
   await page.waitForFunction(() => {

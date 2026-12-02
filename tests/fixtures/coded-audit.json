@@ -1,0 +1,158 @@
+[
+  {
+    "name": "normalized published detail with procurement type and strict majority",
+    "header": {"archiveDetail": "  ＢＩＥＮＥＳ  -  Alimentos   BEBIDAS y Tabaco ", "releaseId": "example-a", "ocid": "example"},
+    "items": [
+      {"classificationId": "5018190301", "classificationScheme": "catalogoNivel5DNCP", "quantity": 2, "unitValue": "0.10", "currency": "PYG"},
+      {"classificationId": "50402200-002", "classificationScheme": "catalogoNivel5DNCP", "quantity": "0.1", "unitValue": 1, "currency": "PYG"},
+      {"classificationId": "5101000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": "1", "unitValue": "0.3", "currency": "PYG"}
+    ],
+    "expected": {
+      "status": "available",
+      "archivePosition": "strict_majority",
+      "archiveCode": "50000000",
+      "archiveRegime": "modern",
+      "archiveItemCount": 2,
+      "archiveNames": {"es": "Alimentos Bebidas y Tabaco", "en": "Food, beverages and tobacco"},
+      "segmentNames": {"51000000": {"es": "Medicamentos y Productos Farmaceuticos", "en": "Medicines and pharmaceutical products"}},
+      "classifiedItemCount": 3,
+      "unknownItemCount": 0,
+      "mixed": "confirmed",
+      "segmentCounts": {"50000000": 2, "51000000": 1},
+      "countWinners": ["50000000"],
+      "flags": {"mixedConfirmed": true},
+      "value": {
+        "eligible": true, "ineligibleReasons": [], "currency": "PYG",
+        "totalsBySegment": {"50000000": "0.3", "51000000": "0.3"},
+        "winners": ["50000000", "51000000"], "winnerSetChanged": true,
+        "positiveQuantityEligible": true, "positiveQuantityWinnerSetChanged": true
+      }
+    }
+  },
+  {
+    "name": "precise signed scientific decimal values preserve the winning set",
+    "header": {"archiveCode": "51000000"},
+    "items": [
+      {"classificationId": "5000000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": "1", "unitValue": "1e29", "currency": "USD"},
+      {"classificationId": "5000000002", "classificationScheme": "catalogoNivel5DNCP", "quantity": ".1", "unitValue": "+1.0e-7", "currency": "USD"},
+      {"classificationId": "5100000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": "1E1", "unitValue": "10000000000000000000000000000.000000002", "currency": "USD"}
+    ],
+    "expected": {
+      "archivePosition": "minority",
+      "countWinners": ["50000000"],
+      "flags": {"archiveAbsent": false, "mixedOutsideComodes": true, "valueWinnersChange": true, "positiveQuantityValueWinnersChange": true},
+      "value": {
+        "eligible": true, "currency": "USD",
+        "totalsBySegment": {"50000000": "100000000000000000000000000000.00000001", "51000000": "100000000000000000000000000000.00000002"},
+        "winners": ["51000000"], "winnerSetChanged": true,
+        "positiveQuantityEligible": true, "positiveQuantityWinnerSetChanged": true
+      }
+    }
+  },
+  {
+    "name": "catalog Segment absent from trained classes remains comparable",
+    "header": {"archiveDetail": "Servicios - Organizaciones y Clubes"},
+    "items": [
+      {"classificationId": "9412345601", "classificationScheme": "catalogoNivel5DNCP", "quantity": 1, "unitValue": 1, "currency": "PYG"},
+      {"classificationId": "9312345601", "classificationScheme": "catalogoNivel5DNCP", "quantity": 1, "unitValue": 1, "currency": "PYG"}
+    ],
+    "expected": {
+      "archiveCode": "94000000",
+      "archiveNames": {"es": "Organizaciones y Clubes", "en": "Organizations and clubs"},
+      "archivePosition": "tied_plurality",
+      "countWinners": ["93000000", "94000000"],
+      "flags": {"mixedOutsideComodes": false},
+      "value": {"eligible": true, "winners": ["93000000", "94000000"], "winnerSetChanged": false}
+    }
+  },
+  {
+    "name": "mixed known codes with unclassified lines remain incomplete",
+    "header": {"archiveCode": "50000000"},
+    "items": [
+      {"classificationId": "5100000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": 1, "unitValue": 5, "currency": "PYG"},
+      {"classificationId": "5200000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": 1, "unitValue": 5, "currency": "USD"},
+      {"classificationId": "50", "classificationScheme": "UPC", "quantity": "NaN", "unitValue": "2,50", "currency": ""},
+      {"classificationId": "50", "quantity": "", "unitValue": "", "currency": "USD"},
+      {"classificationId": "５０", "classificationScheme": "catalogoNivel5DNCP", "quantity": "1e10001", "unitValue": "5", "currency": "USD"},
+      null
+    ],
+    "expected": {
+      "archivePosition": "incomplete_item_classifications_or_no_items",
+      "archiveItemCount": 0,
+      "classification": {"missingSchemeCount": 2, "unknownSchemeCount": 1, "unusableIdCount": 1},
+      "itemCount": 6,
+      "unknownItemCount": 4,
+      "classifiedItemCount": 2,
+      "mixed": "confirmed",
+      "flags": {"classificationIncomplete": true, "archiveAbsent": false, "mixedOutsideComodes": false, "quantityMissing": true},
+      "value": {
+        "eligible": false,
+        "ineligibleReasons": ["classification_incomplete", "quantity_missing", "quantity_invalid", "unit_value_missing", "unit_value_invalid", "unit_currency_missing", "mixed_unit_currencies"],
+        "currency": null, "totalsBySegment": {}, "winners": [], "winnerSetChanged": null,
+        "positiveQuantityEligible": false, "positiveQuantityWinnerSetChanged": null,
+        "quantityMissingCount": 2, "quantityInvalidCount": 2, "unitValueMissingCount": 2, "unitValueInvalidCount": 1
+      }
+    }
+  },
+  {
+    "name": "zero or negative quantity and negative price limit the positive sensitivity",
+    "header": {"archiveDetail": "  Productos Alimenticios "},
+    "items": [
+      {"classificationId": "5000000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": 0, "unitValue": 10, "currency": "PYG"},
+      {"classificationId": "5000000002", "classificationScheme": "catalogoNivel5DNCP", "quantity": "-2", "unitValue": 3, "currency": "PYG"},
+      {"classificationId": "5100000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": "1", "unitValue": -1, "currency": "PYG"}
+    ],
+    "expected": {
+      "archiveCode": "14", "archiveRegime": "legacy", "archiveItemCount": null,
+      "archivePosition": "legacy_code_outside_modern_comparison",
+      "value": {
+        "eligible": true, "totalsBySegment": {"50000000": "-6", "51000000": "-1"},
+        "winners": ["51000000"], "winnerSetChanged": true, "positiveQuantityEligible": false,
+        "positiveQuantityWinnerSetChanged": null, "quantityMissingCount": 0,
+        "quantityZeroCount": 1, "quantityNegativeCount": 1, "unitValueNegativeCount": 1
+      }
+    }
+  },
+  {
+    "name": "explicit syntactically modern code outside pinned mapping remains unmapped",
+    "header": {"archiveCode": "99000000", "archiveDetail": "Bienes - Alimentos Bebidas y Tabaco"},
+    "items": [
+      {"classificationId": "5000000001", "classificationScheme": "catalogoNivel5DNCP", "quantity": 1, "unitValue": 0, "currency": "PYG"}
+    ],
+    "expected": {
+      "archiveCode": null, "archiveRegime": "unmapped",
+      "archivePosition": "unmapped_or_missing_archive_code",
+      "mixed": "homogeneous",
+      "flags": {"archiveAbsent": false, "homogeneousDisagreement": false},
+      "value": {"eligible": true, "positiveQuantityEligible": true, "winnerSetChanged": false}
+    }
+  },
+  {
+    "name": "full catalog ID cannot serve as archive Segment",
+    "header": {"archiveCode": "50012345"},
+    "items": [{"classificationId": "50012345", "classificationScheme": "catalogoNivel5DNCP"}],
+    "expected": {
+      "archiveCode": null, "archivePosition": "unmapped_or_missing_archive_code", "segmentCounts": {"50000000": 1}
+    }
+  },
+  {
+    "name": "unknown basket without supplied audit fields",
+    "header": null,
+    "items": [null, null],
+    "expected": {
+      "status": "unavailable", "archiveCode": null, "archivePosition": "incomplete_item_classifications_or_no_items",
+      "mixed": "unknown", "itemCount": 2, "unknownItemCount": 2, "countWinners": [],
+      "value": {"eligible": false, "winners": []}
+    }
+  },
+  {
+    "name": "empty archive basket has no count mode and no value estimate",
+    "header": {"archiveCode": "50000000"},
+    "items": [],
+    "expected": {
+      "status": "available", "archivePosition": "incomplete_item_classifications_or_no_items",
+      "mixed": "unknown", "itemCount": 0, "unknownItemCount": 0, "countWinners": [],
+      "value": {"eligible": false, "ineligibleReasons": ["no_items"]}
+    }
+  }
+]

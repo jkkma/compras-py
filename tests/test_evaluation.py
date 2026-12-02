@@ -1,5 +1,5 @@
 import csv
-import gzip
+import json
 from pathlib import Path
 import shutil
 import tempfile
@@ -7,19 +7,23 @@ import unittest
 
 import numpy as np
 
-from compras_py.data import DataError, TENDER_FIELDS, Tender
+from compras_py.data import DataError, TENDER_FIELDS, Tender, read_categories, read_tenders, read_manifest, sha256_file
 from compras_py.evaluate import (
     evaluate, keyword_prediction, known_threshold, model_benchmark, novel_titles, title_key,
     verify_evaluation_artifacts, wilson_interval,
 )
-from compras_py.model import MODEL_PATH, OTHER
-from compras_py.train import select_dual_threshold
+from compras_py.model import MODEL_PATH, OTHER, SUPPORTED_CODES, load_model
+from compras_py.train import select_dual_threshold, fit, export_payload, write_model
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class EvaluationPolicyTest(unittest.TestCase):
+    def test_published_title_artifact_hashes(self):
+        # File-level integrity check. No decompression or evaluation of held-out rows.
+        verify_evaluation_artifacts(ROOT / "data/tenders.csv.gz", ROOT / "data/categories.csv", ROOT / MODEL_PATH)
+
     def test_shortlist_and_routing_use_their_respective_populations(self):
         fuel, vehicles, office = "15000000", "25000000", "44000000"
         truth = np.array([fuel, fuel, OTHER, vehicles])
@@ -38,15 +42,21 @@ class EvaluationPolicyTest(unittest.TestCase):
     def test_report_survives_quarters_with_only_previously_seen_titles(self):
         with tempfile.TemporaryDirectory() as directory:
             data = Path(directory) / "tenders.csv"
-            with gzip.open(ROOT / "data/tenders.csv.gz", "rt", encoding="utf-8", newline="") as original:
-                training = [row for row in csv.DictReader(original) if row["date"] < "2026-01-01"]
+            training = [dict(group_id=f"s-{code}-{i}", date="2025-01-01", release_date="2025-01-01",
+                             title=f"Ejemplo {code} suministro {i}", code=code)
+                        for code in (*SUPPORTED_CODES, "72000000") for i in range(3)]
             with data.open("w", encoding="utf-8", newline="") as stream:
                 writer = csv.DictWriter(stream, fieldnames=TENDER_FIELDS)
                 writer.writeheader()
                 writer.writerows(training)
                 for identifier, date in [("repeat-q1", "2026-01-01"), ("repeat-q2", "2026-04-01")]:
                     writer.writerow(dict(training[0], group_id=identifier, date=date, release_date=date))
-            report = evaluate(data, ROOT / MODEL_PATH, ROOT / "data/categories.csv", "q2")
+            rows = read_tenders(data, start="2025-01-01", stop="2026-01-01")
+            model = Path(directory) / "fixture-model.gz"
+            categories = ROOT / "data/categories.csv"
+            write_model(model, export_payload(fit(rows), rows, read_categories(categories),
+                                              load_model(ROOT / MODEL_PATH).acceptance, 0.855))
+            report = evaluate(data, model, categories, "q2")
         self.assertEqual(1, report["full_stream"]["rows"])
         self.assertIsNone(report["threshold_selection"]["selected"])
         self.assertEqual(0, report["threshold_selection"]["eligible_rows"])
@@ -116,7 +126,11 @@ class EvaluationPolicyTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             model = Path(directory) / "model.json.gz"
             shutil.copyfile(ROOT / MODEL_PATH, model)
-            data = ROOT / "data/tenders.csv.gz"
+            data = Path(directory) / "tenders.csv.gz"
+            data.write_bytes(b"synthetic dataset pin")
+            pins = read_manifest(ROOT / "data")
+            pins["derived"][data.name] = {"size_bytes": data.stat().st_size, "sha256": sha256_file(data)}
+            (Path(directory) / "manifest.json").write_text(json.dumps(pins), encoding="utf-8")
             categories = ROOT / "data/categories.csv"
             verify_evaluation_artifacts(data, categories, model)
             with model.open("r+b") as stream:

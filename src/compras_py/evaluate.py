@@ -412,12 +412,13 @@ def main():
     parser.add_argument("--model", type=Path, default=MODEL_PATH)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--verify", action="store_true", help="verify pinned artifacts and reference metric counts")
+    parser.add_argument("--verify-counts", action="store_true", help="check reference counts on the supplied data")
     args = parser.parse_args()
     try:
         if args.split == "q3" or args.verify:
             verify_evaluation_artifacts(args.data, args.categories, args.model)
         report = evaluate(args.data, args.model, args.categories, args.split)
-        if args.verify:
+        if args.verify or args.verify_counts:
             verify_reference_counts(report)
     except (KeyError, OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")

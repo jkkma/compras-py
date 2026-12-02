@@ -1,0 +1,368 @@
+{
+  "version": "dncp-item-review-v1",
+  "classes": [
+    "10000000",
+    "11000000",
+    "12000000",
+    "13000000",
+    "14000000",
+    "15000000",
+    "20000000",
+    "21000000",
+    "22000000",
+    "23000000",
+    "24000000",
+    "25000000",
+    "26000000",
+    "27000000",
+    "30000000",
+    "31000000",
+    "32000000",
+    "39000000",
+    "40000000",
+    "41000000",
+    "42000000",
+    "43000000",
+    "44000000",
+    "45000000",
+    "46000000",
+    "47000000",
+    "48000000",
+    "49000000",
+    "50000000",
+    "51000000",
+    "52000000",
+    "53000000",
+    "54000000",
+    "55000000",
+    "56000000",
+    "57000000",
+    "60000000",
+    "70000000",
+    "71000000",
+    "72000000",
+    "73000000",
+    "76000000",
+    "77000000",
+    "78000000",
+    "80000000",
+    "81000000",
+    "82000000",
+    "83000000",
+    "84000000",
+    "85000000",
+    "86000000",
+    "90000000",
+    "91000000",
+    "92000000",
+    "93000000",
+    "95000000"
+  ],
+  "segments": {
+    "10000000": {
+      "es": "Material Accesorios y Suministros de Plantas y Animales Vivos",
+      "en": "Materials, accessories and supplies for live plants and animals"
+    },
+    "11000000": {
+      "es": "Materiales de Minerales y Tejidos y de Plantas y Animales no Comestibles",
+      "en": "Materials from minerals and textiles, and from inedible plants and animals"
+    },
+    "12000000": {
+      "es": "Productos quimicos incluyendo los bio-quimicos y gases industriales",
+      "en": "Chemical products, including biochemicals and industrial gases"
+    },
+    "13000000": {
+      "es": "Resina y Colofonia y Caucho y Espuma y Pelicula y Materiales Elastomericos",
+      "en": "Resins and rosins, rubber, foam, film and elastomeric materials"
+    },
+    "14000000": {
+      "es": "Materiales y Productos de Papel",
+      "en": "Paper materials and products"
+    },
+    "15000000": {
+      "es": "Combustibles Aditivos para combustibles, Lubricantes y Materiales Anticorrosivos",
+      "en": "Fuels, fuel additives, lubricants and anti-corrosion materials"
+    },
+    "20000000": {
+      "es": "Maquinaria de mineria y perforacion de pozos y accesorios",
+      "en": "Mining and well-drilling machinery and accessories"
+    },
+    "21000000": {
+      "es": "Maquinaria y Accesorios para Agricultura Pesca, Silvicultura y Fauna.",
+      "en": "Machinery and accessories for agriculture, fishing, forestry and wildlife"
+    },
+    "22000000": {
+      "es": "Maquinaria y Accesorios para Construccion y Edificacion",
+      "en": "Construction and building machinery and accessories"
+    },
+    "23000000": {
+      "es": "Maquinaria y Accesorios de Fabricacion y Transformacion Industrial",
+      "en": "Industrial manufacturing and processing machinery and accessories"
+    },
+    "24000000": {
+      "es": "Maquinaria Accesorios y Suministros para Manejo, Acondicionamiento y Almacenamiento de Materiales",
+      "en": "Machinery, accessories and supplies for handling, conditioning and storing materials"
+    },
+    "25000000": {
+      "es": "Vehiculos Comerciales, Militares y Particulares - Accesorios y Componentes",
+      "en": "Commercial, military and private vehicles, accessories and components"
+    },
+    "26000000": {
+      "es": "Maquinaria y Accesorios para Generacion y Distribucion de Energia",
+      "en": "Power generation and distribution machinery and accessories"
+    },
+    "27000000": {
+      "es": "Herramientas y Maquinaria en General",
+      "en": "General tools and machinery"
+    },
+    "30000000": {
+      "es": "Componentes y Suministros de Fabricacion Estructuras, Obras y Construcciones",
+      "en": "Manufacturing components and supplies for structures, works and construction"
+    },
+    "31000000": {
+      "es": "Componentes y Suministros de Fabricacion",
+      "en": "Manufacturing components and supplies"
+    },
+    "32000000": {
+      "es": "Componentes y Suministros Electronicos",
+      "en": "Electronic components and supplies"
+    },
+    "39000000": {
+      "es": "Suministros componentes y accesorios electricos y de iluminacion",
+      "en": "Electrical and lighting supplies, components and accessories"
+    },
+    "40000000": {
+      "es": "Sistemas Equipos y Componentes de Distribucion y Acondicionamiento",
+      "en": "Distribution and conditioning systems, equipment and components"
+    },
+    "41000000": {
+      "es": "Equipo de Laboratorio Medida, Observacion y Comprobacion",
+      "en": "Laboratory, measuring, observation and testing equipment"
+    },
+    "42000000": {
+      "es": "Equipos Accesorios y Suministros Medicos",
+      "en": "Medical equipment, accessories and supplies"
+    },
+    "43000000": {
+      "es": "Tecnologias de Informacion, Telecomunicaciones y Radiodifusiones",
+      "en": "Information technology, telecommunications and broadcasting"
+    },
+    "44000000": {
+      "es": "Equipos Accesorios y Suministros de Oficina",
+      "en": "Office equipment, accessories and supplies"
+    },
+    "45000000": {
+      "es": "Equipos y Suministros de Imprenta Fotograficos y Audiovisuales",
+      "en": "Printing, photographic and audiovisual equipment and supplies"
+    },
+    "46000000": {
+      "es": "Equipos y Suministros de Defensa Orden Publico, Proteccion y Seguridad",
+      "en": "Defense, law enforcement, protection and security equipment and supplies"
+    },
+    "47000000": {
+      "es": "Equipos y Suministros de limpieza",
+      "en": "Cleaning equipment and supplies"
+    },
+    "48000000": {
+      "es": "Maquinaria Equipo y Suministros para la Industria de Servicios",
+      "en": "Service industry machinery, equipment and supplies"
+    },
+    "49000000": {
+      "es": "Equipos suministros y accesorios deportivos y recreativos",
+      "en": "Sports and recreation equipment, supplies and accessories"
+    },
+    "50000000": {
+      "es": "Alimentos Bebidas y Tabaco",
+      "en": "Food, beverages and tobacco"
+    },
+    "51000000": {
+      "es": "Medicamentos y Productos Farmaceuticos",
+      "en": "Medicines and pharmaceutical products"
+    },
+    "52000000": {
+      "es": "Muebles Accesorios, Electrodomesticos y Productos Electronicos de Consumo",
+      "en": "Furniture accessories, household appliances and consumer electronics"
+    },
+    "53000000": {
+      "es": "Ropas, Maletas y Productos de Aseo Personal",
+      "en": "Clothing, luggage and personal care products"
+    },
+    "54000000": {
+      "es": "Productos para Relojeria, Joyeria y Gemas",
+      "en": "Watchmaking, jewelry and gemstone products"
+    },
+    "55000000": {
+      "es": "Productos Publicados",
+      "en": "Published products"
+    },
+    "56000000": {
+      "es": "Muebles y mobiliario",
+      "en": "Furniture and furnishings"
+    },
+    "57000000": {
+      "es": "Inmuebles",
+      "en": "Real estate"
+    },
+    "60000000": {
+      "es": "Materiales didacticos profesionales, Instrumentos musicales juegos, juguetes, artesania y equipamiento, material, accesorios y suministr",
+      "en": "Professional teaching materials, musical instruments, games, toys, crafts, and related equipment, materials, accessories and supplies"
+    },
+    "70000000": {
+      "es": "Servicios de Contratacion Agricola Pesquera, Forestal y de Fauna",
+      "en": "Agriculture, fishing, forestry and wildlife contracting services"
+    },
+    "71000000": {
+      "es": "Servicios de Perforacion de Mineria Petroleo y Gas",
+      "en": "Mining, oil and gas drilling services"
+    },
+    "72000000": {
+      "es": "Servicios de Construccion y Mantenimiento",
+      "en": "Construction and maintenance services"
+    },
+    "73000000": {
+      "es": "Servicios de Produccion, Fabricacion Industrial y Mantenimientos de maquinarias",
+      "en": "Production, industrial manufacturing and machinery maintenance services"
+    },
+    "76000000": {
+      "es": "Servicios de Limpieza Industrial",
+      "en": "Industrial cleaning services"
+    },
+    "77000000": {
+      "es": "Servicios Medioambientales",
+      "en": "Environmental services"
+    },
+    "78000000": {
+      "es": "Servicios de Transporte Almacenaje y Correo",
+      "en": "Transportation, storage and mail services"
+    },
+    "80000000": {
+      "es": "Servicios de Gestion Profesionales de Empresa y Administrativos",
+      "en": "Business management, professional and administrative services"
+    },
+    "81000000": {
+      "es": "Servicios basados en ingenieria investigacion y tecnologia",
+      "en": "Engineering, research and technology services"
+    },
+    "82000000": {
+      "es": "Servicios Editoriales  de Diseño, Graficos y de Bellas Artes",
+      "en": "Publishing, design, graphic and fine arts services"
+    },
+    "83000000": {
+      "es": "Servicios Publicos y Servicios Relacionados con el Sector Publico",
+      "en": "Utilities and public sector services"
+    },
+    "84000000": {
+      "es": "Servicios Financieros y de Seguros",
+      "en": "Financial and insurance services"
+    },
+    "85000000": {
+      "es": "Servicios Sanitarios",
+      "en": "Health care services"
+    },
+    "86000000": {
+      "es": "Servicios Educativos y de Formacion",
+      "en": "Education and training services"
+    },
+    "90000000": {
+      "es": "Servicios de Viajes, Alimentacion, Alojamiento y Entretenimiento",
+      "en": "Travel, food service, lodging and entertainment services"
+    },
+    "91000000": {
+      "es": "Servicios Personales y Domesticos",
+      "en": "Personal and domestic services"
+    },
+    "92000000": {
+      "es": "Servicios de Defensa Nacional Orden Publico y Seguridad",
+      "en": "National defense, law enforcement and security services"
+    },
+    "93000000": {
+      "es": "Servicios Politicos y de Asuntos Civicos",
+      "en": "Political and civic affairs services"
+    },
+    "95000000": {
+      "es": "Terrenos, Edificios, Estructuras y Vías",
+      "en": "Land, buildings, structures and roads"
+    }
+  },
+  "thresholds": {
+    "desc": 0.9067816138267517,
+    "context": 0.8614435791969299,
+    "mixed": 0.59
+  },
+  "assets": {
+    "desc": {
+      "path": "item-desc.f16.bin.gz",
+      "bytes": 876295,
+      "sha256": "d46eb9ef572925c32dc7399026f19051c918d2a63d1be0ba66f512113b584c46",
+      "decodedSha256": "05bcef97307671002b36e4e63b5e278b3745ba60b8c2bbfeada0f2f70058bb30"
+    },
+    "context": {
+      "path": "item-context.f16.bin.gz",
+      "bytes": 1203170,
+      "sha256": "90d0811bf7df9f64a05d3ffe1c8120001ff5e63ed5d715e51587a07a4feaf264",
+      "decodedSha256": "8a46796aa89707ad9a2116110e089b3bab1660c682bd09e7e967ac85cabcc2a1"
+    },
+    "mixed": {
+      "path": "mixed-detector.json.gz",
+      "bytes": 33047,
+      "sha256": "be5b95ef70ac045edc0fef222a7c15133da68fcdcf91ff9a57e33b606118662f",
+      "decodedSha256": "cf05b5968cf418fab0d4b2d82d60e836e0e77412b6bb801e24afc86177af2bac"
+    },
+    "parties": {
+      "path": "known-parties.json",
+      "bytes": 58220,
+      "sha256": "e56f110e484c6705def4f891b8bbada49e88451396a6b1b56e152317a6730f20",
+      "decodedSha256": "e56f110e484c6705def4f891b8bbada49e88451396a6b1b56e152317a6730f20"
+    }
+  },
+  "provenance": {
+    "publicationWindow": {
+      "start": "2025-01-01",
+      "stopExclusive": "2026-07-01"
+    },
+    "maxPublicationDate": "2026-06-29",
+    "sourceSha256": {
+      "tenders_predictors.jsonl.gz": "75bc9c426d4b0c3d177fc559b7ec432dfd9f51951a3c8f21c22aa0eac583c22b",
+      "tenders_labels_eval.jsonl.gz": "c480a35b4b56225ae7e91f3f3f7abe9b227f5cc667b35aa2e2d17dc9244b0508",
+      "items_predictors.jsonl.gz": "5f0a341d2d92e0a03a31eb9312cfe6f8a3ee94138e6ea2d8be8e1522cf03357a",
+      "items_labels_eval.jsonl.gz": "b7d5d30408b58b7334eee366f0f398f3d1e4ef73c8a8534479d7c051fb792b08"
+    },
+    "tenderCohorts": {
+      "train": 8734,
+      "q1": 1234,
+      "q2": 1497
+    },
+    "itemCohorts": {
+      "train": 651818,
+      "q1": 73806,
+      "q2": 139467
+    },
+    "itemOrderSha256": {
+      "train": "fcdb766f27b285e60d967bb582e7f522ac8d6139fcf20e3eabbeffbaf2a7cf85",
+      "q1": "7b94c9949ab121c2c6d8fa80e0bccabf6428c664209ccaa6c3f22bea2d8c8a77",
+      "q2": "3e8ef5841d7c03b65cf918f7243fa72e295a68f9668424bdcac2ea5827d1a224"
+    },
+    "uniqueDescriptions": 431692,
+    "runtime": {
+      "numpy": "2.5.5",
+      "python": "3.12.3",
+      "scipy": "1.18.1",
+      "sklearn": "1.7.2",
+      "unicode": "15.0.0"
+    },
+    "titleBrowserAsset": {
+      "path": "model.f16.bin.gz",
+      "bytes": 763686,
+      "sha256": "d2b06655733657199b10421da0db3412a7e84dfcb5fc852b8cc6f6a88060583e",
+      "decodedSha256": "725d4f315d7351cce73c66088a536062204747dc8a386c2c72096ceb4df7d865"
+    },
+    "titleVersion": "dncp-tfidf-v3-0609862a-96ce158a",
+    "titlePythonSha256": "f2c3fd49726db0282f0aa5fa2442822b9faea9b874454ea8bc41badf27136bfe",
+    "categoriesSha256": "86baad409211338faaef41bce6a07114972c623e737e1a4e1632ce16a8567780",
+    "foldMapSha256": "1f98bc5e42e1e43ba1307bf799391276d78f7e4a4db4f5c114eeb5dc85dac657",
+    "partyDirectoryWindow": {
+      "start": "2025-01-01",
+      "stopExclusive": "2026-01-01"
+    }
+  }
+}

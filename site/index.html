@@ -108,13 +108,25 @@
 <noscript><p class="no-js-note">El revisor necesita JavaScript para cargar el modelo y analizar títulos. Activá JavaScript y volvé a cargar la página para usarlo.</p></noscript>
 <div class="workspace">
 <div aria-label="Modo de revisión" class="tabs" role="tablist">
-<button aria-controls="panel-single" aria-selected="true" id="tab-single" role="tab" tabindex="0">
+<button aria-controls="panel-single" aria-selected="true" id="tab-single" role="tab" tabindex="0" type="button">
         Un título
        </button>
-<button aria-controls="panel-batch" aria-selected="false" id="tab-batch" role="tab" tabindex="-1">
+<button aria-controls="panel-batch" aria-selected="false" id="tab-batch" role="tab" tabindex="-1" type="button">
         Archivo CSV
         <span class="tab-meta">
          hasta 100 filas
+        </span>
+</button>
+<button aria-controls="panel-items" aria-selected="false" id="tab-items" role="tab" tabindex="-1" type="button">
+        Ítems / OCDS
+        <span class="tab-meta">
+         56 segmentos
+        </span>
+</button>
+<button aria-controls="panel-audit" aria-selected="false" id="tab-audit" role="tab" tabindex="-1" type="button">
+        Auditoría OCDS
+        <span class="tab-meta">
+         reglas
         </span>
 </button>
 </div>
@@ -274,6 +286,265 @@
 <tbody id="batch-body" role="rowgroup">
 </tbody>
 </table>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-items" hidden="" id="panel-items" role="tabpanel">
+<div class="items-panel-body">
+<div class="items-input-grid">
+<div class="items-input-card">
+<div class="step-label">
+<span>01</span>
+          PEGAR ÍTEMS
+         </div>
+<label class="field-label" for="items-textarea">
+          Descripciones de ítems (una por línea)
+         </label>
+<p class="field-hint" id="items-textarea-hint">
+          Cada línea no vacía se evalúa por separado. Se conservan duplicados y el número de línea original.
+         </p>
+<textarea aria-describedby="items-textarea-hint" id="items-textarea" placeholder="Ej. Gasoil común&#10;Nafta súper&#10;Lubricante 15W40" rows="5"></textarea>
+<fieldset class="context-fieldset" id="items-context-fieldset">
+<legend>Contexto opcional de la convocatoria</legend>
+<p class="field-hint">
+           El modelo contextual se activa solo con título y los datos completos de comprador y entidad convocante. Con contexto parcial se usa el modelo por descripción y se indica la ruta aplicada.
+          </p>
+<div class="context-fields">
+<div class="context-field context-field-wide">
+<label for="items-context-title">Título de la convocatoria (opcional)</label>
+<input id="items-context-title" maxlength="2000" placeholder="Ej. Adquisición de combustibles y lubricantes" type="text"/>
+</div>
+<div class="context-field">
+<label for="items-buyer-search">Buscar comprador conocido (opcional)</label>
+<input autocomplete="off" id="items-buyer-search" list="known-buyers-list" placeholder="Escribí para filtrar entidades de 2025" type="text"/>
+<datalist id="known-buyers-list"></datalist>
+</div>
+<div class="context-field">
+<label for="items-buyer-id">ID de comprador</label>
+<input autocapitalize="none" autocorrect="off" id="items-buyer-id" placeholder="Ej. DNCP-SICP-CODE-21" spellcheck="false" type="text"/>
+</div>
+<div class="context-field context-field-wide">
+<label for="items-buyer-name">Nombre de comprador</label>
+<input id="items-buyer-name" placeholder="Ej. Corte Suprema de Justicia (CSJ)" type="text"/>
+</div>
+<div class="context-field context-field-wide checkbox-row">
+<input id="items-same-proc" type="checkbox"/>
+<label for="items-same-proc">Usar el mismo comprador como entidad convocante (UOC)</label>
+</div>
+<div class="context-field">
+<label for="items-proc-search">Buscar entidad convocante conocida (opcional)</label>
+<input autocomplete="off" id="items-proc-search" list="known-procs-list" placeholder="Escribí para filtrar UOC de 2025" type="text"/>
+<datalist id="known-procs-list"></datalist>
+</div>
+<div class="context-field">
+<label for="items-proc-id">ID de entidad convocante</label>
+<input autocapitalize="none" autocorrect="off" id="items-proc-id" placeholder="Ej. DNCP-SICP-CODE-21" spellcheck="false" type="text"/>
+</div>
+<div class="context-field context-field-wide">
+<label for="items-proc-name">Nombre de entidad convocante</label>
+<input id="items-proc-name" placeholder="Ej. Corte Suprema de Justicia (CSJ)" type="text"/>
+</div>
+</div>
+</fieldset>
+<div class="checkbox-row">
+<input checked="" id="items-run-mixed" type="checkbox"/>
+<label for="items-run-mixed">Calcular alerta de canasta mixta cuando haya título y al menos dos ítems</label>
+</div>
+<div class="items-actions">
+<button class="button primary" id="items-analyze" type="button">
+           Revisar ítems
+           <span aria-hidden="true">→</span>
+</button>
+<button class="button secondary" hidden="" id="items-cancel" type="button">
+           Cancelar proceso
+          </button>
+</div>
+<div class="examples">
+<p>Probá una canasta de ejemplo:</p>
+<div class="chips">
+<button data-item-example="fuel" type="button">
+            Canasta homogénea (combustible)
+            <span>↗</span>
+</button>
+<button data-item-example="mixed" type="button">
+            Canasta mixta (TI y energía)
+            <span>↗</span>
+</button>
+</div>
+</div>
+</div>
+<div class="items-input-card items-file-card">
+<div class="step-label">
+<span>01B</span>
+          CARGAR ARCHIVO LOCAL
+         </div>
+<h3>CSV de ítems o JSON OCDS</h3>
+<p class="field-hint">
+          Cargá un CSV UTF-8 con una columna <code>description</code> (o <code>descripcion</code>) y columnas opcionales de licitación, o un archivo JSON OCDS (release, release package o record package con <code>compiledRelease</code>). Los códigos del catálogo nunca ingresan al modelo de IA.
+         </p>
+<input accept=".csv,.json,text/csv,application/json" class="visually-hidden" id="items-file" type="file"/>
+<label class="upload-button" for="items-file">
+          Elegir CSV de ítems o JSON OCDS
+          <span aria-hidden="true">↑</span>
+</label>
+<div class="checkbox-row">
+<input id="items-single-basket" type="checkbox"/>
+<label for="items-single-basket">Tratar un CSV sin columna de licitación como una sola canasta</label>
+</div>
+<p class="field-hint">
+          Si cargás un archivo grande, el procesamiento corre en un Worker local con resultados paginados.
+         </p>
+</div>
+</div>
+<div class="items-status-wrap">
+<div class="batch-message" id="items-message" role="status">
+         Cargá o pegá ítems para sugerir segmentos UNSPSC. Los modelos de ítems se descargan solo al usar esta pestaña.
+        </div>
+<div class="worker-progress" hidden="" id="items-progress-wrap">
+<progress id="items-progress-bar" max="100" value="0"></progress>
+<span id="items-progress-text"></span>
+</div>
+<div class="selection-box" hidden="" id="items-selection-box"></div>
+</div>
+<div hidden="" id="items-results">
+<div class="batch-toolbar">
+<div>
+<div class="step-label">
+<span>02</span>
+           REVISAR SEGMENTOS POR ÍTEM
+          </div>
+<p id="items-progress"></p>
+</div>
+<button class="button secondary" id="items-export-csv" type="button">
+          Descargar revisión de ítems
+          <span aria-hidden="true">↓</span>
+</button>
+</div>
+<div class="basket-summary-area" id="items-baskets-summary"></div>
+<search aria-label="Filtrar ítems revisados" class="items-filter-bar">
+<div class="filter-group" hidden="" id="items-basket-filter-wrap">
+<label for="items-basket-filter">Canasta</label>
+<select id="items-basket-filter"></select>
+</div>
+<div class="filter-group">
+<label for="items-filter-status">Estado</label>
+<select id="items-filter-status">
+<option value="">Todos</option>
+<option value="suggestion">Sugerencia</option>
+<option value="review">Revisión manual</option>
+<option value="unusable">Sin señal utilizable</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="items-filter-segment">Segmento sugerido</label>
+<select id="items-filter-segment">
+<option value="">Todos los segmentos</option>
+</select>
+</div>
+<div class="filter-group filter-search">
+<label for="items-filter-search">Buscar texto</label>
+<input id="items-filter-search" placeholder="Filtrar por descripción o ID" type="search"/>
+</div>
+<div class="filter-group">
+<label for="items-page-size">Por página</label>
+<select id="items-page-size">
+<option selected="" value="50">50</option>
+<option value="100">100</option>
+<option value="200">200</option>
+</select>
+</div>
+</search>
+<div aria-label="Tabla de ítems revisados" class="table-wrap" role="region" tabindex="0">
+<table role="table">
+<caption class="visually-hidden">Sugerencias de segmentos DNCP por ítem</caption>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Ítem</th>
+<th role="columnheader" scope="col">Alternativas de segmento</th>
+<th role="columnheader" scope="col">Decisión de revisión</th>
+</tr>
+</thead>
+<tbody id="items-body" role="rowgroup"></tbody>
+</table>
+</div>
+<div class="pagination-bar" id="items-pagination">
+<button class="button secondary" id="items-prev-page" type="button">← Anterior</button>
+<span id="items-page-info"></span>
+<button class="button secondary" id="items-next-page" type="button">Siguiente →</button>
+</div>
+</div>
+</div>
+</section>
+<section aria-labelledby="tab-audit" hidden="" id="panel-audit" role="tabpanel">
+<div class="audit-panel-body">
+<div class="batch-intro">
+<div>
+<div class="step-label">
+<span>01</span>
+          AUDITAR ARCHIVO CODIFICADO
+         </div>
+<h3>Verificá coherencia entre encabezado e ítems codificados</h3>
+<p>
+          Subí un archivo JSON OCDS o un CSV codificado con el código de encabezado y los códigos de catálogo de los ítems (<code>catalogoNivel5DNCP</code>). Esta auditoría aplica reglas determinísticas locales, no descarga modelos de aprendizaje automático y no modifica tu archivo.
+         </p>
+</div>
+<div class="audit-upload-controls">
+<input accept=".json,.csv,application/json,text/csv" class="visually-hidden" id="audit-file" type="file"/>
+<label class="upload-button" for="audit-file">
+          Elegir JSON OCDS o CSV codificado
+          <span aria-hidden="true">↑</span>
+</label>
+<button class="button secondary" id="audit-sample-btn" type="button">
+          Probar ejemplo OCDS
+         </button>
+</div>
+</div>
+<div class="audit-options-row">
+<div class="checkbox-row">
+<input id="audit-single-basket" type="checkbox"/>
+<label for="audit-single-basket">Tratar un CSV sin columna de licitación como una sola canasta</label>
+</div>
+<button class="button secondary" hidden="" id="audit-cancel" type="button">
+         Cancelar auditoría
+        </button>
+</div>
+<div class="batch-message" id="audit-message" role="status">
+        Las banderas de auditoría identifican casos para revisión humana; no reemplazan automáticamente la categoría del encabezado.
+       </div>
+<div class="selection-box" hidden="" id="audit-selection-box"></div>
+<div hidden="" id="audit-results">
+<div class="batch-toolbar">
+<div>
+<div class="step-label">
+<span>02</span>
+           RESULTADOS DE AUDITORÍA
+          </div>
+<p id="audit-summary-text"></p>
+</div>
+<button class="button secondary" id="audit-export-csv" type="button">
+          Descargar reporte de auditoría
+          <span aria-hidden="true">↓</span>
+</button>
+</div>
+<div class="audit-cards" id="audit-cards"></div>
+<div aria-label="Tabla de auditoría de archivos codificados" class="table-wrap" role="region" tabindex="0">
+<table role="table">
+<caption class="visually-hidden">Resultados determinísticos de auditoría de archivos codificados</caption>
+<thead role="rowgroup">
+<tr role="row">
+<th role="columnheader" scope="col">Convocatoria</th>
+<th role="columnheader" scope="col">Encabezado vs. ítems</th>
+<th role="columnheader" scope="col">Banderas y nota de revisión</th>
+</tr>
+</thead>
+<tbody id="audit-body" role="rowgroup"></tbody>
+</table>
+</div>
+<div class="pagination-bar" hidden="" id="audit-pagination">
+<button class="button secondary" id="audit-prev-page" type="button">← Anterior</button>
+<span id="audit-page-info"></span>
+<button class="button secondary" id="audit-next-page" type="button">Siguiente →</button>
+</div>
 </div>
 </div>
 </section>

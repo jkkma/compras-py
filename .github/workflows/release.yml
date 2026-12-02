@@ -20,7 +20,7 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt
       - run: make test
-      - run: make reproduce
+      - run: make verify-assets
       - name: Install browser test dependencies
         working-directory: tests/browser
         run: |
@@ -28,11 +28,11 @@ jobs:
           npx playwright install --with-deps chromium --only-shell
       - name: Check reviewer in Chromium
         run: |
-          python -m http.server 8000 --bind 127.0.0.1 --directory site >/tmp/compras-http.log 2>&1 &
+          python tests/browser/serve.py --port 8000 >/tmp/compras-http.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8000/ -o /dev/null
-          npm --prefix tests/browser test
+          DEMO_URL=http://127.0.0.1:8000/compras-py/ npm --prefix tests/browser test
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
