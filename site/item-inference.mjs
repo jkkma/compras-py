@@ -1,5 +1,10 @@
 import { decodeBinary16LE } from "./inference.mjs";
 
+export function throwIfAborted(signal) {
+  if (!signal?.aborted) return;
+  throw "reason" in signal ? signal.reason : new DOMException("The operation was aborted.", "AbortError");
+}
+
 const HEADER_SIZE = 8;
 const ITEM_MAGIC = 0x49543136; // ASCII IT16.
 const ASSETS = new URL("./assets/", import.meta.url);
@@ -52,7 +57,7 @@ export async function fetchVerifiedAsset(manifest, name, { signal, baseURL = ASS
   }
   // Fetch may already have decoded Content-Encoding: gzip before exposing the body.
   await checkDigest(bytes, entry.decodedSha256, `decoded ${name}`);
-  signal?.throwIfAborted();
+  throwIfAborted(signal);
   return bytes;
 }
 
@@ -106,7 +111,7 @@ function parseItemModel(bytes, route, expectedClasses) {
 }
 
 export async function loadItemModel(manifest, route, options) {
-  if (!Object.hasOwn(THRESHOLDS, route)) throw new Error("Unknown item model route.");
+  if (!Object.prototype.hasOwnProperty.call(THRESHOLDS, route)) throw new Error("Unknown item model route.");
   const classes = manifest?.classes;
   if (manifest?.thresholds?.[route] !== THRESHOLDS[route]
     || !Array.isArray(classes) || classes.length !== 56 || new Set(classes).size !== classes.length

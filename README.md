@@ -4,18 +4,16 @@
 
 **[Try the reviewer →](https://jkkma.github.io/compras-py/)** · [Model](docs/model.md) · [Data](docs/data.md) · [Title Evaluation](reports/q3.json) · [Line-Item Evaluation](reports/item-q3.json)
 
-[![The tender category reviewer in English](site/assets/reviewer.png)](https://jkkma.github.io/compras-py/)
-
-The demo opens in Spanish. Use the language button to switch to English, as shown above.
+The demo opens in Spanish. Use the language button to switch to English.
 
 ## Using the reviewer
 
-1. **Single title / Title CSV (`Un título` / `Archivo CSV`)**: Enter a Spanish tender title or upload a comma-separated UTF-8 CSV with a `title` (`titulo` / `título`) column (up to 100 rows) and an optional `id` column. The reviewer suggests up to three of its nine supported DNCP categories and links a published **DNCP notice** beside each alternative. No decision is pre-selected; rows without a decision export as `pending`.
-2. **Line items / OCDS (`Ítems / OCDS`)**: Paste uncoded Spanish item descriptions (one per line) or upload a local UTF-8 item CSV or OCDS JSON file (release, release package, or record package with `compiledRelease`; up to 25,000 items / 25 MiB). The reviewer ranks up to three of **56 modern DNCP UNSPSC segments** per line inside a local Web Worker with paginated tables and formula-safe CSV export:
+1. **By title (`Por título`)**: Enter a Spanish tender title in the editable field, or choose `Varios títulos (CSV)` to upload a comma-separated UTF-8 CSV with a `title` (`titulo` / `título`) column (up to 100 rows) and an optional `id` column. The reviewer suggests up to three of its nine supported DNCP categories and links a published **DNCP notice** beside each alternative. No decision is pre-selected; rows without a decision export as `pending`.
+2. **Line items / OCDS (`Por ítems`)**: Paste uncoded Spanish item descriptions (one per line) or upload a local UTF-8 item CSV or OCDS JSON file (release, release package, or record package with `compiledRelease`; up to 25,000 items / 25 MiB). The reviewer ranks up to three of **56 modern DNCP UNSPSC segments** per line inside a local Web Worker with paginated tables and formula-safe CSV export:
    - **Contextual route** runs only when all five tender context fields (title, buyer ID/name, procuring-entity ID/name) are provided; partial or missing context falls back visibly to the **description-only route**.
    - **Mixed-basket review cue** flags baskets with a title and at least two usable descriptions whose description-only item predictions suggest multiple segments, with drill-down filters for the contributing segments. It is a review cue and never overrides a tender header automatically.
    - Catalog codes in uploaded files are isolated from ML inputs; models for this tab load lazily only when you open it.
-3. **Coded OCDS audit (`Auditoría OCDS`)**: Upload an already-coded OCDS JSON or coded CSV to check consistency between the archived tender header and item `catalogoNivel5DNCP` codes (homogeneous disagreements, mixed headers outside item-count modes, missing header codes, missing item quantities, and exact-decimal value checks when comparable). This tab runs strictly local deterministic rules and loads **no ML models**.
+3. **Coded OCDS audit (`Verificar códigos`)**: Upload an already-coded OCDS JSON or coded CSV to check consistency between the archived tender header and item `catalogoNivel5DNCP` codes (homogeneous disagreements, mixed headers outside item-count modes, missing header codes, missing item quantities, and exact-decimal value checks when comparable). This tab runs strictly local deterministic rules and loads **no ML models**.
 
 Everything runs locally in your browser without sending titles or files to a server. Always verify the tender specification before confirming a category. The ML models were trained and evaluated on Spanish DNCP text; performance on translated English text has not been established.
 

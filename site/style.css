@@ -1353,7 +1353,6 @@ h1, h2, h3 { overflow-wrap: anywhere; }
 .item-alt-entry:first-child {
   padding-top: 0;
   border-top: 0;
-  font-weight: 650;
 }
 .item-route-tag {
   display: inline-block;
@@ -1444,4 +1443,84 @@ h1, h2, h3 { overflow-wrap: anywhere; }
     padding-left: 20px;
     padding-right: 20px;
   }
+}
+
+/* A compact entry point keeps the review tools close to the task. */
+.hero { padding: 28px 0 22px; }
+.hero .eyebrow { margin-bottom: 8px; }
+.hero h1 { font-size: clamp(1.8rem, 2.6vw, 2.7rem); max-width: 28ch; }
+.hero-text { margin-top: 8px; line-height: 1.45; }
+.workspace-section { padding: 14px 0 44px; }
+.section-heading { justify-content: end; margin-bottom: 12px; }
+.status { padding: 4px 10px; }
+.workspace { border-radius: 8px; overflow: hidden; }
+.tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; padding: 0; }
+.tabs button { margin: 0; padding: 13px 8px; white-space: normal; line-height: 1.25; text-align: center; }
+.title-modes { display: flex; flex-wrap: wrap; gap: 4px; padding: 18px 24px 0; }
+.title-modes button { min-height: 38px; padding: 7px 12px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #555; font-size: .8125rem; font-weight: 700; }
+.title-modes button[aria-pressed="true"] { background: #ebf2ed; border-color: #bfd4c3; color: #194b2c; }
+.input-column, .result-column { padding: 22px 28px 28px; }
+#title-input { margin-top: 8px; min-height: 86px; }
+#title-input::placeholder, #items-textarea::placeholder { color: #666; }
+.sample-note:empty { display: none; }
+.input-meta { margin-top: 5px; color: #555; }
+#analyze { margin-top: 14px; }
+.title-examples { border: 0; margin-top: 12px; padding: 0; }
+.title-examples > button { padding: 6px 0; border: 0; background: transparent; color: #245d38; font-size: .8125rem; font-weight: 750; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.more-examples, .scope-details { color: #444; font-size: .8125rem; }
+.more-examples { margin-top: 4px; }
+.more-examples .chips { margin-top: 10px; }
+.scope-details { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.scope-details ul { padding-left: 22px; margin: 10px 0; }
+.scope-details p { margin: 8px 0 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary:focus-visible { outline: 3px solid #505050; outline-offset: 3px; }
+.context-details { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.context-details > summary { color: #245d38; font-size: .875rem; }
+.file-help { margin: 0 34px 16px; color: #555; font-size: .8125rem; line-height: 1.5; }
+.file-help a { color: #245d38; font-weight: 700; text-underline-offset: 3px; }
+.items-file-card .file-help { margin: 0 0 10px; }
+.review-badge { color: #15552e; background: #e4f1e7; }
+.review-badge.caution { color: #793b00; background: #fff0d5; }
+.option strong.category-name { color: var(--ink); font-size: .875rem; margin-bottom: 3px; }
+.category-code { display: block; color: #555; font-size: .75rem; }
+.uncertain-options { margin: 12px 0; padding: 12px; border: 1px solid #dfd4bd; border-radius: 5px; background: #fffbf3; }
+.uncertain-options summary { margin-bottom: 0; }
+.uncertain-options[open] summary { margin-bottom: 10px; }
+.item-handoff, .single-copy { margin-top: 10px; }
+#title-single-fields[hidden] { display: none; }
+@media (max-width: 800px) {
+  .hero { padding: 24px 0 18px; }
+  .result-column { padding-top: 22px; }
+}
+@media (max-width: 520px) {
+  .hero { padding: 20px 0 14px; }
+  .hero h1 { font-size: 1.8rem; line-height: 1.1; }
+  .hero-text { font-size: .875rem; }
+  .workspace-section { padding: 10px 0 36px; }
+  .section-heading { flex-direction: row; align-items: center; }
+  .tabs { padding: 0; }
+  .tabs button { margin: 0; padding: 11px 4px; font-size: .75rem; }
+  .title-modes { padding: 12px 16px 0; }
+  .input-column, .result-column { padding: 16px 20px 20px; }
+  .file-help { margin-inline: 20px; }
+}
+
+.item-alt-entry strong, .item-alt-entry small { display: block; }
+.meta-pill.caution { color: #793b00; background: #fff0d5; border-color: #d6a85e; }
+
+/* Compact short mobile viewports while keeping the full review controls visible. */
+@media (max-width: 520px) and (max-height: 680px) {
+  .topbar-inner { min-height: 50px; padding-block: 6px; }
+  .hero { padding: 12px 0 8px; }
+  .hero .eyebrow { display: none; }
+  .hero h1 { font-size: 1.6rem; }
+  .hero-text { margin-top: 5px; }
+  .workspace-section { padding-top: 6px; }
+  .section-heading { margin-bottom: 6px; }
+  .title-modes { padding-top: 8px; }
+  .input-column, .result-column { padding-top: 10px; }
+  #title-input { min-height: 68px; height: 68px; }
+  #analyze { margin-top: 8px; }
+  .title-examples { margin-top: 4px; }
 }

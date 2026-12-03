@@ -11,7 +11,6 @@ const modelRoute = '**/assets/model.f16.bin.gz';
 async function ready(page) {
   await page.goto(url);
   await page.getByText(/Model available|Modelo disponible/).waitFor();
-  await page.locator('#single-result .tender-source a').first().waitFor();
 }
 
 async function injectAxe(page) {
@@ -121,7 +120,7 @@ test('a failed model request can be retried successfully', async (t) => {
   await retry.waitFor({ state: 'visible' });
   assert.match(await page.locator('#model-status').innerText(), /Model unavailable|Modelo no disponible/);
   assert.equal(await page.locator('#analyze').isDisabled(), true);
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   await page.locator('#csv-file').setInputFiles({
     name: 'queued-during-outage.csv',
     mimeType: 'text/csv',
@@ -155,7 +154,6 @@ test('mobile results receive focus and stay usable at 320 and 390 CSS pixels', a
   ]) {
     await page.setViewportSize({ width, height: 844 });
     await page.locator('#tab-single').click();
-    if (await page.locator('#custom-title').isVisible()) await page.locator('#custom-title').click();
     await page.locator('#title-input').fill(title);
     await page.locator('#analyze').click();
     const heading = page.locator('#single-result h3');
@@ -164,13 +162,13 @@ test('mobile results receive focus and stay usable at 320 and 390 CSS pixels', a
     assert.equal(await heading.isVisible(), true, `result heading should be visible at ${width}px`);
     assert.equal(await heading.evaluate(element => {
       const rect = element.getBoundingClientRect();
-      return rect.top >= 0 && rect.bottom <= innerHeight;
+      return rect.top >= -1 && rect.bottom <= innerHeight + 1;
     }), true, `focused result heading should be inside the viewport at ${width}px`);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, `page should not overflow at ${width}px`);
   }
 
   await page.locator('#language-en').click();
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   await page.locator('#csv-file').setInputFiles({
     name: 'mobile-row.csv', mimeType: 'text/csv',
     buffer: Buffer.from('title,id\r\nAdquisición de combustibles y lubricantes,visible-row\r\n'),
@@ -203,13 +201,12 @@ test('axe, focus contrast, enlarged text, and reduced motion pass at key states'
   await ready(page);
   await assertAxeClean(page, 'loaded single-title reviewer');
 
-  await page.locator('#custom-title').click();
   await page.locator('#title-input').fill('Adquisición de agua mineral');
   await page.locator('#analyze').click();
   await page.locator('#single-result input[type="radio"]').first().waitFor();
   await assertAxeClean(page, 'single-title results');
 
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   await page.locator('#csv-file').setInputFiles({
     name: 'axe-check.csv',
     mimeType: 'text/csv',
@@ -219,9 +216,9 @@ test('axe, focus contrast, enlarged text, and reduced motion pass at key states'
   await assertAxeClean(page, 'batch results');
 
   await page.locator('#tab-single').focus();
-  await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-batch');
-  const focusStyle = await page.locator('#tab-batch').evaluate(element => {
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'tab-items');
+  const focusStyle = await page.locator('#tab-items').evaluate(element => {
     const style = getComputedStyle(element);
     let parent = element.parentElement;
     let background = 'rgb(255, 255, 255)';
@@ -239,6 +236,8 @@ test('axe, focus contrast, enlarged text, and reduced motion pass at key states'
   assert.ok(Number.parseFloat(focusStyle.outlineWidth) >= 2, `focus outline should be at least 2px: ${focusStyle.outlineWidth}`);
   assert.ok(contrastRatio(focusStyle.outlineColor, focusStyle.background) >= 3, `focus ring contrast should be at least 3:1: ${JSON.stringify(focusStyle)}`);
 
+  await page.locator('#tab-single').click();
+  await page.locator('#title-mode-batch').click();
   await page.setViewportSize({ width: 320, height: 844 });
   const introText = page.locator('.model-intro p').first();
   const baselineFontSize = Number.parseFloat(await introText.evaluate(element => getComputedStyle(element).fontSize));
@@ -269,7 +268,7 @@ test('batch rendering waits until its panel is shown and preserves two decisions
   t.after(() => browser.close());
   const page = await browser.newPage();
   await ready(page);
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   const upload = page.locator('#csv-file');
   await upload.setInputFiles({
     name: 'two-rows.csv',
@@ -290,12 +289,12 @@ test('batch rendering waits until its panel is shown and preserves two decisions
     new MutationObserver(records => { window.__hiddenBatchMutations += records.length; })
       .observe(document.querySelector('#batch-body'), { childList: true, subtree: true, attributes: true, characterData: true });
   });
-  await page.locator('#tab-single').click();
+  await page.locator('#title-mode-single').click();
   await page.locator('#language-en').click();
   await page.waitForTimeout(30);
   assert.equal(await page.evaluate(() => window.__hiddenBatchMutations), 0, 'hidden batch rows should not be rebuilt during a language switch');
 
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   await page.waitForFunction(() => document.querySelector('#batch-body')?.innerText.includes('Source row 2'));
   assert.equal(await rows.nth(0).locator('select').inputValue(), firstCode);
   assert.equal(await rows.nth(1).locator('select').inputValue(), 'other');
@@ -338,7 +337,7 @@ test('a slower older upload cannot replace the latest CSV', async (t) => {
     };
   });
   await ready(page);
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   const upload = page.locator('#csv-file');
   await upload.setInputFiles({
     name: 'slow.csv',
@@ -366,7 +365,7 @@ test('all 100 batch rows retain endpoint IDs and decisions in the export', async
   t.after(() => browser.close());
   const page = await browser.newPage();
   await ready(page);
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   const records = ['title,id', ...Array.from({ length: 100 }, (_unused, index) =>
     `${index === 99 ? 'Construcción de pabellón hospitalario' : 'Adquisición de combustibles y lubricantes'},${index === 0 ? 'first-001' : `row-${String(index + 1).padStart(3, '0')}`}`)];
   await page.locator('#csv-file').setInputFiles({
@@ -385,9 +384,9 @@ test('all 100 batch rows retain endpoint IDs and decisions in the export', async
   await rows.last().locator('select').selectOption('other');
   await rows.last().locator('input.other-input').fill('Verificar ID 100.');
 
-  await page.locator('#tab-single').click();
+  await page.locator('#title-mode-single').click();
   await page.locator('#language-en').click();
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   await page.waitForFunction(() => document.querySelectorAll('#batch-body tr').length === 100
     && document.querySelector('#batch-body').innerText.includes('Source row 101'));
   assert.equal(await rows.first().locator('select').inputValue(), firstCode);

@@ -117,9 +117,14 @@ test('single and batch option links work in both languages without changing revi
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto(url);
+  await page.getByText('Modelo disponible', { exact: true }).waitFor();
   const [indexResponse] = await Promise.all([
     page.waitForResponse('**/assets/tender-notices.json'),
-    page.goto(url),
+    (async () => {
+      await page.locator('#title-input').fill('Adquisición de combustibles y lubricantes para vehículos');
+      await page.locator('#analyze').click();
+    })(),
   ]);
   assert.equal(indexResponse.status(), 200);
   assert.deepEqual(await indexResponse.json(), noticeIndex, 'the test server should serve the fixture index');
@@ -150,7 +155,7 @@ test('single and batch option links work in both languages without changing revi
   await openMockDestination(page, englishLink, englishHref, true);
   assert.equal(await selectedRadio.isChecked(), true, 'keyboard opening should preserve the selected category');
 
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   await page.locator('#csv-file').setInputFiles({
     name: 'tender-links.csv',
     mimeType: 'text/csv',
@@ -175,11 +180,12 @@ test('single and batch option links work in both languages without changing revi
   await verifyLinks(batchOptions, 'es', 'related');
   assert.equal(await batchDecision.inputValue(), codes[0]);
 
-  await page.locator('#tab-single').click();
-  await page.locator('#custom-title').click();
+  await page.locator('#title-mode-single').click();
   // Nanocelulosa has no matching terms in the fixture notice index.
   await page.locator('#title-input').fill('Suministro de nanocelulosa');
   await page.locator('#analyze').click();
+  const disclosure = page.locator('#single-result details');
+  if (await disclosure.count()) await disclosure.locator('summary').click();
   await page.waitForFunction(() => {
     const options = [...document.querySelectorAll('#single-result .option[data-category-code]')];
     return options.length === 3 && options.every((option) => option.querySelector('.tender-source a'));
@@ -208,6 +214,9 @@ test('review remains available when the tender index cannot be loaded', async (t
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.goto(url);
+  await page.getByText('Modelo disponible', { exact: true }).waitFor();
+  await page.locator('#title-input').fill('Adquisición de combustibles y lubricantes para vehículos');
+  await page.locator('#analyze').click();
   const options = page.locator('#single-result .option[data-category-code]');
   await options.first().waitFor();
   await page.waitForFunction(() => [...document.querySelectorAll('#single-result .tender-source')]
@@ -220,7 +229,7 @@ test('review remains available when the tender index cannot be loaded', async (t
   assert.match(await options.first().locator('.tender-source').innerText(), /No DNCP reference tender available\./);
   assert.equal(await options.first().locator('input[type=radio]').isChecked(), true);
 
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   await page.locator('#csv-file').setInputFiles({
     name: 'without-source.csv',
     mimeType: 'text/csv',

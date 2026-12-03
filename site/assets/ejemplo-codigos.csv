@@ -1,0 +1,3 @@
+tender_id,title,item_id,descripcion,codigo_catalogo,esquema,cantidad,precio_unitario,moneda,archive_code
+llamado-1,Adquisición de combustibles,1,Gasoil común,15101505-001,catalogoNivel5DNCP,100,8500,PYG,15000000
+llamado-1,Adquisición de combustibles,2,Nafta súper,15101506-001,catalogoNivel5DNCP,50,8500,PYG,15000000

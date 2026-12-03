@@ -273,7 +273,7 @@ export function parseItemPaste(text, rawContext = {}, options = {}) {
     };
   }
   if (blankSkipped > 0 && rawLines.some(l => l.trim())) {
-    warnings.push(`Skipped ${blankSkipped} blank line(s) while preserving original line numbers.`);
+    warnings.push({ kind: 'blank_lines', count: blankSkipped });
   }
 
   const basket = {
@@ -569,7 +569,7 @@ export function parseItemCsv(bytesOrText, options = {}) {
   }
 
   if (conflicts.length > 0 && resolveConflicts === 'keep_first') {
-    warnings.push(`Resolved ${conflicts.length} conflicting tender metadata cell(s) by keeping the first value per group.`);
+    warnings.push({ kind: 'conflicting_values', count: conflicts.length });
   }
 
   const baskets = [...basketMap.values()];
@@ -728,7 +728,7 @@ export function parseOcdsJson(bytesOrText, options = {}) {
               }
             }
           } else {
-            warnings.push(`Record #${i + 1} has no compiledRelease and was skipped.`);
+            warnings.push({ kind: 'record_without_compiled_release', recordNumber: i + 1 });
           }
         }
       }
@@ -899,7 +899,7 @@ export function csvCell(value) {
   if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) {
     text = `'${text}`;
   }
-  return `"${text.replaceAll('"', '""')}"`;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 
 /**

@@ -46,11 +46,15 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   const titleInput = page.locator('#title-input');
   const singleResult = page.locator('#single-result');
   const firstOption = page.locator('#single-result input[type=radio]').first();
-  await firstOption.waitFor({ state: 'attached' });
+  await page.getByText('Modelo disponible', { exact: true }).waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'), 'es');
   assert.equal(await spanish.getAttribute('aria-pressed'), 'true');
-  assert.match(await page.locator('#model-status').innerText(), /Modelo disponible/);
-  assert.match(await titleInput.inputValue(), /Adquisición de combustibles/);
+  assert.equal(await titleInput.inputValue(), '');
+  assert.equal(await titleInput.isEditable(), true);
+  const fuelTitle = 'Adquisición de combustibles y lubricantes para vehículos';
+  await page.locator('.more-examples summary').click();
+  await page.locator(`[data-example="${fuelTitle}"]`).click();
+  assert.equal(await titleInput.inputValue(), fuelTitle);
   assert.equal(await singleResult.locator('input:checked').count(), 0);
   assert.match(await singleResult.innerText(), /15000000/);
   assert.match(await singleResult.innerText(), /Combustibles Aditivos para combustibles/);
@@ -61,15 +65,29 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.equal(await english.getAttribute('aria-pressed'), 'true');
   assert.match(await page.locator('#model-status').innerText(), /Model available/);
-  assert.match(await titleInput.inputValue(), /Purchase of fuel/);
+  assert.equal(await titleInput.inputValue(), fuelTitle);
+  assert.match(await page.locator('#input-mode-note').innerText(), /English translation: Purchase of fuel/);
   assert.match(await singleResult.innerText(), /Fuels, fuel additives, lubricants/);
   assert.equal(await firstOption.isChecked(), true);
+  const selectedCard = singleResult.locator('.option[data-category-code]').first();
+  assert.equal(await selectedCard.locator('.category-name').innerText(), 'Fuels, fuel additives, lubricants and anti-corrosion materials');
+  assert.equal(await selectedCard.locator('.category-code').innerText(), 'DNCP code 15000000');
+  assert.equal(await page.locator('#single-copy').isVisible(), true);
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.locator('#single-copy').click();
+  await page.getByText('Code and category copied.', { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'Fuels, fuel additives, lubricants and anti-corrosion materials · 15000000');
 
-  await page.locator('#custom-title').click();
-  const customTitle = 'Construcción de un nuevo hospital';
+  const customTitle = 'Construcción de pabellón hospitalario';
   await titleInput.fill(customTitle);
+  assert.equal(await page.locator('#input-mode-note').isVisible(), false);
   assert.equal(await singleResult.locator('input:checked').count(), 0);
   await page.locator('#analyze').click();
+  assert.match(await singleResult.locator('h3').innerText(), /may fall outside the 9 categories/);
+  const disclosure = singleResult.locator('details');
+  assert.equal(await disclosure.evaluate(node => node.open), false);
+  assert.equal(await firstOption.isVisible(), false);
+  assert.equal(await page.locator('#single-copy').isVisible(), false);
   const otherOption = singleResult.locator('input[value=other]');
   const singleNote = page.locator('#single-other-text');
   await otherOption.check();
@@ -77,6 +95,7 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   await page.locator('#analyze').click();
   assert.equal(await otherOption.isChecked(), true);
   assert.equal(await singleNote.inputValue(), 'Consultar el pliego.');
+  await disclosure.locator('summary').click();
   await singleResult.locator('input[type=radio]').first().check();
   await page.locator('#analyze').click();
   assert.equal(await singleNote.inputValue(), 'Consultar el pliego.');
@@ -86,9 +105,11 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   assert.equal(await singleNote.inputValue(), 'Consultar el pliego.');
   assert.equal(await titleInput.inputValue(), customTitle);
   assert.match(await singleResult.innerText(), /Revisión manual/);
+  assert.equal(await disclosure.evaluate(node => node.open), true);
+  assert.doesNotMatch(await singleResult.innerText(), /PRIMERA ALTERNATIVA/);
 
   await english.click();
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   const upload = page.locator('#csv-file');
   await upload.setInputFiles({
     name: 'example.csv',
@@ -143,7 +164,9 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   const spanishDownloadEvent = page.waitForEvent('download');
   await page.locator('#export-csv').click();
   const spanishDownload = await spanishDownloadEvent;
-  assert.equal(await readFile(await spanishDownload.path(), 'utf8'), csv);
+  const spanishCsv = await readFile(await spanishDownload.path(), 'utf8');
+  assert.match(spanishCsv, /"category_selected","15000000","Combustibles Aditivos para combustibles/);
+  assert.match(spanishCsv, /"none_manual_review","","Confirm the tender documents\."/);
   await english.click();
 
   await upload.setInputFiles({
@@ -160,27 +183,85 @@ test('review in Spanish and English, preserve decisions and export a batch', asy
   assert.match(await about.innerText(), /8,734 tenders/);
   await about.getByRole('link', { name: 'Try this title in the reviewer' }).click();
   assert.equal(await page.locator('#tab-single').getAttribute('aria-selected'), 'true');
-  assert.equal(await titleInput.inputValue(), 'Purchase of mineral water');
+  assert.equal(await titleInput.inputValue(), 'ADQUISICION DE AGUA MINERAL');
+  assert.match(await page.locator('#input-mode-note').innerText(), /English translation: Purchase of mineral water/);
   assert.equal(await firstOption.inputValue(), '50000000');
   await spanish.click();
   assert.match(await page.getByRole('region', { name: '¿Qué es compras-py?' }).innerText(), /8\.734 licitaciones/);
   assert.equal(await titleInput.inputValue(), 'ADQUISICION DE AGUA MINERAL');
   assert.equal(await firstOption.inputValue(), '50000000');
   await english.click();
-  await page.getByRole('button', { name: /Fuel and lubricants/ }).click();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   await page.reload();
-  await firstOption.waitFor({ state: 'attached' });
+  await page.getByText('Model available', { exact: true }).waitFor();
   assert.equal(await english.getAttribute('aria-pressed'), 'true');
-  assert.match(await titleInput.inputValue(), /Purchase of fuel/);
+  assert.equal(await titleInput.inputValue(), '');
   await spanish.click();
   await page.reload();
-  await firstOption.waitFor({ state: 'attached' });
+  await page.getByText('Modelo disponible', { exact: true }).waitFor();
   assert.equal(await spanish.getAttribute('aria-pressed'), 'true');
-  assert.match(await titleInput.inputValue(), /Adquisición de combustibles/);
+  assert.equal(await titleInput.inputValue(), '');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
   assert.deepEqual(errors, []);
   assert.deepEqual(writes, []);
+});
+
+test('the mobile title example waits for the model and out-of-scope results hand off safely', async (t) => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  let releaseModel;
+  const gate = new Promise(resolve => { releaseModel = resolve; });
+  await page.route('**/assets/model.f16.bin.gz', async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
+  const titleInput = page.locator('#title-input');
+  const water = page.locator('button[data-example="ADQUISICION DE AGUA MINERAL"]');
+  const tabs = page.getByRole('tab');
+  assert.deepEqual(await tabs.allTextContents(), ['Por título', 'Por ítems', 'Verificar códigos']);
+  assert.equal(await titleInput.isEditable(), true);
+  for (const control of [titleInput, water, page.locator('#analyze'), ...await tabs.all()]) {
+    const bounds = await control.boundingBox();
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390
+      && bounds.y >= 0 && bounds.y + bounds.height <= 844, `${await control.getAttribute('id') || 'example'} should fit in the first screen`);
+  }
+  await water.click();
+  assert.equal(await titleInput.inputValue(), 'ADQUISICION DE AGUA MINERAL');
+  assert.equal(await page.locator('#single-result .option[data-category-code]').count(), 0);
+  releaseModel();
+  const result = page.locator('#single-result');
+  await result.locator('[data-category-code="50000000"]').waitFor();
+  assert.equal(await result.locator('input:checked').count(), 0);
+
+  const hospital = 'Construcción de pabellón hospitalario';
+  await titleInput.fill(hospital);
+  await page.locator('#analyze').click();
+  assert.match(await result.locator('h3').innerText(), /podría quedar fuera de las 9 categorías/);
+  await result.locator('.item-handoff').click();
+  const itemsText = page.locator('#items-textarea');
+  const contextTitle = page.locator('#items-context-title');
+  assert.equal(await page.locator('#tab-items').getAttribute('aria-selected'), 'true');
+  assert.equal(await itemsText.evaluate(node => node === document.activeElement), true);
+  assert.equal(await itemsText.inputValue(), '');
+  assert.equal(await contextTitle.inputValue(), hospital);
+  assert.match(await page.locator('#items-handoff-note').innerText(), /Agregamos este título/);
+  await itemsText.fill('Hormigón armado');
+  await page.locator('#items-context-details summary').click();
+  await contextTitle.fill('Título de otro llamado');
+  await page.locator('#tab-single').click();
+  await result.locator('.item-handoff').click();
+  assert.equal(await itemsText.inputValue(), 'Hormigón armado');
+  assert.equal(await contextTitle.inputValue(), 'Título de otro llamado');
+  assert.match(await page.locator('#items-handoff-note').innerText(), /Revisalos antes de trabajar con otro llamado/);
+  await itemsText.clear();
+  await contextTitle.clear();
+  await page.locator('#items-buyer-name').fill('Comprador de otra convocatoria');
+  await page.locator('#tab-single').click();
+  await result.locator('.item-handoff').click();
+  assert.equal(await contextTitle.inputValue(), '');
+  assert.match(await page.locator('#items-handoff-note').innerText(), /Revisalos antes de trabajar con otro llamado/);
 });
 
 test('the latest CSV selection is reviewed after a delayed model loads', async (t) => {
@@ -200,7 +281,7 @@ test('the latest CSV selection is reviewed after a delayed model loads', async (
   await requested;
   assert.match(await page.locator('#model-status').innerText(), /Cargando modelo/);
   assert.equal(await page.locator('#analyze').isDisabled(), true);
-  await page.locator('#tab-batch').click();
+  await page.locator('#title-mode-batch').click();
   const upload = page.locator('#csv-file');
   await upload.setInputFiles({
     name: 'first.csv', mimeType: 'text/csv',
@@ -233,10 +314,10 @@ test('CSV identity, strict UTF-8, and keyboard focus', async (t) => {
   t.after(() => browser.close());
   const page = await browser.newPage();
   await page.goto(url);
-  await page.locator('#single-result input[type=radio]').first().waitFor();
-  await page.locator('#tab-batch').focus();
-  await page.locator('#tab-batch').press('Enter');
-  await page.locator('#tab-batch').press('Tab');
+  await page.getByText('Modelo disponible', { exact: true }).waitFor();
+  await page.locator('#title-mode-batch').focus();
+  await page.locator('#title-mode-batch').press('Enter');
+  await page.locator('#title-mode-batch').press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'csv-file');
   assert.notEqual(await page.locator('label[for="csv-file"]').evaluate(node => getComputedStyle(node).outlineStyle), 'none');
 

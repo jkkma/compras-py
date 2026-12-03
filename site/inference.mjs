@@ -143,7 +143,7 @@ export function prepareModel(payload, readFloats = decodeFloats) {
     || SUPPORTED_CODES.some((code, index) => {
       const category = categories[index];
       return !isRecord(category) || category.code !== code || !nonemptyString(category.label)
-        || (Object.hasOwn(category, "label_es") && !nonemptyString(category.label_es));
+        || (Object.prototype.hasOwnProperty.call(category, "label_es") && !nonemptyString(category.label_es));
     })) {
     throw new Error("The model categories are invalid.");
   }
@@ -156,7 +156,7 @@ export function prepareModel(payload, readFloats = decodeFloats) {
     preprocessing = payload.preprocessing;
     coefDtype = payload.coef_dtype;
     policySha256 = payload.policy_sha256;
-    if (preprocessing !== PREPROCESSING || typeof coefDtype !== "string" || !Object.hasOwn(FLOAT_WIDTH, coefDtype)
+    if (preprocessing !== PREPROCESSING || typeof coefDtype !== "string" || !Object.prototype.hasOwnProperty.call(FLOAT_WIDTH, coefDtype)
       || typeof policySha256 !== "string" || policySha256.length !== 64 || /[^0-9a-f]/u.test(policySha256)) {
       throw new Error("The model v3 metadata is invalid.");
     }

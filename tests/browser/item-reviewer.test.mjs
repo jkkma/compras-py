@@ -49,6 +49,7 @@ test('title-only visit lazily defers all item, worker, manifest, and audit asset
 
   await page.goto(url);
   await page.getByText(/Modelo disponible|Model available/).waitFor();
+  await page.getByRole('button', { name: /Probar con|Try with/ }).first().click();
   await page.locator('#single-result .option').first().waitFor();
 
   const forbidden = [
@@ -94,10 +95,13 @@ test('items tab supports desc/partial/context routes, mixed cue, bilingual toggl
   await page.locator('#items-results:not([hidden])').waitFor();
   await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length === 3);
 
-  const identities = await page.locator('#items-body .row-identity').allInnerTexts();
-  assert.match(identities[0], /2/);
-  assert.match(identities[1], /4/);
-  assert.match(identities[2], /5/);
+  const identities = await page.locator('#items-body td:first-child .row-identity').allInnerTexts();
+  assert.deepEqual(identities, ['Fila de origen 2', 'Fila de origen 4', 'Fila de origen 5']);
+  assert.match(await page.locator('#items-message').innerText(), /Se omitieron las líneas vacías \(3\)/);
+  assert.match(await page.locator('#items-baskets-summary h3').innerText(), /Ítems pegados/);
+  const firstCategory = page.locator('#items-body .item-alt-entry').first();
+  assert.match(await firstCategory.locator('strong').innerText(), /\p{L}/u);
+  assert.match(await firstCategory.locator('small').innerText(), /Código DNCP \d{8}/);
   assert.equal(requests.some((r) => r.includes('item-context.f16.bin.gz')), false);
   // Zero pre-selected decisions
   const initialValues = await page.locator('#items-body select').evaluateAll((els) => els.map((e) => e.value));
@@ -107,25 +111,22 @@ test('items tab supports desc/partial/context routes, mixed cue, bilingual toggl
   await page.locator('[data-item-example="mixed"]').click();
   await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length === 6);
   const summaryText = await page.locator('#items-baskets-summary').innerText();
-  assert.match(summaryText, /Contexto parcial → modelo por descripción/);
-  assert.match(summaryText, /Alerta de posible canasta mixta/);
+  assert.match(summaryText, /Faltan algunos datos del llamado/);
+  assert.match(summaryText, /Los ítems podrían corresponder a varias categorías/);
+  assert.equal(await page.locator('.basket-card .basket-segment-chips').count(), 1);
 
   // Click a mixed-basket cue contributor button (filter.mixedSegment) and then clear it
   const mixedChip = page.locator('.mixed-alert-box [data-mixed-segment]').first();
   await mixedChip.click();
   await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length < 6);
+  assert.equal(await mixedChip.evaluate((element) => document.activeElement === element), true);
   await page.locator('.mixed-alert-box [data-clear-mixed-segment]').click();
   await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length === 6);
 
-  // Click a routed predicted segment chip to drill down and verify row count shrinks
-  const chip = page.locator('.basket-card > .basket-segment-chips button').first();
-  await chip.click();
-  await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length < 6);
-  // Toggle chip off to restore all 6 rows
-  await page.locator('.basket-card > .basket-segment-chips button[aria-pressed="true"]').click();
-  await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length === 6);
-
   // Verify checking and unchecking "same as buyer" preserves manually entered procuring entity fields
+  assert.equal(await page.locator('#items-context-details').evaluate((element) => element.open), false);
+  await page.locator('#items-context-details summary').click();
+  assert.equal(await page.locator('#items-same-proc').isChecked(), false);
   await page.locator('#items-proc-id').fill('MANUAL-PROC-99');
   await page.locator('#items-proc-name').fill('Entidad Convocante Manual');
 
@@ -149,9 +150,17 @@ test('items tab supports desc/partial/context routes, mixed cue, bilingual toggl
 
   await page.locator('#items-analyze').click();
   await page.waitForFunction(() =>
-    document.querySelector('#items-baskets-summary')?.innerText.includes('Modelo contextual'),
+    document.querySelector('#items-baskets-summary')?.innerText.includes('Se usaron las descripciones y los datos del llamado'),
   );
   assert.equal(requests.some((r) => r.includes('item-context.f16.bin.gz')), true);
+  assert.equal(await page.locator('.basket-card .basket-segment-chips').count(), 2);
+
+  // With context, the routed and description-only predictions have separate filters.
+  const chip = page.locator('.basket-card > .basket-segment-chips button').first();
+  await chip.click();
+  await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length < 6);
+  await page.locator('.basket-card > .basket-segment-chips button[aria-pressed="true"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('#items-body tr').length === 6);
 
   // Record decisions on row 1 (top alt) and row 2 (other + formula-like note)
   const firstSelect = page.locator('#items-body tr').nth(0).locator('select');
@@ -301,14 +310,15 @@ test('coded audit tab runs deterministic rules with zero ML fetches and keeps it
   }
 
   const auditText = await page.locator('#audit-results').innerText();
-  assert.match(auditText, /56000000 · Muebles y mobiliario/);
-  assert.match(auditText, /Encabezado fuera de las modas/);
-  assert.match(auditText, /Cantidad faltante en ítems/);
+  assert.match(auditText, /Muebles y mobiliario \(56000000\)/);
+  assert.match(auditText, /La categoría del llamado no está entre las más frecuentes de los ítems codificados\. Revisá el detalle\./);
+  assert.match(auditText, /No se puede calcular \(faltan cantidades en algunos ítems\)/);
+  assert.doesNotMatch(auditText, /\(modern\)/);
 
   // Enter reviewer note and switch language to EN
   await page.locator('#audit-body .other-input').first().fill('=check-header');
   await page.locator('#language-en').click();
-  assert.match(await page.locator('#audit-results').innerText(), /Mixed header outside modes/);
+  assert.match(await page.locator('#audit-results').innerText(), /Review the details/);
   assert.match(await page.locator('#audit-results').innerText(), /Furniture and furnishings/);
   assert.equal(await page.locator('#audit-body .other-input').first().inputValue(), '=check-header');
 
@@ -345,9 +355,45 @@ test('coded audit tab runs deterministic rules with zero ML fetches and keeps it
     buffer: Buffer.from(homoDisagree, 'utf8'),
   });
   await page.waitForFunction(() =>
-    document.querySelector('#audit-results')?.innerText.includes('Homogeneous disagreement'),
+    document.querySelector('#audit-body')?.innerText.includes('All items in another category'),
   );
-  assert.match(await page.locator('#audit-results').innerText(), /Header absent from items/);
+  assert.match(await page.locator('#audit-body').innerText(), /Tender category absent from the items/);
+  const auditSummary = page.locator('#audit-summary-text');
+  assert.match(await auditSummary.innerText(), /^1 comparable tender · 1 with possible differences/);
+
+  // A tied category remains among the most frequent. A comparison with a missing item code is inconclusive.
+  const codedCsvHeader = 'tender_id,archive_code,classification_id,classification_scheme';
+  const incompleteRow = 'incomplete,15000000,,';
+  await page.locator('#audit-file').setInputFiles({
+    name: 'tied-or-incomplete.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([
+      codedCsvHeader,
+      'tied,15000000,15101505-001,catalogoNivel5DNCP',
+      'tied,15000000,43211503-001,catalogoNivel5DNCP',
+      incompleteRow,
+    ].join('\n'), 'utf8'),
+  });
+  await page.getByText('Matches one of the tied most frequent categories').waitFor();
+  const comparisons = await page.locator('#audit-body').innerText();
+  assert.doesNotMatch(comparisons, /Review the details|All items in another category/);
+  assert.match(comparisons, /some item codes are missing or unrecognized/i);
+  assert.match(await auditSummary.innerText(), /^1 comparable tender · 0 with possible differences/);
+  assert.match(await auditSummary.innerText(), /Could not compare the tender and item categories in 1 tender\./);
+
+  await page.locator('#language-es').click();
+  assert.match(await auditSummary.innerText(), /^1 convocatoria comparable · 0 con posibles diferencias/);
+  await page.locator('#audit-file').setInputFiles({
+    name: 'incomplete.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from([codedCsvHeader, incompleteRow].join('\n'), 'utf8'),
+  });
+  await page.waitForFunction(() =>
+    document.querySelector('#audit-summary-text')?.textContent
+      === 'No se pudieron comparar las categorías del llamado y los ítems en 1 convocatoria.',
+  );
+  await page.locator('#language-en').click();
+  assert.equal(await auditSummary.innerText(), 'Could not compare the tender and item categories in 1 tender.');
 
   // Verify switching to #tab-items and then back to #tab-audit keeps both jobs independent
   await page.locator('#tab-items').click();
@@ -442,7 +488,7 @@ test('10,776-line synthetic basket paginates, filters, and preserves decisions a
   await page.waitForFunction(() =>
     /2 de 216|2 of 216/.test(document.querySelector('#items-page-info')?.innerText || ''),
   );
-  assert.match(await page.locator('#items-body tr').nth(0).locator('.row-identity').innerText(), /00051/);
+  assert.match(await page.locator('#items-body tr:first-child td:first-child .row-identity').innerText(), /00051/);
 
   await page.locator('#items-prev-page').click();
   await page.waitForFunction(() =>

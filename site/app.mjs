@@ -1,15 +1,54 @@
+import { replaceContents } from './dom.mjs';
 import { loadModel, suggest } from './inference.mjs';
 import { findTenderNotice, loadTenderNotices, noticeTerms } from './tender-notices.mjs';
 
 const translations = {
   "compras-py · Procurement category reviewer": "compras-py · Revisión de categorías",
-  "Explore DNCP categories for a Paraguayan public procurement title and make an informed decision.": "Explorá categorías de la DNCP para un título de convocatoria y tomá la decisión con información.",
+  "Review Paraguayan public tenders by title, by item, or by checking catalog codes.": "Revisá compras públicas de Paraguay por título, por ítems o verificando códigos de catálogo.",
   "An independent tool for reviewing categories of public tenders in Paraguay.": "Una herramienta independiente para revisar categorías de licitaciones públicas de Paraguay.",
   "compras-py, home": "compras-py, inicio",
   "Main navigation": "Navegación principal",
   "How it works": "Cómo funciona",
   "Scope": "Alcance",
   "PUBLIC PROCUREMENT · PARAGUAY": "COMPRAS PÚBLICAS · PARAGUAY",
+  "Explore public procurement categories.": "Explorá categorías de compras públicas.",
+  "Review DNCP titles, items, or codes in your browser.": "Revisá títulos, ítems o códigos de la DNCP desde tu navegador.",
+  "Review public tenders": "Revisar convocatorias",
+  "By title": "Por título",
+  "By item": "Por ítems",
+  "Check codes": "Verificar códigos",
+  "Number of titles": "Cantidad de títulos",
+  "Multiple titles": "Varios títulos",
+  "Multiple titles (CSV)": "Varios títulos (CSV)",
+  "Paste the original title in Spanish": "Pegá el título original en español",
+  "Try “Purchase of mineral water”": "Probar con «Adquisición de agua mineral»",
+  "More examples": "Más ejemplos",
+  "See all 9 categories in this mode": "Ver las 9 categorías de este modo",
+  "Fuel and lubricants · 15000000": "Combustibles y lubricantes · 15000000",
+  "Vehicles and accessories · 25000000": "Vehículos y accesorios · 25000000",
+  "Information technology and telecommunications · 43000000": "Tecnologías de información y telecomunicaciones · 43000000",
+  "Office equipment and supplies · 44000000": "Equipos y suministros de oficina · 44000000",
+  "Food, beverages and tobacco · 50000000": "Alimentos, bebidas y tabaco · 50000000",
+  "Production and machinery maintenance · 73000000": "Producción y mantenimiento de maquinaria · 73000000",
+  "Industrial cleaning · 76000000": "Limpieza industrial · 76000000",
+  "Transportation, storage and mail · 78000000": "Transporte, almacenaje y correo · 78000000",
+  "Travel, catering, lodging and entertainment · 90000000": "Viajes, alimentación, alojamiento y entretenimiento · 90000000",
+  "Other categories may fall outside this mode. Check the tender documents before deciding.": "Otros rubros pueden quedar fuera de este modo. Revisá el pliego antes de decidir.",
+  "Download a sample CSV": "Descargar CSV de ejemplo",
+  "· Your browser processes the file.": "· El archivo se procesa en tu navegador.",
+  "Your browser processes the file.": "El archivo se procesa en tu navegador.",
+  "Add tender details (optional)": "Agregar datos de la convocatoria (opcional)",
+  "Upload a CSV with a": "Cargá un CSV con una columna",
+  ", or an OCDS JSON file from DNCP. Each item is reviewed separately.": ", o un archivo JSON OCDS de la DNCP. Cada ítem se revisa por separado.",
+  "DNCP tender data ↗": "Datos de convocatorias de la DNCP ↗",
+  "Results from large files appear in pages.": "Los resultados de archivos grandes se muestran por páginas.",
+  "Upload an OCDS JSON or CSV file with the tender category and catalog codes for its items. The check runs in your browser using fixed rules.": "Subí un JSON OCDS o un CSV con la categoría del llamado y los códigos de catálogo de los ítems. El control usa reglas fijas en tu navegador.",
+  "An independent tool for reviewing public procurement in Paraguay. Explore categories by title or by item and check the consistency of assigned codes.": "Es una herramienta independiente para revisar compras públicas de Paraguay. Podés explorar categorías por título o por ítems y verificar la coherencia de códigos ya asignados.",
+  "The title model learned from 8,734 tenders published in 2025 on the website of Paraguay’s National Directorate of Public Procurement (DNCP). It suggests up to three of its nine categories and may flag a title for manual review.": "El modelo de títulos aprendió de 8.734 licitaciones de 2025 del portal de la Dirección Nacional de Contrataciones Públicas (DNCP). Sugiere hasta tres de las nueve categorías que reconoce y puede pedir revisión manual.",
+  "Enter a Spanish title or upload a CSV with up to 100 titles. This mode recognizes nine categories.": "Ingresá un título en español o cargá un CSV de hasta 100 títulos. Este modo reconoce nueve categorías.",
+  "Paste descriptions or upload a file. For each item, you can review up to three suggestions from 56 categories.": "Pegá descripciones o cargá un archivo. Para cada ítem, podés revisar hasta tres sugerencias entre 56 categorías.",
+  "Check consistency between a tender code and the assigned item codes.": "Revisá la coherencia entre el código del llamado y los códigos de ítems ya asignados.",
+  "The title model recognizes nine categories. The item model covers 56 segments. Either model can make mistakes and flag cases for review. The code check uses fixed rules.": "El modelo de títulos reconoce nueve categorías. El de ítems explora 56 segmentos. Ambos pueden equivocarse y señalar casos para revisión manual. El control de códigos usa reglas fijas.",
   "Find categories to": "Encontrá categorías para",
   "review.": "revisar.",
   "Enter a Spanish-language tender title and explore up to three DNCP categories.": "Ingresá el título de una convocatoria y explorá hasta tres categorías de la DNCP.",
@@ -70,6 +109,18 @@ const translations = {
   "Enter a title to continue.": "Ingresá un título para continuar.",
   "There is not enough recognizable information to suggest categories. Review the tender documents.": "No hay suficiente información reconocible para sugerir categorías. Revisá el pliego.",
   "The model identifies this title as potentially outside its trained categories. Review the tender documents.": "El modelo identifica este título como posible caso fuera de las categorías entrenadas. Revisá el pliego.",
+  "This title may fall outside the 9 categories we review.": "Este título podría quedar fuera de las 9 categorías que revisamos.",
+  "Check the tender documents before choosing a category.": "Revisá el pliego antes de elegir una categoría.",
+  "Show closest categories (they may not apply)": "Ver las categorías más cercanas (pueden no aplicar)",
+  "Review items if you have their descriptions": "Revisar por ítems si tenés las descripciones",
+  "We added this title to the optional tender details. Paste the item descriptions below.": "Agregamos este título a los datos opcionales de la convocatoria. Pegá las descripciones de los ítems abajo.",
+  "The form already has item or tender details. Check them before reviewing a different tender.": "El formulario ya tiene una lista de ítems o datos de una convocatoria. Revisalos antes de trabajar con otro llamado.",
+  "Copy code and category": "Copiar código y categoría",
+  "Code and category copied.": "Código y categoría copiados.",
+  "Could not copy. You can select and copy the category name and code.": "No pudimos copiar la categoría. Podés seleccionar y copiar el nombre y el código.",
+  "DNCP code": "Código DNCP",
+  "Categories to review": "Categorías para revisar",
+  "Paste the title or try the example to see possible categories.": "Pegá el título o probá el ejemplo para ver posibles categorías.",
   "The signal is weak. Compare the alternatives with the tender documents.": "La señal es débil. Compará las alternativas con el pliego.",
   "Compare the alternatives with the tender documents before deciding.": "Compará las alternativas con el pliego antes de decidir.",
   "You can specify another category or leave this case for manual review.": "Podés indicar otra categoría o dejar el caso para revisión manual.",
@@ -324,8 +375,10 @@ const t = text => language === 'es' ? (translations[text] ?? text) : text;
 const categoryLabel = category => language === 'es' ? (category.label_es ?? category.label) : category.label;
 let lastResult = null;
 let lastTitle = null;
-let singleHint = ['Your review starts here', 'Enter a title to see up to three possible categories. You can always choose another option.'];
-const englishFor = text => Object.entries(translations).find(([, value]) => value === text)?.[0] ?? text;
+const singleIdleHint = ['Categories to review', 'Paste the title or try the example to see possible categories.'];
+let singleHint = singleIdleHint;
+const englishStrings = new Map(Object.entries(translations).map(([english, spanish]) => [spanish, english]));
+const englishFor = text => englishStrings.get(text) ?? text;
 const staticText = [];
 const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
 while (walker.nextNode()) {
@@ -345,13 +398,14 @@ function translateStatic() {
   document.title = t('compras-py · Procurement category reviewer');
   document.querySelector('meta[name="description"]').content = t('An independent tool for reviewing categories of public tenders in Paraguay.');
   document.querySelector('meta[property="og:title"]').content = document.title;
-  document.querySelector('meta[property="og:description"]').content = t('Explore DNCP categories for a Paraguayan public procurement title and make an informed decision.');
+  document.querySelector('meta[property="og:description"]').content = t('Review Paraguayan public tenders by title, by item, or by checking catalog codes.');
   document.querySelector('#language-es').setAttribute('aria-pressed', String(language === 'es'));
   document.querySelector('#language-en').setAttribute('aria-pressed', String(language === 'en'));
 }
 
 const $ = (selector) => document.querySelector(selector);
 const titleInput = $('#title-input');
+const inputModeNote = $('#input-mode-note');
 const resultBox = $('#single-result');
 const status = $('#model-status');
 const analyzeButton = $('#analyze');
@@ -361,8 +415,8 @@ let model;
 let modelState;
 let queuedFile;
 let batch = [];
-let sampleSource = 'Adquisición de combustibles y lubricantes para vehículos';
-const sampleEnglish = 'Purchase of fuel and lubricants for vehicles';
+let exampleEnglish = '';
+let pendingExample;
 let tenderNotices;
 let noticesLoaded;
 let itemUi = null;
@@ -383,7 +437,7 @@ function renderItemUiLoaderState() {
       }
       if (boxEl) {
         boxEl.hidden = true;
-        boxEl.replaceChildren();
+        replaceContents(boxEl);
       }
     } else if (itemUiLoadState === 'failed') {
       if (msgEl) {
@@ -398,7 +452,7 @@ function renderItemUiLoaderState() {
         retryBtn.dataset.retryItemUi = 'true';
         retryBtn.textContent = t('Retry loading module');
         retryBtn.addEventListener('click', () => { activateItemUi(lastItemUiTab); });
-        boxEl.replaceChildren(retryBtn);
+        replaceContents(boxEl, retryBtn);
       }
     }
   }
@@ -420,7 +474,7 @@ function ensureItemUiLoaded(tabId) {
           const boxEl = $(boxSel);
           if (boxEl?.querySelector('[data-retry-item-ui]')) {
             boxEl.hidden = true;
-            boxEl.replaceChildren();
+            replaceContents(boxEl);
           }
         }
         itemUi.onActivate(lastItemUiTab);
@@ -507,13 +561,15 @@ function tenderSource(categoryCode, terms) {
     const caption = element('div');
     caption.append(element('span', notice.related ? 'Related DNCP tender' : 'Example DNCP tender'));
     if (notice.id) caption.append(document.createTextNode(` · ID ${notice.id}`));
-    source.replaceChildren(caption, link);
+    replaceContents(source, caption, link);
   };
 
   if (tenderNotices) update();
   else {
     source.textContent = t('Loading DNCP tenders…');
-    noticesLoaded ??= loadTenderNotices().catch(() => new Map()).then(index => { tenderNotices = index; });
+    if (!noticesLoaded) {
+      noticesLoaded = loadTenderNotices().catch(() => new Map()).then(index => { tenderNotices = index; });
+    }
     noticesLoaded.then(() => { if (source.isConnected) update(); });
   }
   return source;
@@ -522,59 +578,126 @@ function updateCount() { const number = new Intl.NumberFormat(language === 'es' 
 function describe(result) {
   if (result.reason === 'empty') return 'Enter a title to continue.';
   if (result.reason === 'unknown_text') return 'There is not enough recognizable information to suggest categories. Review the tender documents.';
-  if (result.reason === 'other') return 'The model identifies this title as potentially outside its trained categories. Review the tender documents.';
+  if (result.reason === 'other') return 'Check the tender documents before choosing a category.';
   if (result.reason === 'low_score') return 'The signal is weak. Compare the alternatives with the tender documents.';
   return 'Compare the alternatives with the tender documents before deciding.';
 }
 function updateSingleDecision() {
   const selected = resultBox.querySelector('input[name="decision"]:checked');
-  const detail = $('#single-other');
-  if (detail) detail.hidden = selected?.value !== 'other';
-  const message = $('#single-decision-status');
-  if (message) message.textContent = t(selected ? (selected.value === 'other' ? 'You can specify another category or leave this case for manual review.' : 'Selection recorded on this screen. Review the documents before using it.') : 'You have not selected an option yet.');
+  const isOther = selected?.value === 'other';
+  $('#single-other').hidden = !isOther;
+  $('#single-copy').hidden = !selected || isOther;
+  $('#single-decision-status').textContent = t(selected
+    ? (isOther ? 'You can specify another category or leave this case for manual review.' : 'Selection recorded on this screen. Review the documents before using it.')
+    : 'You have not selected an option yet.');
 }
-function renderSingle(result) {
+function categoryText(category) {
+  const text = element('span');
+  text.append(element('strong', categoryLabel(category), 'category-name'),
+    element('small', `${t('DNCP code')} ${category.code}`, 'category-code'));
+  return text;
+}
+function collapseAlternatives(options, open = false) {
+  const disclosure = element('details', undefined, 'uncertain-options');
+  disclosure.open = open;
+  disclosure.append(element('summary', 'Show closest categories (they may not apply)'), options);
+  return disclosure;
+}
+function handoffToItems() {
+  $('#tab-items').click();
+  const contextTitle = $('#items-context-title');
+  const itemsInput = $('#items-textarea');
+  const contextFields = [...document.querySelectorAll('#items-context-fieldset input[type="text"]')];
+  const existingDraft = [itemsInput, ...contextFields].some(input => input.value.trim());
+  let note = $('#items-handoff-note');
+  if (!note) {
+    note = element('p', undefined, 'field-hint');
+    note.id = 'items-handoff-note';
+    itemsInput.before(note);
+    const description = itemsInput.getAttribute('aria-describedby');
+    itemsInput.setAttribute('aria-describedby', [description, note.id].filter(Boolean).join(' '));
+  }
+  if (!existingDraft) contextTitle.value = lastTitle;
+  note.dataset.message = existingDraft
+    ? 'The form already has item or tender details. Check them before reviewing a different tender.'
+    : 'We added this title to the optional tender details. Paste the item descriptions below.';
+  note.textContent = t(note.dataset.message);
+  itemsInput.focus();
+}
+async function copySelectedCategory() {
+  const button = $('#single-copy');
+  const selected = resultBox.querySelector('input[name="decision"]:checked');
+  const category = lastResult?.alternatives.find(item => item.code === selected?.value);
+  if (!category) return;
+  let message;
+  try {
+    await navigator.clipboard.writeText(`${categoryLabel(category)} · ${category.code}`);
+    message = 'Code and category copied.';
+  } catch {
+    message = 'Could not copy. You can select and copy the category name and code.';
+  }
+  if (button.isConnected && selected.checked) $('#single-decision-status').textContent = t(message);
+}
+function renderSingle(result, { expanded = false } = {}) {
   lastResult = result;
+  const outsideScope = result.reason === 'other';
   resultBox.className = 'result-content';
-  resultBox.replaceChildren();
+  replaceContents(resultBox);
   const heading = element('div', undefined, 'result-heading');
   const headingText = element('div');
-  const title = element('h3', 'Options to review');
+  const title = element('h3', outsideScope ? 'This title may fall outside the 9 categories we review.' : 'Options to review');
   title.tabIndex = -1;
   headingText.append(title, element('p', describe(result)));
   heading.append(headingText, element('span', result.status === 'review' ? 'Manual review' : 'Suggestion', `review-badge${result.status === 'review' ? ' caution' : ''}`));
   resultBox.append(heading);
+  if (outsideScope) {
+    const handoff = element('button', 'Review items if you have their descriptions', 'button secondary item-handoff');
+    handoff.type = 'button';
+    handoff.addEventListener('click', handoffToItems);
+    resultBox.append(handoff);
+  }
+
   const options = element('div', undefined, 'options');
-  const terms = noticeTerms(sampleSource ?? titleInput.value);
-  result.alternatives.forEach((category, index) => {
+  const terms = noticeTerms(lastTitle);
+  for (const category of result.alternatives) {
     const option = element('div', undefined, 'option');
     option.dataset.categoryCode = category.code;
     const label = element('label', undefined, 'option-choice');
     const radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'decision'; radio.value = category.code;
-    const copy = element('span'); copy.append(element('strong', `${index === 0 ? t('FIRST ALTERNATIVE · ') : ''}${category.code}`), document.createTextNode(categoryLabel(category)));
-    label.append(radio, copy);
+    label.append(radio, categoryText(category));
     option.append(label, tenderSource(category.code, terms));
     options.append(option);
-  });
+  }
+  if (result.alternatives.length) resultBox.append(outsideScope ? collapseAlternatives(options, expanded) : options);
+
   const other = element('label', undefined, 'option option-choice');
   const radio = document.createElement('input'); radio.type = 'radio'; radio.name = 'decision'; radio.value = 'other';
-  const copy = element('span'); copy.append(element('strong', 'OTHER OPTION'), document.createTextNode(t('None of these / manual review')));
-  other.append(radio, copy); options.append(other); resultBox.append(options);
+  other.append(radio, element('strong', 'None of these / manual review', 'category-name'));
+  resultBox.append(other);
   const detail = element('div', undefined, 'decision-detail'); detail.id = 'single-other'; detail.hidden = true;
   const detailLabel = element('label', 'Other category or note (optional)'); detailLabel.htmlFor = 'single-other-text';
   const detailInput = document.createElement('input'); detailInput.id = 'single-other-text'; detailInput.className = 'other-input'; detailInput.maxLength = 500; detailInput.placeholder = t('e.g. category to confirm');
   detail.append(detailLabel, detailInput); resultBox.append(detail);
   const decisionStatus = element('p', 'You have not selected an option yet.', 'decision-status'); decisionStatus.id = 'single-decision-status'; resultBox.append(decisionStatus);
-  options.addEventListener('change', updateSingleDecision);
+  decisionStatus.setAttribute('role', 'status');
+  const copy = element('button', 'Copy code and category', 'button secondary single-copy');
+  copy.type = 'button';
+  copy.id = 'single-copy';
+  copy.hidden = true;
+  copy.addEventListener('click', copySelectedCategory);
+  resultBox.append(copy);
 }
+resultBox.addEventListener('change', event => {
+  if (event.target.matches('input[name="decision"]')) updateSingleDecision();
+});
 function singleMessage(heading, message) {
   singleHint = [heading, message];
   lastResult = null;
   resultBox.className = 'empty-state';
-  resultBox.replaceChildren(element('h3', heading), element('p', message));
+  replaceContents(resultBox, element('h3', heading), element('p', message));
 }
 function runSingle(reveal = false) {
-  const title = sampleSource ?? titleInput.value.trim();
+  const title = titleInput.value.trim();
   if (!title) {
     singleMessage('Enter a title', 'Type or paste a Spanish title to find categories.');
     announcement.textContent = t('Enter a title to continue.');
@@ -583,15 +706,16 @@ function runSingle(reveal = false) {
   }
   try {
     if (!lastResult || lastTitle !== title) {
-      renderSingle(suggest(model, title));
       lastTitle = title;
+      renderSingle(suggest(model, title));
     }
     if (reveal) {
       const heading = resultBox.querySelector('h3');
       heading.focus({ preventScroll: true });
       heading.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       const count = lastResult.alternatives.length;
-      announcement.textContent = count === 0 ? t('No categories suggested. Review the title manually.')
+      announcement.textContent = lastResult.reason === 'other' ? t('This title may fall outside the 9 categories we review.')
+        : count === 0 ? t('No categories suggested. Review the title manually.')
         : language === 'es' ? `Tenés ${count} categorías para revisar.` : `${count} categories to review.`;
     }
   } catch {
@@ -599,54 +723,72 @@ function runSingle(reveal = false) {
     announcement.textContent = t('Could not analyze the title');
   }
 }
-for (const tab of document.querySelectorAll('[role="tab"]')) {
+const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+const singleMode = $('#title-mode-single');
+const batchMode = $('#title-mode-batch');
+function showTitleMode(useBatch) {
+  singleMode.setAttribute('aria-pressed', String(!useBatch));
+  batchMode.setAttribute('aria-pressed', String(useBatch));
+  $('#title-single-fields').hidden = useBatch;
+  $('#panel-batch').hidden = !useBatch;
+  if (useBatch) renderBatchIfNeeded();
+}
+singleMode.addEventListener('click', () => showTitleMode(false));
+batchMode.addEventListener('click', () => showTitleMode(true));
+for (const tab of tabs) {
   tab.addEventListener('click', () => {
-    for (const candidate of document.querySelectorAll('[role="tab"]')) {
+    for (const candidate of tabs) {
       const active = candidate === tab;
       candidate.setAttribute('aria-selected', String(active)); candidate.tabIndex = active ? 0 : -1;
       document.getElementById(candidate.getAttribute('aria-controls')).hidden = !active;
     }
-    if (tab.id === 'tab-batch') renderBatchIfNeeded();
-    if (tab.id === 'tab-items' || tab.id === 'tab-audit') activateItemUi(tab.id);
+    if (tab.id === 'tab-single') renderBatchIfNeeded();
+    else activateItemUi(tab.id);
   });
   tab.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-    event.preventDefault(); const tabs = [...document.querySelectorAll('[role="tab"]')];
-    const target = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs.at(-1) : tabs[(tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    event.preventDefault();
+    const target = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[tabs.length - 1] : tabs[(tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
     target.click(); target.focus();
   });
 }
-titleInput.value = language === 'es' ? sampleSource : sampleEnglish; translateStatic(); updateCount();
-$('#input-mode-note').textContent = t('Example translation shown; the model evaluates its original Spanish title.');
+function updateExampleNote() {
+  const showTranslation = Boolean(exampleEnglish && language === 'en');
+  inputModeNote.hidden = !showTranslation;
+  inputModeNote.textContent = showTranslation ? `English translation: ${exampleEnglish}` : '';
+}
+titleInput.lang = 'es';
+translateStatic();
+updateCount();
+updateExampleNote();
+singleMessage(...singleIdleHint);
 $('#batch-message').textContent = t('Up to 100 rows · comma-separated columns · quoted fields supported');
-$('#custom-title').addEventListener('click', () => {
-  sampleSource = null; lastResult = null; titleInput.readOnly = false; titleInput.value = '';
-  titleInput.lang = 'es';
-  announcement.textContent = '';
-  $('#input-mode-note').textContent = t('Enter the original Spanish title as published; the model uses Spanish text.');
-  $('#custom-title').hidden = true; updateCount(); titleInput.focus();
-  singleMessage('Enter a Spanish title', 'Type or paste a title to find categories.');
-});
 titleInput.addEventListener('input', () => {
+  exampleEnglish = '';
+  pendingExample = undefined;
+  updateExampleNote();
   updateCount();
   if (lastResult) {
     singleMessage('The title changed', 'Find categories again to review this text.');
     announcement.textContent = t('Find categories again to review this text.');
   } else if (singleHint[0] === 'Enter a title' && titleInput.value.trim()) {
-    singleMessage('Enter a Spanish title', 'Type or paste a title to find categories.');
+    singleMessage(...singleIdleHint);
     announcement.textContent = '';
   }
 });
 analyzeButton.addEventListener('click', () => runSingle(true));
 document.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', event => {
+  event.preventDefault();
   if ($('#panel-single').hidden) $('#tab-single').click();
-  sampleSource = button.dataset.example; titleInput.value = language === 'es' ? sampleSource : button.dataset.english; titleInput.readOnly = true;
-  titleInput.lang = language;
-  $('#input-mode-note').textContent = t('Example translation shown; the model evaluates its original Spanish title.');
-  $('#custom-title').hidden = false; updateCount();
-  if (model) {
-    event.preventDefault();
-    runSingle(true);
+  showTitleMode(false);
+  titleInput.value = button.dataset.example;
+  exampleEnglish = button.dataset.english;
+  updateExampleNote();
+  updateCount();
+  if (model) runSingle(true);
+  else {
+    pendingExample = button;
+    if (button.tagName === 'A') titleInput.focus();
   }
 }));
 
@@ -723,21 +865,27 @@ function batchRow(row) {
   if (row.error) title.append(element('span', row.error, 'row-warning'));
   const alternatives = batchCell('Model alternatives');
   if (row.result) {
-    const summary = element('span', row.result.status === 'review' ? 'Manual review' : 'Suggestion available', 'row-warning'); alternatives.append(summary);
+    const { status, reason } = row.result;
+    const outsideScope = reason === 'other';
+    const summary = element('span', status === 'review' ? 'Manual review' : 'Suggestion available', 'row-warning');
+    alternatives.append(summary);
+    if (outsideScope) alternatives.append(element('p', 'This title may fall outside the 9 categories we review.'));
+    const options = element('div');
     const terms = noticeTerms(row.title);
-    row.result.alternatives.forEach(category => {
+    for (const category of row.result.alternatives) {
       const alternative = element('div', undefined, 'batch-alternative');
       alternative.dataset.categoryCode = category.code;
-      alternative.append(element('div', `${category.code} · ${categoryLabel(category)}`), tenderSource(category.code, terms));
-      alternatives.append(alternative);
-    });
-    if (!row.result.alternatives.length) alternatives.append(element('div', 'No alternatives'));
+      alternative.append(categoryText(category), tenderSource(category.code, terms));
+      options.append(alternative);
+    }
+    if (options.childElementCount) alternatives.append(outsideScope ? collapseAlternatives(options) : options);
+    else alternatives.append(element('div', 'No alternatives'));
   } else alternatives.append(element('div', 'No alternatives'));
   const decision = batchCell('Review decision');
   const select = document.createElement('select');
   select.setAttribute('aria-label', language === 'es' ? `Decisión para la fila ${row.sourceRow}` : `Decision for row ${row.sourceRow}`);
   select.append(makeOption('', 'Pending'));
-  row.result?.alternatives.forEach(category => select.append(makeOption(category.code, `${category.code} · ${categoryLabel(category)}`)));
+  row.result?.alternatives.forEach(category => select.append(makeOption(category.code, `${categoryLabel(category)} · ${category.code}`)));
   select.append(makeOption('other', 'None of these / manual review'));
   const other = document.createElement('input');
   other.className = 'other-input';
@@ -767,17 +915,16 @@ function invalidateBatch() {
 }
 async function renderBatchIfNeeded() {
   const panel = $('#panel-batch');
-  if (!batchNeedsRender || panel.hidden || !batch.length) return;
+  if (!batchNeedsRender || panel.closest('[hidden]') || !batch.length) return;
   const version = renderVersion;
   batchNeedsRender = false;
   const body = $('#batch-body');
-  body.replaceChildren();
+  replaceContents(body);
   $('#batch-results').hidden = false;
   progress();
-  const complete = await forEachInSlices(batch,
-    () => version === renderVersion && !panel.hidden,
+  await forEachInSlices(batch,
+    () => version === renderVersion,
     row => body.append(batchRow(row)), { paintRows: true });
-  if (!complete && version === renderVersion) batchNeedsRender = true;
 }
 let latestUpload = 0;
 function showQueuedFile() {
@@ -846,13 +993,13 @@ function csvCell(value) {
   // Protect spreadsheet users from formula injection, while preserving displayed text.
   let text = String(value ?? '');
   if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = `'${text}`;
-  return `"${text.replaceAll('"', '""')}"`;
+  return `"${text.replace(/"/g, '""')}"`;
 }
 $('#export-csv').addEventListener('click', () => {
   const rows = [['title','model_status','alternative_codes','decision','category_code','category_or_note','model_version','source_row','source_id']];
   for (const row of batch) {
     const category = row.result?.alternatives.find(item => item.code === row.decision);
-    rows.push([row.title, row.error ? 'invalid_input' : row.result?.status, row.result?.alternatives.map(item => item.code).join(' | ') ?? '', !row.decision ? 'pending' : row.decision === 'other' ? 'none_manual_review' : 'category_selected', category?.code ?? '', row.decision === 'other' ? row.note : category?.label ?? '', row.result?.model_version ?? model.version, row.sourceRow, row.sourceId]);
+    rows.push([row.title, row.error ? 'invalid_input' : row.result?.status, row.result?.alternatives.map(item => item.code).join(' | ') ?? '', !row.decision ? 'pending' : row.decision === 'other' ? 'none_manual_review' : 'category_selected', category?.code ?? '', row.decision === 'other' ? row.note : category ? categoryLabel(category) : '', row.result?.model_version ?? model.version, row.sourceRow, row.sourceId]);
   }
   const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
   const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
@@ -864,7 +1011,7 @@ function updateModelStatus() {
   const failed = modelState === 'failed' || modelState === 'unsupported';
   const label = failed ? 'Model unavailable' : modelState === 'ready' ? 'Model available' : 'Loading model';
   status.classList.toggle('error', failed);
-  status.replaceChildren(element('span', undefined, 'status-dot'), document.createTextNode(t(label)));
+  replaceContents(status, element('span', undefined, 'status-dot'), document.createTextNode(t(label)));
   retryButton.hidden = modelState !== 'failed';
   retryButton.textContent = t('Retry loading the model');
   analyzeButton.disabled = modelState !== 'ready';
@@ -873,7 +1020,7 @@ function updateModelStatus() {
 async function startModel() {
   if (modelState === 'loading' || modelState === 'ready') return;
   if (modelState === 'failed') {
-    singleMessage('Your review starts here', 'Enter a title to see up to three possible categories. You can always choose another option.');
+    singleMessage(...singleIdleHint);
     if (document.activeElement === retryButton) {
       status.tabIndex = -1;
       status.focus();
@@ -905,8 +1052,10 @@ async function startModel() {
   }
   modelState = 'ready';
   updateModelStatus();
-  if (sampleSource !== null) runSingle();
-  else singleMessage('Enter a Spanish title', 'Type or paste a title to find categories.');
+  if (pendingExample) {
+    runSingle(document.activeElement === pendingExample);
+    pendingExample = undefined;
+  }
   if (queuedFile) reviewQueuedFile();
 }
 retryButton.addEventListener('click', startModel);
@@ -916,20 +1065,18 @@ function switchLanguage(next) {
   if (language === next) return;
   const selected = resultBox.querySelector('input[name="decision"]:checked')?.value;
   const note = $('#single-other-text')?.value ?? '';
+  const expanded = Boolean(resultBox.querySelector('.uncertain-options')?.open);
   language = next;
   try { localStorage.setItem('compras-py-language', language); } catch { /* Preference is optional. */ }
   translateStatic();
   announcement.textContent = '';
-  if (sampleSource !== null) {
-    const sampleButton = [...document.querySelectorAll('[data-example]')].find(button => button.dataset.example === sampleSource);
-    titleInput.value = language === 'es' ? sampleSource : sampleButton.dataset.english;
-    titleInput.lang = language;
-  }
-  $('#input-mode-note').textContent = t(sampleSource !== null ? 'Example translation shown; the model evaluates its original Spanish title.' : 'Enter the original Spanish title as published; the model uses Spanish text.');
+  updateExampleNote();
+  const handoffNote = $('#items-handoff-note');
+  if (handoffNote) handoffNote.textContent = t(handoffNote.dataset.message);
   updateCount();
   updateModelStatus();
   if (lastResult) {
-    renderSingle(lastResult);
+    renderSingle(lastResult, { expanded });
     if (selected) { const input = [...resultBox.querySelectorAll('input[name="decision"]')].find(item => item.value === selected); if (input) input.checked = true; updateSingleDecision(); }
     if ($('#single-other-text')) $('#single-other-text').value = note;
   } else {

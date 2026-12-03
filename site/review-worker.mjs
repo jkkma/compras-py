@@ -1,6 +1,6 @@
 // The worker retains one completed review while a replacement file is processed.
 import { parseItemCsv, parseItemPaste, parseOcdsJson, DEFAULT_MAX_FILE_BYTES, DEFAULT_MAX_ITEMS } from "./import-parser.mjs";
-import { loadItemModel, prepareItemContext, scorePreparedItem } from "./item-inference.mjs";
+import { loadItemModel, prepareItemContext, scorePreparedItem, throwIfAborted } from "./item-inference.mjs";
 import { loadMixedDetector, loadMixedTitleModel, predictMixedBasket } from "./mixed-detector.mjs";
 import { rawTitlePrediction } from "./inference.mjs";
 import { auditCodedBasket } from "./coded-audit.mjs";
@@ -98,7 +98,7 @@ export function createReviewWorker(send, api = runtime) {
   async function asset(key, load, signal) {
     if (assets.has(key)) return assets.get(key);
     const result = await load();
-    signal.throwIfAborted();
+    throwIfAborted(signal);
     assets.set(key, result);
     return result;
   }
@@ -115,13 +115,13 @@ export function createReviewWorker(send, api = runtime) {
     const { requestId } = message;
     const { signal } = run.controller;
     function progress(stage, done, total) {
-      signal.throwIfAborted();
+      throwIfAborted(signal);
       run.stage = stage;
       send({ type: "progress", requestId, stage, done, total });
     }
     async function giveControl() {
       await api.yieldTask();
-      signal.throwIfAborted();
+      throwIfAborted(signal);
     }
     const mode = message.options?.mode ?? "review";
     if (!["review", "audit"].includes(mode)) throw fail("INVALID_MODE", "Unsupported review mode.");
@@ -169,7 +169,7 @@ export function createReviewWorker(send, api = runtime) {
     const modelFor = route => asset(route, () => api.loadItemModel(manifest, route, { signal, baseURL: ASSETS }), signal);
 
     for (const basket of parsed.baskets) {
-      signal.throwIfAborted();
+      throwIfAborted(signal);
       const rows = groups.get(basket.basketKey);
       if (basket.itemCount !== rows.length) throw fail("BASKET_SIZE", "Basket item count differs from its rows.");
       const routing = routeFor(basket.mlContext);

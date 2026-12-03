@@ -11,7 +11,7 @@ function cellText(value) {
 }
 
 function labelKey(value) {
-  return cellText(value).normalize('NFKC').toLowerCase().replaceAll('ß', 'ss')
+  return cellText(value).normalize('NFKC').toLowerCase().replace(/ß/g, 'ss')
     .replace(/[\p{White_Space}\u001c-\u001f]+/gu, ' ').replace(/^ | $/g, '');
 }
 

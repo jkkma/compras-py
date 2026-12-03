@@ -1,3 +1,4 @@
+import { replaceContents } from './dom.mjs';
 /**
  * Bilingual UI controller for the Line Items / OCDS (56-segment) reviewer tab
  * and the deterministic Coded OCDS Audit tab.
@@ -89,25 +90,115 @@ const SAMPLE_CODED_OCDS = JSON.stringify({
 }, null, 2);
 
 const ARCHIVE_POSITION_LABELS = {
-  strict_majority: 'Strict majority of items',
-  unique_plurality_no_majority: 'Unique plurality of items',
-  tied_plurality: 'Tied plurality of items',
-  minority: 'Below top item-count mode',
-  archive_segment_absent: 'Absent from item segments',
-  legacy_code_outside_modern_comparison: 'Legacy or non-standard archive code',
-  unmapped_or_missing_archive_code: 'Missing or unmapped archive header code',
-  incomplete_item_classifications_or_no_items: 'Incomplete item classifications or no items',
+  strict_majority: 'Matches more than half the items',
+  unique_plurality_no_majority: 'Matches the most frequent category',
+  tied_plurality: 'Matches one of the tied most frequent categories',
+  minority: 'Matches some items',
+  archive_segment_absent: 'Does not appear among the item codes',
+  legacy_code_outside_modern_comparison: 'The tender category belongs to an older catalog',
+  unmapped_or_missing_archive_code: 'The tender category is missing or unrecognized',
+  incomplete_item_classifications_or_no_items: 'The file has no items or some item codes are missing or unrecognized',
 };
+
+const COMPARABLE_ARCHIVE_POSITIONS = new Set([
+  'strict_majority',
+  'unique_plurality_no_majority',
+  'tied_plurality',
+  'minority',
+  'archive_segment_absent',
+]);
+
+function hasComparableCategories(audit) {
+  return audit?.status === 'available' && COMPARABLE_ARCHIVE_POSITIONS.has(audit.archivePosition);
+}
 
 const INELIGIBLE_REASON_LABELS = {
   no_items: 'no items',
-  classification_incomplete: 'unclassified items present',
-  quantity_missing: 'missing item quantity',
-  quantity_invalid: 'invalid or unverified quantity',
-  unit_value_missing: 'missing unit price',
-  unit_value_invalid: 'invalid or unverified unit price',
-  unit_currency_missing: 'missing currency',
-  mixed_unit_currencies: 'mixed currencies',
+  classification_incomplete: 'some item codes are missing or unrecognized',
+  quantity_missing: 'some items are missing quantities',
+  quantity_invalid: 'some quantities could not be read exactly',
+  unit_value_missing: 'some items are missing unit prices',
+  unit_value_invalid: 'some unit prices could not be read exactly',
+  unit_currency_missing: 'some prices are missing the currency',
+  mixed_unit_currencies: 'prices use different currencies',
+};
+
+const CONFLICT_FIELD_LABELS = {
+  title: 'Title',
+  buyerId: 'Buyer ID',
+  buyerName: 'Buyer name',
+  procId: 'Contracting unit ID',
+  procName: 'Contracting unit name',
+  archiveCode: 'Tender category code',
+  archiveDetail: 'Tender category name',
+};
+
+// Result strings live here with their bilingual renderer, so title-only visitors
+// do not download the item/audit copy until they open either workflow.
+const ES_RESULT_COPY = {
+  'Paste or upload items to see possible categories.': 'Pegá o cargá ítems para ver posibles categorías.',
+  'Review the flagged cases against the tender documents.': 'Compará los casos marcados con el pliego.',
+  'Pasted items': 'Ítems pegados',
+  'Title': 'Título',
+  'Buyer ID': 'Código del comprador',
+  'Buyer name': 'Nombre del comprador',
+  'Contracting unit ID': 'Código de la entidad convocante',
+  'Contracting unit name': 'Nombre de la entidad convocante',
+  'Tender category code': 'Código de la categoría del llamado',
+  'Tender category name': 'Nombre de la categoría del llamado',
+  'Used item descriptions and tender details': 'Se usaron las descripciones y los datos del llamado',
+  'Used item descriptions': 'Se usaron las descripciones de los ítems',
+  'Some tender details are missing. This review uses the item descriptions.': 'Faltan algunos datos del llamado. La revisión usa las descripciones de los ítems.',
+  'Items may span several categories': 'Los ítems podrían corresponder a varias categorías',
+  'Compare the individual items before choosing a category for the whole tender.': 'Revisá los ítems uno por uno antes de elegir la categoría del llamado.',
+  'Categories behind this alert': 'Categorías que explican la alerta',
+  'Categories behind this alert, based on the descriptions': 'Categorías que explican la alerta según las descripciones',
+  'With 2–5 items this alert can miss mixed groups. Review the items one by one.': 'Con 2 a 5 ítems, la alerta puede pasar por alto grupos con varias categorías. Revisá los ítems uno por uno.',
+  'Review small groups item by item, even when there is no alert.': 'Revisá los grupos pequeños ítem por ítem, aun cuando no aparezca una alerta.',
+  'Add a tender title and at least two usable item descriptions to check for mixed categories.': 'Agregá un título y al menos dos descripciones de ítems para detectar si podrían corresponder a varias categorías.',
+  'Item row': 'Fila de origen',
+  'Review this item': 'Revisá este ítem',
+  'No category suggestions': 'Sin sugerencias de categoría',
+  'DNCP code': 'Código DNCP',
+  'Tenders in the file': 'Convocatorias del archivo',
+  'There are no tenders in the file.': 'El archivo no contiene convocatorias.',
+  'Several item categories': 'Ítems de varias categorías',
+  'All items in another category': 'Todos los ítems corresponden a otra categoría',
+  'Tender category outside the most frequent item categories': 'Categoría del llamado fuera de las más frecuentes',
+  'Tender category absent from the items': 'Categoría del llamado ausente en los ítems',
+  'Tenders with missing item quantities': 'Convocatorias con cantidades faltantes',
+  'Top categories by amount and item count differ': 'Distintas categorías principales por monto y por cantidad de ítems',
+  'There is not enough information to compare the tender category and the item codes.': 'Faltan datos para comparar la categoría del llamado con los códigos de los ítems.',
+  'Category in the file': 'Categoría del llamado en el archivo',
+  'Comparison with items': 'Comparación con los ítems',
+  'Most frequent item categories': 'Categorías más frecuentes de los ítems',
+  'Item categories': 'Categorías de los ítems',
+  'Check by amount': 'Control por monto',
+  'Cannot calculate': 'No se puede calcular',
+  'different from the most frequent item categories': 'difiere de las categorías más frecuentes de los ítems',
+  'matches the most frequent item categories': 'coincide con las categorías más frecuentes de los ítems',
+  'The tender category is not among the most frequent categories of the coded items. Review the details.': 'La categoría del llamado no está entre las más frecuentes de los ítems codificados. Revisá el detalle.',
+  'Items have more than one category': 'Los ítems corresponden a varias categorías',
+  'Some item codes are missing or unrecognized': 'Faltan códigos de ítems o hay códigos que no se reconocen',
+  'Some items are missing quantities': 'Faltan cantidades en algunos ítems',
+  'Check by amount differs when only positive quantities are used': 'El control por monto cambia al usar solo cantidades positivas',
+  'No differences flagged': 'Sin diferencias marcadas',
+  'Matches more than half the items': 'Coincide con más de la mitad de los ítems',
+  'Matches the most frequent category': 'Coincide con la categoría más frecuente',
+  'Matches one of the tied most frequent categories': 'Coincide con una de las categorías empatadas como más frecuentes',
+  'Matches some items': 'Coincide con algunos ítems',
+  'Does not appear among the item codes': 'No aparece entre los códigos de los ítems',
+  'The tender category belongs to an older catalog': 'La categoría del llamado pertenece a un catálogo anterior',
+  'The tender category is missing or unrecognized': 'Falta la categoría del llamado o el código no se reconoce',
+  'The file has no items or some item codes are missing or unrecognized': 'El archivo no tiene ítems o faltan códigos de ítems que se puedan reconocer',
+  'no items': 'no hay ítems',
+  'some item codes are missing or unrecognized': 'faltan códigos de ítems o hay códigos que no se reconocen',
+  'some items are missing quantities': 'faltan cantidades en algunos ítems',
+  'some quantities could not be read exactly': 'no se pudo leer con precisión alguna cantidad',
+  'some items are missing unit prices': 'faltan algunos precios unitarios',
+  'some unit prices could not be read exactly': 'no se pudo leer con precisión algún precio unitario',
+  'some prices are missing the currency': 'falta la moneda de algunos precios',
+  'prices use different currencies': 'los precios están en distintas monedas',
 };
 
 function makeCell(label, t) {
@@ -174,8 +265,9 @@ function normalizeKnownPartiesPayload(data) {
   return { buyers, procs };
 }
 
-export function createItemUi({ getLanguage, t }) {
+export function createItemUi({ getLanguage, t: translate }) {
   const $ = (selector) => document.querySelector(selector);
+  const t = (key) => getLanguage() === 'es' ? (ES_RESULT_COPY[key] ?? translate(key)) : key;
 
   let initialized = false;
   let itemsWorker = null;
@@ -209,7 +301,7 @@ export function createItemUi({ getLanguage, t }) {
     currentPage: { page: 1, pageSize: 50, total: 0, totalPages: 1, items: [] },
     filter: { basketKey: null, status: '', segment: '', mixedSegment: '', search: '' },
     decisions: new Map(), // rowKey -> { decision: string, note: string }
-    noticeFn: () => t('Load or paste items to suggest UNSPSC segments. Item models download only when you use this tab.'),
+    noticeFn: () => t('Paste or upload items to see possible categories.'),
     noticeError: false,
     progressState: null, // { stage, done, total } | null
     searchTimer: null,
@@ -227,13 +319,35 @@ export function createItemUi({ getLanguage, t }) {
     page: 1,
     pageSize: 50,
     notes: new Map(), // basketKey -> string
-    noticeFn: () => t('Audit flags identify cases for human review; they do not automatically replace the tender header category.'),
+    noticeFn: () => t('Review the flagged cases against the tender documents.'),
     noticeError: false,
   };
 
   const requestOrigins = new Map(); // requestId -> { panel: 'items'|'audit', kind: 'run'|'page'|'export' }
 
   const fmtNum = (n) => new Intl.NumberFormat(getLanguage() === 'es' ? 'es-PY' : 'en-US').format(n);
+
+  function warningSuffix(warnings) {
+    const warning = warnings[0];
+    if (!warning) return '';
+    const spanish = getLanguage() === 'es';
+    if (warning.kind === 'blank_lines') {
+      return spanish
+        ? ` Se omitieron las líneas vacías (${fmtNum(warning.count)}). Se conservó la numeración original.`
+        : ` Skipped blank lines (${fmtNum(warning.count)}) and kept the original line numbers.`;
+    }
+    if (warning.kind === 'conflicting_values') {
+      return spanish
+        ? ` Se conservó el primer dato de cada llamado al encontrar valores distintos (${fmtNum(warning.count)}).`
+        : ` Kept the first value for each tender where values differed (${fmtNum(warning.count)}).`;
+    }
+    if (warning.kind === 'record_without_compiled_release') {
+      return spanish
+        ? ` Se omitió el registro ${fmtNum(warning.recordNumber)} porque le falta la versión consolidada (compiledRelease).`
+        : ` Skipped record ${fmtNum(warning.recordNumber)} because it has no compiled summary (compiledRelease).`;
+    }
+    return '';
+  }
 
   function segmentName(code) {
     if (!code) return '';
@@ -244,7 +358,7 @@ export function createItemUi({ getLanguage, t }) {
 
   function segmentDisplay(code, fallbackLabel = '') {
     const label = segmentName(code) || fallbackLabel;
-    return label ? `${code} · ${label}` : String(code);
+    return label && label !== code ? `${label} · ${code}` : String(code);
   }
 
   function segmentLabelMap() {
@@ -392,7 +506,7 @@ export function createItemUi({ getLanguage, t }) {
         opt.value = display;
         frag.append(opt);
       }
-      listEl.replaceChildren(frag);
+      replaceContents(listEl, frag);
     };
     fill(buyerList, buyers, buyerLookup);
     fill(procList, procs, procLookup);
@@ -418,7 +532,7 @@ export function createItemUi({ getLanguage, t }) {
       opt.textContent = segmentDisplay(code);
       frag.append(opt);
     }
-    select.replaceChildren(frag);
+    replaceContents(select, frag);
     if (prev && [...select.options].some((o) => o.value === prev)) {
       select.value = prev;
     }
@@ -437,7 +551,9 @@ export function createItemUi({ getLanguage, t }) {
   function formatPreservedError(messageKey, detail, hasPrevious) {
     const resolvedKey = ERROR_CODE_FALLBACKS[messageKey] || messageKey;
     const parts = [t(resolvedKey)];
-    if (detail && detail !== resolvedKey && detail !== messageKey) parts.push(`(${detail})`);
+    if (detail && detail !== resolvedKey && detail !== messageKey) {
+      if (getLanguage() === 'en' || /^\d+$/.test(detail) || t(detail) !== detail) parts.push(`(${t(detail)})`);
+    }
     if (hasPrevious) parts.push(t('The previous review has been preserved.'));
     return parts.join(' ');
   }
@@ -557,7 +673,7 @@ export function createItemUi({ getLanguage, t }) {
     const box = $(panel === 'audit' ? '#audit-selection-box' : '#items-selection-box');
     if (box) {
       box.hidden = true;
-      box.replaceChildren();
+      replaceContents(box);
     }
   }
 
@@ -568,11 +684,11 @@ export function createItemUi({ getLanguage, t }) {
     const prompt = state.selectionPrompt;
     if (!prompt) {
       box.hidden = true;
-      box.replaceChildren();
+      replaceContents(box);
       return;
     }
     box.hidden = false;
-    box.replaceChildren();
+    replaceContents(box);
 
     const kind = prompt.kind;
     const choices = Array.isArray(prompt.choices) ? prompt.choices : [];
@@ -650,7 +766,11 @@ export function createItemUi({ getLanguage, t }) {
         ul.className = 'selection-conflict-list';
         prompt.conflicts.slice(0, 5).forEach((c) => {
           const li = document.createElement('li');
-          li.textContent = `${c.sourceLabel || c.basketKey} · ${c.field} (row ${c.sourceOrdinal}): "${c.firstValue}" vs "${c.conflictingValue}"`;
+          const field = t(CONFLICT_FIELD_LABELS[c.field] ?? c.field);
+          const row = fmtNum(c.sourceOrdinal);
+          li.textContent = getLanguage() === 'es'
+            ? `${c.sourceLabel || c.basketKey} · ${field} (fila ${row}) · «${c.firstValue}» y «${c.conflictingValue}»`
+            : `${c.sourceLabel || c.basketKey} · ${field} (row ${row}) · “${c.firstValue}” and “${c.conflictingValue}”`;
           ul.append(li);
         });
         box.append(heading, desc, ul);
@@ -683,7 +803,7 @@ export function createItemUi({ getLanguage, t }) {
         if (panel === 'audit') {
           setAuditMessage(auditState.jobId ? 'The previous review has been preserved.' : 'Audit flags identify cases for human review; they do not automatically replace the tender header category.');
         } else {
-          setItemsMessage(itemsState.jobId ? 'The previous review has been preserved.' : 'Load or paste items to suggest UNSPSC segments. Item models download only when you use this tab.');
+          setItemsMessage(itemsState.jobId ? 'The previous review has been preserved.' : 'Paste or upload items to see possible categories.');
         }
       });
       box.append(list, dismissBtn);
@@ -726,7 +846,7 @@ export function createItemUi({ getLanguage, t }) {
       if (panel === 'audit') {
         setAuditMessage(auditState.jobId ? 'The previous review has been preserved.' : 'Audit flags identify cases for human review; they do not automatically replace the tender header category.');
       } else {
-        setItemsMessage(itemsState.jobId ? 'The previous review has been preserved.' : 'Load or paste items to suggest UNSPSC segments. Item models download only when you use this tab.');
+        setItemsMessage(itemsState.jobId ? 'The previous review has been preserved.' : 'Paste or upload items to see possible categories.');
       }
     });
 
@@ -1103,10 +1223,7 @@ export function createItemUi({ getLanguage, t }) {
         auditState.page = 1;
         auditState.notes.clear();
         setAuditMessage(() => {
-          const count = auditState.baskets.length;
-          return getLanguage() === 'es'
-            ? `${fmtNum(count)} ${count === 1 ? 'convocatoria auditada' : 'convocatorias auditadas'} con reglas determinísticas locales (sin modelos ML).`
-            : `${fmtNum(count)} ${count === 1 ? 'tender audited' : 'tenders audited'} using local deterministic rules (no ML models loaded).`;
+          return t('Review the flagged cases against the tender documents.') + warningSuffix(auditState.warnings);
         });
         renderAuditResults();
       } else {
@@ -1140,15 +1257,15 @@ export function createItemUi({ getLanguage, t }) {
           const s = itemsState.summary;
           const totalItems = s.itemCount ?? 0;
           const bCount = s.basketCount ?? itemsState.baskets.length;
-          const warnSuffix = itemsState.warnings.length ? ` · ${itemsState.warnings[0]}` : '';
+          const warnSuffix = warningSuffix(itemsState.warnings);
           if (runMeta?.preserveDecisions) {
             return getLanguage() === 'es'
-              ? `${fmtNum(totalItems)} ítems recargados; tus decisiones anteriores se conservaron.${warnSuffix}`
-              : `${fmtNum(totalItems)} items reloaded; your previous decisions were preserved.${warnSuffix}`;
+              ? `Se recargaron los ítems (${fmtNum(totalItems)}). Se conservaron tus decisiones.${warnSuffix}`
+              : `Reloaded the items (${fmtNum(totalItems)}) and kept your decisions.${warnSuffix}`;
           }
           return getLanguage() === 'es'
-            ? `${fmtNum(totalItems)} ${totalItems === 1 ? 'ítem cargado' : 'ítems cargados'} en ${fmtNum(bCount)} ${bCount === 1 ? 'canasta' : 'canastas'}. Ninguna decisión está seleccionada por defecto.${warnSuffix}`
-            : `${fmtNum(totalItems)} ${totalItems === 1 ? 'item loaded' : 'items loaded'} across ${fmtNum(bCount)} ${bCount === 1 ? 'basket' : 'baskets'}. No decision is selected by default.${warnSuffix}`;
+            ? `${fmtNum(totalItems)} ${totalItems === 1 ? 'ítem revisado' : 'ítems revisados'} en ${fmtNum(bCount)} ${bCount === 1 ? 'grupo' : 'grupos'}.${warnSuffix}`
+            : `${fmtNum(totalItems)} ${totalItems === 1 ? 'item reviewed' : 'items reviewed'} across ${fmtNum(bCount)} ${bCount === 1 ? 'group' : 'groups'}.${warnSuffix}`;
         });
         renderItemsResults();
       }
@@ -1194,11 +1311,11 @@ export function createItemUi({ getLanguage, t }) {
           opt.textContent = `${b.sourceLabel} (${fmtNum(b.itemCount ?? 0)})`;
           frag.append(opt);
         }
-        basketSelect.replaceChildren(frag);
+        replaceContents(basketSelect, frag);
         basketSelect.value = '';
       } else {
         basketWrap.hidden = true;
-        basketSelect.replaceChildren();
+        replaceContents(basketSelect);
       }
     }
     const statusSel = $('#items-filter-status');
@@ -1225,20 +1342,15 @@ export function createItemUi({ getLanguage, t }) {
   }
 
   function routeBadgeLabel(route) {
-    if (route === 'context') return t('Context model');
-    return t('Description model');
-  }
-
-  function contextStatusLabel(status) {
-    if (status === 'complete') return t('Complete tender context');
-    if (status === 'partial_fallback') return t('Partial context → description model used');
-    return t('No tender context');
+    return route === 'context'
+      ? t('Used item descriptions and tender details')
+      : t('Used item descriptions');
   }
 
   function renderBasketsSummary() {
     const container = $('#items-baskets-summary');
     if (!container) return;
-    container.replaceChildren();
+    replaceContents(container);
 
     const activeBasketKey = itemsState.filter.basketKey;
     const toDisplay = activeBasketKey
@@ -1256,7 +1368,9 @@ export function createItemUi({ getLanguage, t }) {
 
       const title = document.createElement('h3');
       title.className = 'basket-card-title';
-      title.textContent = basket.sourceLabel || basket.basketKey;
+      title.textContent = basket.sourceKind === 'paste' && !basket.title
+        ? t('Pasted items')
+        : basket.sourceLabel || basket.basketKey;
       const basketTitle = basket.title || basket.mlContext?.title || '';
       if (basketTitle && basketTitle !== basket.sourceLabel) {
         const sub = document.createElement('span');
@@ -1266,20 +1380,15 @@ export function createItemUi({ getLanguage, t }) {
         title.append(sub);
       }
 
-      const badges = document.createElement('div');
-      badges.className = 'basket-meta-badges';
-      badges.append(makePill(routeBadgeLabel(basket.route)));
-      if (basket.contextStatus === 'partial_fallback') {
-        badges.append(makePill(contextStatusLabel('partial_fallback'), 'caution'));
-      } else if (basket.contextStatus === 'complete') {
-        badges.append(makePill(contextStatusLabel('complete')));
-      }
-      if (basket.mixedAlert?.eligible && basket.mixedAlert?.alert) {
-        badges.append(makePill(t('Mixed-basket review cue'), 'emphasis'));
-      }
-
-      header.append(title, badges);
+      header.append(title);
+      if (basket.contextStatus !== 'partial_fallback') header.append(makePill(routeBadgeLabel(basket.route)));
       card.append(header);
+      if (basket.contextStatus === 'partial_fallback') {
+        const note = document.createElement('p');
+        note.className = 'basket-audit-preview';
+        note.textContent = t('Some tender details are missing. This review uses the item descriptions.');
+        card.append(note);
+      }
 
       // Normalize predictedSegmentCounts (array of { code, count, topSuggestedCount } or map)
       const rawSegs = basket.predictedSegmentCounts;
@@ -1299,12 +1408,19 @@ export function createItemUi({ getLanguage, t }) {
       const statsLine = document.createElement('p');
       statsLine.className = 'basket-stats-line';
       statsLine.textContent = getLanguage() === 'es'
-        ? `${fmtNum(ic)} ítems · ${fmtNum(sc)} sugerencias · ${fmtNum(rc)} revisión manual${uc ? ` · ${fmtNum(uc)} sin señal utilizable` : ''}`
-        : `${fmtNum(ic)} items · ${fmtNum(sc)} suggestions · ${fmtNum(rc)} manual review${uc ? ` · ${fmtNum(uc)} unusable` : ''}`;
+        ? `${fmtNum(ic)} ítems · ${fmtNum(sc)} con sugerencia · ${fmtNum(rc)} para revisar${uc ? ` · ${fmtNum(uc)} necesitan más descripción` : ''}`
+        : `${fmtNum(ic)} items · ${fmtNum(sc)} with a suggestion · ${fmtNum(rc)} to review${uc ? ` · ${fmtNum(uc)} need more description` : ''}`;
       card.append(statsLine);
 
+      const ma = basket.mixedAlert;
+      const hasMixedCue = Boolean(ma?.eligible && ma?.alert);
+      const contributors = ma?.contributingSegments?.filter((entry) => entry?.code && entry.count > 0) ?? [];
+      // The alert and the item results use the same description predictions on this route.
+      // On the context route, keep both rows because they can represent different items.
+      const sameSegmentLists = basket.route === 'desc' && hasMixedCue && contributors.length > 0;
+
       // Predicted segment breakdown chips (click to drill down)
-      if (segEntries.length > 0) {
+      if (segEntries.length > 0 && !sameSegmentLists) {
         const chips = document.createElement('div');
         chips.className = 'basket-segment-chips';
         segEntries.slice(0, 8).forEach(([code, count]) => {
@@ -1327,6 +1443,7 @@ export function createItemUi({ getLanguage, t }) {
               if (bSel) bSel.value = basket.basketKey;
             }
             renderBasketsSummary();
+            focusSegmentChip(basket.basketKey, 'filterSegment', code);
             requestPage(1);
           });
           chips.append(btn);
@@ -1335,33 +1452,34 @@ export function createItemUi({ getLanguage, t }) {
       }
 
       // Mixed-basket cue box
-      const ma = basket.mixedAlert;
       const isSmallBasket = usableCount >= 2 && usableCount <= 5;
-      if (ma?.eligible && ma?.alert) {
+      if (hasMixedCue) {
         const alertBox = document.createElement('div');
         alertBox.className = 'mixed-alert-box';
         const strong = document.createElement('strong');
-        strong.textContent = t('Mixed-basket review cue');
+        strong.textContent = t('Items may span several categories');
         const p1 = document.createElement('p');
-        p1.textContent = t('Line-item descriptions point to more than one UNSPSC segment. Review individual lines before choosing a single tender header category; this cue does not override the header automatically.');
+        p1.textContent = t('Compare the individual items before choosing a category for the whole tender.');
         alertBox.append(strong, p1);
-        if (Array.isArray(ma.contributingSegments) && ma.contributingSegments.length > 0) {
+        if (contributors.length > 0) {
           const contribLabel = document.createElement('p');
-          contribLabel.textContent = t('Segments driving this cue (description-only model):');
+          contribLabel.textContent = t(sameSegmentLists
+            ? 'Categories behind this alert'
+            : 'Categories behind this alert, based on the descriptions');
           alertBox.append(contribLabel);
           const contribChips = document.createElement('div');
           contribChips.className = 'basket-segment-chips';
-          ma.contributingSegments.slice(0, 8).forEach((entry) => {
-            if (!entry?.code || !(entry.count > 0)) return;
+          contributors.slice(0, 8).forEach((entry) => {
             const btn = document.createElement('button');
             btn.type = 'button';
-            const isSelected = itemsState.filter.mixedSegment === entry.code
+            const isSelected = (itemsState.filter.mixedSegment === entry.code
+              || (sameSegmentLists && itemsState.filter.segment === entry.code))
               && (!activeBasketKey || activeBasketKey === basket.basketKey);
             btn.setAttribute('aria-pressed', String(isSelected));
             btn.dataset.mixedSegment = entry.code;
             btn.textContent = `${segmentDisplay(entry.code)} (${fmtNum(entry.count)})`;
             btn.addEventListener('click', () => {
-              const nextMixed = itemsState.filter.mixedSegment === entry.code ? '' : entry.code;
+              const nextMixed = isSelected ? '' : entry.code;
               itemsState.filter.mixedSegment = nextMixed;
               itemsState.filter.segment = '';
               const segSel = $('#items-filter-segment');
@@ -1372,18 +1490,26 @@ export function createItemUi({ getLanguage, t }) {
                 if (bSel) bSel.value = basket.basketKey;
               }
               renderBasketsSummary();
+              focusSegmentChip(basket.basketKey, 'mixedSegment', entry.code);
               requestPage(1);
             });
             contribChips.append(btn);
           });
-          if (itemsState.filter.mixedSegment) {
+          const activeSegment = itemsState.filter.mixedSegment || (sameSegmentLists && itemsState.filter.segment);
+          if (activeSegment) {
             const clearBtn = document.createElement('button');
             clearBtn.type = 'button';
             clearBtn.dataset.clearMixedSegment = 'true';
             clearBtn.textContent = t('Show all items');
             clearBtn.addEventListener('click', () => {
               itemsState.filter.mixedSegment = '';
+              if (sameSegmentLists) {
+                itemsState.filter.segment = '';
+                const segSel = $('#items-filter-segment');
+                if (segSel) segSel.value = '';
+              }
               renderBasketsSummary();
+              focusSegmentChip(basket.basketKey, 'mixedSegment', activeSegment);
               requestPage(1);
             });
             contribChips.append(clearBtn);
@@ -1392,19 +1518,19 @@ export function createItemUi({ getLanguage, t }) {
         }
         if (isSmallBasket || ma.smallBasketCaveat) {
           const p2 = document.createElement('p');
-          p2.textContent = t('Small-basket note (2–5 items): recall of the mixed-basket cue is lower on very small baskets; inspect items directly.');
+          p2.textContent = t('With 2–5 items this alert can miss mixed groups. Review the items one by one.');
           alertBox.append(p2);
         }
         card.append(alertBox);
       } else if (ma?.eligible && !ma?.alert && (isSmallBasket || ma.smallBasketCaveat)) {
         const note = document.createElement('p');
         note.className = 'basket-audit-preview';
-        note.textContent = t('No mixed-basket cue triggered. Small-basket note (2–5 items): recall is lower on very small baskets; inspect items directly.');
+        note.textContent = t('Review small groups item by item, even when there is no alert.');
         card.append(note);
       } else if (ma === null && ($('#items-run-mixed')?.checked ?? true) && (!basketTitle || usableCount < 2)) {
         const note = document.createElement('p');
         note.className = 'basket-audit-preview';
-        note.textContent = t('Mixed-basket cue requires a tender title and at least two usable line items.');
+        note.textContent = t('Add a tender title and at least two usable item descriptions to check for mixed categories.');
         card.append(note);
       }
 
@@ -1412,11 +1538,10 @@ export function createItemUi({ getLanguage, t }) {
       if (basket.audit?.status === 'available') {
         const preview = document.createElement('div');
         preview.className = 'basket-audit-preview';
-        const posLabel = t(ARCHIVE_POSITION_LABELS[basket.audit.archivePosition] || basket.audit.archivePosition || '');
-        const archiveCode = basket.audit.archiveCode || t('Not specified');
+        const posLabel = t(ARCHIVE_POSITION_LABELS[basket.audit.archivePosition]);
         preview.textContent = getLanguage() === 'es'
-          ? `Auditoría de catálogo codificado (separada del modelo ML): encabezado ${archiveCode} · posición ${posLabel}. Usá la pestaña «Auditoría OCDS» para el reporte determinístico completo.`
-          : `Coded catalog audit (separate from ML): header ${archiveCode} · position ${posLabel}. Use the “OCDS Audit” tab for the full deterministic report.`;
+          ? `Comparación de códigos · ${posLabel}. Usá «Verificar códigos» para ver el detalle.`
+          : `Code comparison · ${posLabel}. Open “Check codes” for details.`;
         card.append(preview);
       }
 
@@ -1435,10 +1560,17 @@ export function createItemUi({ getLanguage, t }) {
     container.append(frag);
   }
 
+  function focusSegmentChip(basketKey, dataKey, code) {
+    const cards = document.querySelectorAll('#items-baskets-summary [data-basket-key]');
+    const card = Array.from(cards).find((element) => element.dataset.basketKey === basketKey);
+    const buttons = card?.querySelectorAll('.basket-segment-chips button') ?? [];
+    Array.from(buttons).find((button) => button.dataset[dataKey] === code)?.focus({ preventScroll: true });
+  }
+
   function renderItemsTable() {
     const body = $('#items-body');
     if (!body) return;
-    body.replaceChildren();
+    replaceContents(body);
 
     const pageItems = itemsState.currentPage.items || [];
     if (pageItems.length === 0) {
@@ -1473,19 +1605,17 @@ export function createItemUi({ getLanguage, t }) {
       if (itemsState.baskets.length > 1 && basket?.sourceLabel) {
         idParts.push(basket.sourceLabel);
       }
-      idParts.push(`${t('Source row')} ${item.sourceOrdinal}`);
+      idParts.push(`${t('Item row')} ${fmtNum(item.sourceOrdinal)}`);
       if (item.sourceId) idParts.push(`ID ${item.sourceId}`);
       const identity = document.createElement('span');
       identity.className = 'row-identity';
       identity.textContent = idParts.join(' · ');
       itemCell.append(identity);
 
-      if (item.route) {
+      if (item.route && itemsState.baskets.length > 1) {
         const routeTag = document.createElement('span');
         routeTag.className = 'item-route-tag';
-        routeTag.textContent = item.contextStatus === 'partial_fallback'
-          ? t('Description model (partial context)')
-          : routeBadgeLabel(item.route);
+        routeTag.textContent = routeBadgeLabel(item.route);
         itemCell.append(routeTag);
       }
 
@@ -1498,34 +1628,31 @@ export function createItemUi({ getLanguage, t }) {
 
       // Column 2: Model alternatives (no probability language!)
       const altCell = makeCell('Segment alternatives', t);
-      const statusBadge = document.createElement('span');
-      statusBadge.className = 'row-warning';
-      statusBadge.textContent = item.usable === false
-        ? t('Unusable input')
-        : item.status === 'suggestion'
-          ? t('Suggestion available')
-          : t('Manual review');
-      altCell.append(statusBadge);
+      const hasSuggestion = item.status === 'suggestion';
+      const statusLabel = item.usable === false
+        ? 'No category suggestions'
+        : hasSuggestion ? 'Suggestion available' : 'Review this item';
+      altCell.append(makePill(t(statusLabel), hasSuggestion ? '' : 'caution'));
 
       const alts = Array.isArray(item.alternatives) ? item.alternatives : [];
       if (alts.length > 0) {
         const list = document.createElement('div');
         list.className = 'item-alt-list';
-        alts.forEach((alt, idx) => {
+        for (const alt of alts) {
           const entry = document.createElement('div');
           entry.className = 'item-alt-entry';
           const fallbackLabel = getLanguage() === 'es'
             ? (alt.label_es ?? alt.label ?? '')
             : (alt.label ?? alt.label_es ?? '');
-          const prefix = idx === 0 ? `${t('Top alternative')} · ` : '';
-          entry.textContent = `${prefix}${segmentDisplay(alt.code, fallbackLabel)}`;
+          const name = document.createElement('strong');
+          name.textContent = segmentName(alt.code) || fallbackLabel || alt.code;
+          const code = document.createElement('small');
+          code.className = 'row-identity';
+          code.textContent = `${t('DNCP code')} ${alt.code}`;
+          entry.append(name, code);
           list.append(entry);
-        });
+        }
         altCell.append(list);
-      } else {
-        const none = document.createElement('div');
-        none.textContent = t('No alternatives');
-        altCell.append(none);
       }
 
       // Column 3: Independent human decision (never pre-selected)
@@ -1641,6 +1768,8 @@ export function createItemUi({ getLanguage, t }) {
     let absentCount = 0;
     let qtyMissingCount = 0;
     let valChangeCount = 0;
+    let comparableCount = 0;
+    let tenderDiscrepancyCount = 0;
 
     for (const b of baskets) {
       const f = b.audit?.flags || {};
@@ -1650,28 +1779,47 @@ export function createItemUi({ getLanguage, t }) {
       if (f.archiveAbsent) absentCount += 1;
       if (f.quantityMissing) qtyMissingCount += 1;
       if (f.valueWinnersChange) valChangeCount += 1;
+      if (hasComparableCategories(b.audit)) {
+        comparableCount += 1;
+        if (f.homogeneousDisagreement || f.mixedOutsideComodes || f.archiveAbsent) {
+          tenderDiscrepancyCount += 1;
+        }
+      }
     }
 
     const summaryEl = $('#audit-summary-text');
     if (summaryEl) {
-      const primarySignals = homoDisagree + mixedOutside + absentCount;
-      summaryEl.textContent = getLanguage() === 'es'
-        ? `${fmtNum(baskets.length)} ${baskets.length === 1 ? 'convocatoria evaluada' : 'convocatorias evaluadas'} · ${fmtNum(primarySignals)} ${primarySignals === 1 ? 'señal principal de discrepancia' : 'señales principales de discrepancia'}`
-        : `${fmtNum(baskets.length)} ${baskets.length === 1 ? 'tender evaluated' : 'tenders evaluated'} · ${fmtNum(primarySignals)} ${primarySignals === 1 ? 'primary discrepancy signal' : 'primary discrepancy signals'}`;
+      const spanish = getLanguage() === 'es';
+      const uncomparableCount = baskets.length - comparableCount;
+      const parts = [];
+      if (comparableCount) {
+        const total = fmtNum(comparableCount);
+        const differences = fmtNum(tenderDiscrepancyCount);
+        parts.push(spanish
+          ? `${total} ${comparableCount === 1 ? 'convocatoria comparable' : 'convocatorias comparables'} · ${differences} con posibles diferencias entre la categoría del llamado y los ítems.`
+          : `${total} comparable ${comparableCount === 1 ? 'tender' : 'tenders'} · ${differences} with possible differences between the tender and item categories.`);
+      }
+      if (uncomparableCount) {
+        const total = fmtNum(uncomparableCount);
+        parts.push(spanish
+          ? `No se pudieron comparar las categorías del llamado y los ítems en ${total} ${uncomparableCount === 1 ? 'convocatoria' : 'convocatorias'}.`
+          : `Could not compare the tender and item categories in ${total} ${uncomparableCount === 1 ? 'tender' : 'tenders'}.`);
+      }
+      summaryEl.textContent = parts.join(' ') || t('There are no tenders in the file.');
     }
 
     const cardsEl = $('#audit-cards');
     if (cardsEl) {
       const stats = [
-        [baskets.length, 'Audited tenders'],
-        [mixedCount, 'Confirmed mixed baskets'],
-        [homoDisagree, 'Homogeneous disagreement'],
-        [mixedOutside, 'Mixed header outside modes'],
-        [absentCount, 'Header absent from items'],
-        [qtyMissingCount, 'Tenders with missing quantity'],
+        [baskets.length, 'Tenders in the file'],
+        [mixedCount, 'Several item categories'],
+        [homoDisagree, 'All items in another category'],
+        [mixedOutside, 'Tender category outside the most frequent item categories'],
+        [absentCount, 'Tender category absent from the items'],
+        [qtyMissingCount, 'Tenders with missing item quantities'],
       ];
       if (valChangeCount > 0) {
-        stats.push([valChangeCount, 'Value winners differ from count']);
+        stats.push([valChangeCount, 'Top categories by amount and item count differ']);
       }
       const frag = document.createDocumentFragment();
       for (const [num, labelKey] of stats) {
@@ -1684,12 +1832,12 @@ export function createItemUi({ getLanguage, t }) {
         card.append(strong, span);
         frag.append(card);
       }
-      cardsEl.replaceChildren(frag);
+      replaceContents(cardsEl, frag);
     }
 
     const body = $('#audit-body');
     if (!body) return;
-    body.replaceChildren();
+    replaceContents(body);
     const frag = document.createDocumentFragment();
 
     const pageSize = auditState.pageSize || 50;
@@ -1710,12 +1858,14 @@ export function createItemUi({ getLanguage, t }) {
       // Col 1: Tender identity
       const tenderCell = makeCell('Tender', t);
       const labelEl = document.createElement('span');
-      labelEl.textContent = basket.sourceLabel || basket.basketKey;
+      labelEl.textContent = basket.title || basket.sourceLabel || basket.basketKey;
+      if (basket.title) labelEl.lang = 'es';
       tenderCell.append(labelEl);
 
       const idBits = [];
-      if (basket.auditHeader?.ocid && basket.auditHeader.ocid !== basket.sourceLabel) {
-        idBits.push(basket.auditHeader.ocid);
+      const reference = basket.auditHeader?.ocid || basket.sourceLabel;
+      if (reference && reference !== labelEl.textContent) {
+        idBits.push(reference);
       }
       if (basket.auditHeader?.releaseId) {
         idBits.push(`ID ${basket.auditHeader.releaseId}`);
@@ -1734,7 +1884,7 @@ export function createItemUi({ getLanguage, t }) {
       if (a.status !== 'available') {
         const unavailable = document.createElement('span');
         unavailable.className = 'row-warning';
-        unavailable.textContent = t('Audit unavailable: missing required catalog or header codes.');
+        unavailable.textContent = t('There is not enough information to compare the tender category and the item codes.');
         detailCell.append(unavailable);
       } else {
         const ul = document.createElement('ul');
@@ -1743,48 +1893,48 @@ export function createItemUi({ getLanguage, t }) {
         const addLine = (labelKey, valueText) => {
           const li = document.createElement('li');
           const strong = document.createElement('strong');
-          strong.textContent = `${t(labelKey)}: `;
-          li.append(strong, document.createTextNode(valueText));
+          strong.textContent = t(labelKey);
+          li.append(strong, document.createTextNode(` · ${valueText}`));
           ul.append(li);
         };
 
         const auditNameFor = (code, namesObj) => {
           const lang = getLanguage();
           const label = namesObj?.[lang] ?? namesObj?.es ?? namesObj?.en ?? segmentName(code);
-          return label && label !== code ? `${code} · ${label}` : String(code);
+          return label && label !== code ? `${label} (${code})` : String(code);
         };
 
         const headerText = a.archiveCode
-          ? `${auditNameFor(a.archiveCode, a.archiveNames)}${a.archiveRegime ? ` (${a.archiveRegime})` : ''}`
+          ? auditNameFor(a.archiveCode, a.archiveNames)
           : t('Not specified');
-        addLine('Archive header', headerText);
-        addLine('Archive position', t(ARCHIVE_POSITION_LABELS[a.archivePosition] || a.archivePosition || ''));
+        addLine('Category in the file', headerText);
+        addLine('Comparison with items', t(ARCHIVE_POSITION_LABELS[a.archivePosition]));
 
         const winners = Array.isArray(a.countWinners) ? a.countWinners : [];
         if (winners.length) {
-          addLine('Item-count mode(s)', winners.map((c) => auditNameFor(c, a.segmentNames?.[c])).join(', '));
+          addLine('Most frequent item categories', winners.map((c) => auditNameFor(c, a.segmentNames?.[c])).join(' · '));
         }
 
         if (a.segmentCounts && typeof a.segmentCounts === 'object') {
           const segParts = Object.entries(a.segmentCounts)
             .sort((x, y) => y[1] - x[1])
-            .map(([code, count]) => `${code} (${fmtNum(count)})`);
+            .map(([code, count]) => `${auditNameFor(code, a.segmentNames?.[code])} × ${fmtNum(count)}`);
           if (segParts.length) {
-            addLine('Item segments', segParts.join(' · '));
+            addLine('Item categories', segParts.join(' · '));
           }
         }
 
         if (v.eligible) {
-          const valWinners = Array.isArray(v.winners) ? v.winners.join(', ') : '';
+          const valWinners = v.winners.map((code) => auditNameFor(code, a.segmentNames?.[code])).join(' · ');
           const changed = v.winnerSetChanged
-            ? t('differs from item-count mode')
-            : t('matches item-count mode');
-          addLine('Value check', `${v.currency || ''} · ${valWinners} (${changed})`.trim());
+            ? t('different from the most frequent item categories')
+            : t('matches the most frequent item categories');
+          addLine('Check by amount', `${v.currency} · ${valWinners} (${changed})`);
         } else if (Array.isArray(v.ineligibleReasons) && v.ineligibleReasons.length) {
           const reasons = v.ineligibleReasons
-            .map((r) => t(INELIGIBLE_REASON_LABELS[r] || r))
+            .map((r) => t(INELIGIBLE_REASON_LABELS[r]))
             .join(', ');
-          addLine('Value check', `${t('Ineligible')} (${reasons})`);
+          addLine('Check by amount', `${t('Cannot calculate')} (${reasons})`);
         }
         detailCell.append(ul);
       }
@@ -1795,14 +1945,14 @@ export function createItemUi({ getLanguage, t }) {
       flagsWrap.className = 'audit-flags-wrap';
 
       const flagSpecs = [
-        [f.homogeneousDisagreement, 'Homogeneous disagreement', 'emphasis'],
-        [f.mixedOutsideComodes, 'Mixed header outside modes', 'emphasis'],
-        [f.archiveAbsent, 'Header absent from items', 'emphasis'],
-        [f.mixedConfirmed, 'Mixed basket (confirmed)', 'caution'],
-        [f.classificationIncomplete, 'Incomplete item classification', 'caution'],
-        [f.quantityMissing, 'Missing item quantity', ''],
-        [f.valueWinnersChange, 'Value winners differ', 'caution'],
-        [f.positiveQuantityValueWinnersChange, 'Positive-qty value differs', 'caution'],
+        [f.homogeneousDisagreement, 'All items in another category', 'emphasis'],
+        [f.mixedOutsideComodes, 'The tender category is not among the most frequent categories of the coded items. Review the details.', 'emphasis'],
+        [f.archiveAbsent, 'Tender category absent from the items', 'emphasis'],
+        [f.mixedConfirmed, 'Items have more than one category', ''],
+        [f.classificationIncomplete, 'Some item codes are missing or unrecognized', 'caution'],
+        [f.quantityMissing, 'Some items are missing quantities', 'caution'],
+        [f.valueWinnersChange, 'Top categories by amount and item count differ', 'caution'],
+        [f.positiveQuantityValueWinnersChange, 'Check by amount differs when only positive quantities are used', 'caution'],
       ];
       let anyFlag = false;
       for (const [active, labelKey, variant] of flagSpecs) {
@@ -1811,8 +1961,8 @@ export function createItemUi({ getLanguage, t }) {
           flagsWrap.append(makePill(t(labelKey), variant));
         }
       }
-      if (!anyFlag && a.status === 'available') {
-        flagsWrap.append(makePill(t('No discrepancy flag')));
+      if (!anyFlag && hasComparableCategories(a)) {
+        flagsWrap.append(makePill(t('No differences flagged')));
       }
       flagCell.append(flagsWrap);
 

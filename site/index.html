@@ -49,102 +49,39 @@
 <main id="home">
 <section class="hero shell">
 <div class="hero-copy">
-<p class="eyebrow">
-<span class="dot">
-</span>
-      COMPRAS PÚBLICAS · PARAGUAY
-     </p>
-<h1>
-      Encontrá categorías para
-      <em>
-       revisar.
-      </em>
-</h1>
-<p class="hero-text">
-      Ingresá el título de una convocatoria y explorá hasta tres categorías de la DNCP.
-     </p>
+<p class="eyebrow">COMPRAS PÚBLICAS · PARAGUAY</p>
+<h1>Explorá categorías de compras públicas.</h1>
+<p class="hero-text">Revisá títulos, ítems o códigos de la DNCP desde tu navegador.</p>
 </div>
-</section>
-<section class="model-intro shell" id="about" aria-labelledby="about-heading">
-  <div>
-    <h2 id="about-heading">¿Qué es compras-py?</h2>
-    <p>Es un modelo de aprendizaje automático que clasifica licitaciones por su título en español. Aprendió a relacionar palabras con categorías a partir de 8.734 licitaciones de 2025 del portal de la Dirección Nacional de Contrataciones Públicas (DNCP).</p>
-    <p>Cuando ingresás un título, sugiere hasta tres de las nueve categorías que reconoce. Si el título es ambiguo, puede marcarlo para revisión manual.</p>
-  </div>
-  <div class="model-example">
-    <a class="model-source" href="https://www.contrataciones.gov.py/licitaciones/convocatoria/1f1640c9-7dc6-6e6e-9031-47172981f5c4.html" target="_blank" rel="noopener noreferrer">Convocatoria DNCP 490249 <span aria-hidden="true">↗</span></a>
-    <dl>
-      <dt>Título de la convocatoria</dt>
-      <dd>Adquisición de agua mineral</dd>
-      <dt>Primera sugerencia del modelo</dt>
-      <dd>50000000 · Alimentos, bebidas y tabaco</dd>
-    </dl>
-    <a class="text-link" href="#single-result" data-example="ADQUISICION DE AGUA MINERAL" data-english="Purchase of mineral water">Probar este título en el revisor <span aria-hidden="true">→</span></a>
-  </div>
 </section>
 <section class="workspace-section" id="reviewer">
 <div class="shell">
 <div class="section-heading">
-<div>
-<p class="eyebrow">
-        EL REVISOR
-       </p>
-<h2>
-        Empezá con un título.
-       </h2>
-<p>
-        Revisá una convocatoria o trabajá con un archivo pequeño.
-       </p>
-</div>
 <div class="model-controls">
-<span class="status" id="model-status" role="status">
-<span class="status-dot">
-</span>
-       Cargando modelo
-      </span>
+<span class="status" id="model-status" role="status"><span class="status-dot"></span>Cargando modelo</span>
 <button class="retry-model" id="retry-model" type="button" hidden>Reintentar la carga del modelo</button>
 </div>
 </div>
 <noscript><p class="no-js-note">El revisor necesita JavaScript para cargar el modelo y analizar títulos. Activá JavaScript y volvé a cargar la página para usarlo.</p></noscript>
 <div class="workspace">
+<h2 class="visually-hidden">Revisar convocatorias</h2>
 <div aria-label="Modo de revisión" class="tabs" role="tablist">
-<button aria-controls="panel-single" aria-selected="true" id="tab-single" role="tab" tabindex="0" type="button">
-        Un título
-       </button>
-<button aria-controls="panel-batch" aria-selected="false" id="tab-batch" role="tab" tabindex="-1" type="button">
-        Archivo CSV
-        <span class="tab-meta">
-         hasta 100 filas
-        </span>
-</button>
-<button aria-controls="panel-items" aria-selected="false" id="tab-items" role="tab" tabindex="-1" type="button">
-        Ítems / OCDS
-        <span class="tab-meta">
-         56 segmentos
-        </span>
-</button>
-<button aria-controls="panel-audit" aria-selected="false" id="tab-audit" role="tab" tabindex="-1" type="button">
-        Auditoría OCDS
-        <span class="tab-meta">
-         reglas
-        </span>
-</button>
+<button aria-controls="panel-single" aria-selected="true" id="tab-single" role="tab" tabindex="0" type="button">Por título</button>
+<button aria-controls="panel-items" aria-selected="false" id="tab-items" role="tab" tabindex="-1" type="button">Por ítems</button>
+<button aria-controls="panel-audit" aria-selected="false" id="tab-audit" role="tab" tabindex="-1" type="button">Verificar códigos</button>
 </div>
 <section aria-labelledby="tab-single" id="panel-single" role="tabpanel">
-<div class="panel-grid">
+<div class="title-modes" role="group" aria-label="Cantidad de títulos">
+<button id="title-mode-single" type="button" aria-controls="title-single-fields" aria-pressed="true">Un título</button>
+<button id="title-mode-batch" type="button" aria-controls="panel-batch" aria-pressed="false">Varios títulos (CSV)</button>
+</div>
+<div id="title-single-fields" class="panel-grid">
 <div class="input-column">
-<div class="step-label">
-<span>
-           01
-          </span>
-          INGRESAR
-         </div>
 <label class="field-label" for="title-input">
           Título de la convocatoria
          </label>
-<textarea aria-describedby="input-mode-note" id="title-input" maxlength="2000" placeholder="Ingresá el título original de la convocatoria en español" readonly="" rows="4">Adquisición de combustibles y lubricantes para vehículos</textarea>
-<p class="sample-note" id="input-mode-note">Se muestra el título original en español, que usa el modelo.</p>
-<button class="custom-title" id="custom-title" type="button">Ingresar mi propio título en español →</button>
+<textarea aria-describedby="input-mode-note" id="title-input" maxlength="2000" placeholder="Pegá el título original en español" rows="3"></textarea>
+<p class="sample-note" id="input-mode-note"></p>
 <div class="input-meta">
 <span>
            Solo se usa el texto del título.
@@ -159,39 +96,34 @@
            →
           </span>
 </button>
-<div class="examples">
-<p>
-           Probá un ejemplo:
-          </p>
+<div class="examples title-examples">
+<button data-example="ADQUISICION DE AGUA MINERAL" data-english="Purchase of mineral water" type="button">Probar con «Adquisición de agua mineral» <span aria-hidden="true">→</span></button>
+<details class="more-examples">
+<summary>Más ejemplos</summary>
 <div class="chips">
-<button data-english="Purchase of fuel and lubricants for vehicles" data-example="Adquisición de combustibles y lubricantes para vehículos">
-            Combustible y lubricantes
-            <span>
-             ↗
-            </span>
-</button>
-<button data-english="Purchase of assorted supplies" data-example="Adquisición de insumos varios">
-            Insumos varios
-            <span>
-             ↗
-            </span>
-</button>
-<button data-english="Construction of a hospital wing" data-example="Construcción de pabellón hospitalario">
-            Construcción hospitalaria
-            <span>
-             ↗
-            </span>
-</button>
+<button data-english="Purchase of fuel and lubricants for vehicles" data-example="Adquisición de combustibles y lubricantes para vehículos" type="button">Combustible y lubricantes</button>
+<button data-english="Purchase of assorted supplies" data-example="Adquisición de insumos varios" type="button">Insumos varios</button>
+<button data-english="Construction of a hospital wing" data-example="Construcción de pabellón hospitalario" type="button">Construcción hospitalaria</button>
 </div>
+</details>
 </div>
+<details class="scope-details">
+<summary>Ver las 9 categorías de este modo</summary>
+<ul>
+<li>Combustibles y lubricantes · 15000000</li>
+<li>Vehículos y accesorios · 25000000</li>
+<li>Tecnologías de información y telecomunicaciones · 43000000</li>
+<li>Equipos y suministros de oficina · 44000000</li>
+<li>Alimentos, bebidas y tabaco · 50000000</li>
+<li>Producción y mantenimiento de maquinaria · 73000000</li>
+<li>Limpieza industrial · 76000000</li>
+<li>Transporte, almacenaje y correo · 78000000</li>
+<li>Viajes, alimentación, alojamiento y entretenimiento · 90000000</li>
+</ul>
+<p>Otros rubros pueden quedar fuera de este modo. Revisá el pliego antes de decidir.</p>
+</details>
 </div>
 <div class="result-column">
-<div class="step-label">
-<span>
-           02
-          </span>
-          REVISAR Y DECIDIR
-         </div>
 <div class="visually-hidden" id="single-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
 <div class="empty-state" id="single-result" tabindex="-1">
 <div aria-hidden="true" class="empty-icon">
@@ -206,8 +138,7 @@
 </div>
 </div>
 </div>
-</section>
-<section aria-labelledby="tab-batch" hidden="" id="panel-batch" role="tabpanel">
+<section aria-label="Varios títulos" hidden="" id="panel-batch">
 <div class="batch-intro">
 <div>
 <div class="step-label">
@@ -243,6 +174,7 @@
          </span>
 </label>
 </div>
+<p class="file-help"><a href="assets/ejemplo-titulos.csv" download>Descargar CSV de ejemplo</a> · El archivo se procesa en tu navegador.</p>
 <div class="batch-message" id="batch-message" role="status">
         Hasta 100 filas · columnas separadas por comas · se admiten comillas
        </div>
@@ -289,6 +221,7 @@
 </div>
 </div>
 </section>
+</section>
 <section aria-labelledby="tab-items" hidden="" id="panel-items" role="tabpanel">
 <div class="items-panel-body">
 <div class="items-input-grid">
@@ -304,6 +237,17 @@
           Cada línea no vacía se evalúa por separado. Se conservan duplicados y el número de línea original.
          </p>
 <textarea aria-describedby="items-textarea-hint" id="items-textarea" placeholder="Ej. Gasoil común&#10;Nafta súper&#10;Lubricante 15W40" rows="5"></textarea>
+<div class="items-actions">
+<button class="button primary" id="items-analyze" type="button">
+           Revisar ítems
+           <span aria-hidden="true">→</span>
+</button>
+<button class="button secondary" hidden="" id="items-cancel" type="button">
+           Cancelar proceso
+          </button>
+</div>
+<details class="context-details" id="items-context-details">
+<summary>Agregar datos de la convocatoria (opcional)</summary>
 <fieldset class="context-fieldset" id="items-context-fieldset">
 <legend>Contexto opcional de la convocatoria</legend>
 <p class="field-hint">
@@ -350,15 +294,7 @@
 <input checked="" id="items-run-mixed" type="checkbox"/>
 <label for="items-run-mixed">Calcular alerta de canasta mixta cuando haya título y al menos dos ítems</label>
 </div>
-<div class="items-actions">
-<button class="button primary" id="items-analyze" type="button">
-           Revisar ítems
-           <span aria-hidden="true">→</span>
-</button>
-<button class="button secondary" hidden="" id="items-cancel" type="button">
-           Cancelar proceso
-          </button>
-</div>
+</details>
 <div class="examples">
 <p>Probá una canasta de ejemplo:</p>
 <div class="chips">
@@ -380,19 +316,21 @@
          </div>
 <h3>CSV de ítems o JSON OCDS</h3>
 <p class="field-hint">
-          Cargá un CSV UTF-8 con una columna <code>description</code> (o <code>descripcion</code>) y columnas opcionales de licitación, o un archivo JSON OCDS (release, release package o record package con <code>compiledRelease</code>). Los códigos del catálogo nunca ingresan al modelo de IA.
+          Cargá un CSV con una columna <code>description</code> o <code>descripcion</code>, o un archivo JSON OCDS de la DNCP. Cada ítem se revisa por separado.
          </p>
 <input accept=".csv,.json,text/csv,application/json" class="visually-hidden" id="items-file" type="file"/>
 <label class="upload-button" for="items-file">
           Elegir CSV de ítems o JSON OCDS
           <span aria-hidden="true">↑</span>
 </label>
+<p class="file-help"><a href="assets/ejemplo-items.csv" download>Descargar CSV de ejemplo</a> · <a href="https://www.contrataciones.gov.py/datos/convocatorias">Datos de convocatorias de la DNCP ↗</a></p>
+<p class="field-hint">El archivo se procesa en tu navegador.</p>
 <div class="checkbox-row">
 <input id="items-single-basket" type="checkbox"/>
 <label for="items-single-basket">Tratar un CSV sin columna de licitación como una sola canasta</label>
 </div>
 <p class="field-hint">
-          Si cargás un archivo grande, el procesamiento corre en un Worker local con resultados paginados.
+          Los resultados de archivos grandes se muestran por páginas.
          </p>
 </div>
 </div>
@@ -485,7 +423,7 @@
          </div>
 <h3>Verificá coherencia entre encabezado e ítems codificados</h3>
 <p>
-          Subí un archivo JSON OCDS o un CSV codificado con el código de encabezado y los códigos de catálogo de los ítems (<code>catalogoNivel5DNCP</code>). Esta auditoría aplica reglas determinísticas locales, no descarga modelos de aprendizaje automático y no modifica tu archivo.
+          Subí un JSON OCDS o un CSV con la categoría del llamado y los códigos de catálogo de los ítems. El control usa reglas fijas en tu navegador.
          </p>
 </div>
 <div class="audit-upload-controls">
@@ -499,6 +437,7 @@
          </button>
 </div>
 </div>
+<p class="file-help"><a href="assets/ejemplo-codigos.csv" download>Descargar CSV de ejemplo</a> · <a href="https://www.contrataciones.gov.py/datos/convocatorias">Datos de convocatorias de la DNCP ↗</a> · El archivo se procesa en tu navegador.</p>
 <div class="audit-options-row">
 <div class="checkbox-row">
 <input id="audit-single-basket" type="checkbox"/>
@@ -509,7 +448,7 @@
         </button>
 </div>
 <div class="batch-message" id="audit-message" role="status">
-        Las banderas de auditoría identifican casos para revisión humana; no reemplazan automáticamente la categoría del encabezado.
+        Las señales indican qué casos conviene revisar. Consultá los detalles antes de decidir.
        </div>
 <div class="selection-box" hidden="" id="audit-selection-box"></div>
 <div hidden="" id="audit-results">
@@ -562,6 +501,23 @@
 </div>
 </div>
 </section>
+<section class="model-intro shell" id="about" aria-labelledby="about-heading">
+  <div>
+    <h2 id="about-heading">¿Qué es compras-py?</h2>
+    <p>Es una herramienta independiente para revisar compras públicas de Paraguay. Podés explorar categorías por título o por ítems y verificar la coherencia de códigos ya asignados.</p>
+    <p>El modelo de títulos aprendió de 8.734 licitaciones de 2025 del portal de la Dirección Nacional de Contrataciones Públicas (DNCP). Sugiere hasta tres de las nueve categorías que reconoce y puede pedir revisión manual.</p>
+  </div>
+  <div class="model-example">
+    <a class="model-source" href="https://www.contrataciones.gov.py/licitaciones/convocatoria/1f1640c9-7dc6-6e6e-9031-47172981f5c4.html" target="_blank" rel="noopener noreferrer">Convocatoria DNCP 490249 <span aria-hidden="true">↗</span></a>
+    <dl>
+      <dt>Título de la convocatoria</dt>
+      <dd>Adquisición de agua mineral</dd>
+      <dt>Primera sugerencia del modelo</dt>
+      <dd>50000000 · Alimentos, bebidas y tabaco</dd>
+    </dl>
+    <a class="text-link" href="#single-result" data-example="ADQUISICION DE AGUA MINERAL" data-english="Purchase of mineral water">Probar este título en el revisor <span aria-hidden="true">→</span></a>
+  </div>
+</section>
 <section class="information shell" id="how-it-works">
 <div class="info-header">
 <div>
@@ -584,10 +540,10 @@
        01 /
       </span>
 <h3>
-       Ingresá el título
+       Por título
       </h3>
 <p>
-       Pegá una convocatoria en español o cargá un archivo CSV pequeño.
+       Ingresá un título en español o cargá un CSV de hasta 100 títulos. Este modo reconoce nueve categorías.
       </p>
 </article>
 <article>
@@ -595,10 +551,10 @@
        02 /
       </span>
 <h3>
-       Compará opciones
+       Por ítems
       </h3>
 <p>
-       El modelo ordena hasta tres categorías entrenadas. Algunas entradas se marcan para revisión manual.
+       Pegá descripciones o cargá un archivo. Para cada ítem, podés revisar hasta tres sugerencias entre 56 categorías.
       </p>
 </article>
 <article>
@@ -606,10 +562,10 @@
        03 /
       </span>
 <h3>
-       Confirmá o corregí
+       Verificar códigos
       </h3>
 <p>
-       Elegí una alternativa, indicá otra categoría o dejá constancia de que requiere revisión.
+       Revisá la coherencia entre el código del llamado y los códigos de ítems ya asignados.
       </p>
 </article>
 </div>
@@ -626,7 +582,7 @@
        de partida.
       </h2>
 <p>
-       El modelo conoce nueve categorías, no todo el catálogo. Los títulos ambiguos o fuera de ese conjunto pueden producir sugerencias incorrectas.
+       El modelo de títulos reconoce nueve categorías. El de ítems explora 56 segmentos. Ambos pueden equivocarse y señalar casos para revisión manual. El control de códigos usa reglas fijas.
       </p>
 <a class="text-link" href="https://github.com/jkkma/compras-py">
        Ver metodología y código
