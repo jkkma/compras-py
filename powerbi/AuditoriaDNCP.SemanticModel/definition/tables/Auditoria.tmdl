@@ -1,0 +1,120 @@
+/// Un registro del exportador puede aparecer bajo varios motivos.
+table Auditoria
+
+	measure 'Total del lote' = COALESCE(CALCULATE(DISTINCTCOUNT(Auditoria[Registro]), REMOVEFILTERS(Auditoria)), 0)
+		formatString: #,0
+
+	measure 'Para revisar' = COALESCE(CALCULATE(DISTINCTCOUNT(Auditoria[Registro]), Auditoria[Con alerta] = TRUE()), 0)
+		formatString: #,0
+
+	measure 'Origen del lote' = CALCULATE(SELECTEDVALUE(Auditoria[Fuente], "CSV de auditoría · vacío"), REMOVEFILTERS(Auditoria))
+
+	column Registro
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: source_ordinal
+
+	column Llamado
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Llamado
+
+	column Cabecera
+		dataType: string
+		summarizeBy: none
+		sourceColumn: archive_code
+
+	column 'Segmentos frecuentes'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: count_winners
+
+	column Ítems
+		dataType: int64
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: item_count
+
+	column Motivo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Motivo
+		sortByColumn: Orden
+
+	column Hallazgos
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Hallazgos
+		sortByColumn: Prioridad
+
+	column Orden
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: Orden
+
+	column Prioridad
+		dataType: int64
+		isHidden
+		formatString: #,0
+		summarizeBy: none
+		sourceColumn: Prioridad
+
+	column 'Con alerta'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: ConAlerta
+
+	column Fuente
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Fuente
+
+	partition Auditoria = m
+		mode: import
+		source =
+			let
+			    Ruta = Text.Trim(ArchivoAuditoria ?? ""),
+			    Binario = if Ruta = "" then EjemploCSV else File.Contents(Ruta),
+			    CSV = Csv.Document(Binario, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+			    Cabeceras = Table.PromoteHeaders(CSV, [PromoteAllScalars = true]),
+			    Campos = {
+			        "source_ordinal", "basket_key", "ocid", "release_id", "source_label", "audit_status",
+			        "archive_code", "archive_regime", "item_count", "unknown_item_count", "count_winners",
+			        "homogeneous_disagreement", "mixed_outside_comodes", "quantity_missing", "value_winners_change"
+			    },
+			    Faltantes = List.Difference(Campos, Table.ColumnNames(Cabeceras)),
+			    Datos = if List.IsEmpty(Faltantes) then Table.SelectColumns(Cabeceras, Campos)
+			        else error ("Se requiere el CSV exportado desde Verificar códigos. Faltan: " & Text.Combine(Faltantes, ", ")),
+			    Tipos = Table.TransformColumnTypes(
+			        Table.ReplaceValue(Datos, "", null, Replacer.ReplaceValue, {"unknown_item_count", "value_winners_change"}),
+			        {{"source_ordinal", Int64.Type}, {"item_count", Int64.Type}, {"unknown_item_count", Int64.Type},
+			         {"homogeneous_disagreement", type logical}, {"mixed_outside_comodes", type logical},
+			         {"quantity_missing", type logical}, {"value_winners_change", type logical}}, "en-US"),
+			    Identificados = Table.AddColumn(Tipos, "Llamado", each
+			        List.First(List.Select({[ocid], [release_id], [source_label], [basket_key]}, (id) => id <> null and id <> "")), type text),
+			    Revisados = Table.AddColumn(Identificados, "Alertas", each
+			        if [audit_status] <> "available" then {[Orden = 8, Motivo = "Auditoría no disponible"]}
+			        else List.RemoveNulls({
+			            if [homogeneous_disagreement] then [Orden = 1, Motivo = "Desacuerdo en lote homogéneo"] else null,
+			            if [mixed_outside_comodes] then [Orden = 2, Motivo = "Desacuerdo en lote mixto"] else null,
+			            if [archive_regime] = "unmapped" then [Orden = 3, Motivo = "Cabecera sin identificar"] else null,
+			            if [item_count] = 0 or [unknown_item_count] > 0 then [Orden = 4, Motivo = "Clasificación incompleta o sin ítems"] else null,
+			            if [quantity_missing] then [Orden = 5, Motivo = "Falta cantidad"] else null,
+			            if [value_winners_change] = true then [Orden = 6, Motivo = "Cambian los líderes por valor"] else null,
+			            if [archive_regime] = "legacy" then [Orden = 7, Motivo = "Cabecera de catálogo anterior"] else null
+			        }), type list),
+			    Marcados = Table.AddColumn(Revisados, "ConAlerta", each not List.IsEmpty([Alertas]), type logical),
+			    ConPrioridad = Table.AddColumn(Marcados, "Prioridad", each if [ConAlerta] then [Alertas]{0}[Orden] else 9, Int64.Type),
+			    ConResumen = Table.AddColumn(ConPrioridad, "Hallazgos", each Text.Combine(List.Transform([Alertas], (a) => a[Motivo]), " · "), type text),
+			    TodasLasFilas = Table.TransformColumns(ConResumen, {{"Alertas", each if List.IsEmpty(_) then {[Orden = 9, Motivo = "Sin alertas"]} else _, type list}}),
+			    PorAlerta = Table.ExpandRecordColumn(Table.ExpandListColumn(TodasLasFilas, "Alertas"), "Alertas", {"Orden", "Motivo"}),
+			    ConFuente = Table.AddColumn(PorAlerta, "Fuente", each if Ruta = "" then "Lote de ejemplo" else "CSV de auditoría", type text),
+			    Resultado = Table.SelectColumns(ConFuente, {"source_ordinal", "Llamado", "archive_code", "count_winners", "item_count",
+			        "Motivo", "Hallazgos", "Orden", "Prioridad", "ConAlerta", "Fuente"})
+			in
+			    Resultado

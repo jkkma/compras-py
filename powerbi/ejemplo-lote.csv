@@ -1,0 +1,11 @@
+tender_id,item_id,descripcion,codigo_catalogo,esquema,cantidad,precio_unitario,moneda,archive_code
+001,1,Nafta,15101506-001,catalogoNivel5DNCP,1,8500,PYG,50000000
+001,2,Gasoil,15101505-001,catalogoNivel5DNCP,,8250,PYG,50000000
+002,1,Nafta,15101506-001,catalogoNivel5DNCP,1,8500,PYG,51000000
+002,2,Harina,50101500-001,catalogoNivel5DNCP,1,8500,PYG,51000000
+003,1,Harina,50101500-001,catalogoNivel5DNCP,1,4000,PYG,50000000
+004,1,"Café, molido",50161500-001,catalogoNivel5DNCP,1,18000,PYG,
+005,1,Producto sin código,,,1,1000,PYG,50000000
+006,1,Nafta,15101506-001,catalogoNivel5DNCP,1,5000,PYG,15000000
+006,2,Nafta,15101506-001,catalogoNivel5DNCP,1,5000,PYG,15000000
+006,3,Harina,50101500-001,catalogoNivel5DNCP,1,20000,PYG,15000000

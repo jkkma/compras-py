@@ -1,0 +1,5 @@
+/// Ruta completa al CSV exportado desde Verificar códigos. En blanco se usa el ejemplo incluido.
+expression ArchivoAuditoria = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+
+/// Exportación de powerbi/ejemplo-lote.csv con buildAuditExportCsv (UTF-8 con BOM, gzip).
+expression EjemploCSV = Binary.Decompress(Binary.FromText("H4sIAAAAAAACA8VUTbLTMAzeM8Md3mTNIn1QFu8CbNmy8riOmorGcvBPSme4GQuOxBWQnT/Hw4PwNnRSRVJk+/skSz+//6hO0l3BiyvcqzeVM8EqEJ08QbeaxjZIMjqMwoZfFjqQDkQyZGjQC+elDy6aVl1wAKFMA5lpoUWdO3rj0KMhdqEHzfGBPBuqk87hGaERG3+gK5kbbZ0NOo+k+HhoNZCPANI3cUMisNHW+JX3WvBdjDYtEJjgBC+XrQWIS5dIE7zDJhLQTCGnJE9uDPwSJHn0d6GRsVLLrkF2AQR02OKpg8WhgrVA6r44VlwbW6iLpBZSbgeEG1hBxkP1+lWl3PDUWhP6p7o+cMAoVy0CHCRyzdK5x3r8RT6M31JGYMrSSuRx+tfTjofjsjjLE1vehrj5WXYOVrPwfvz0YcQTnwJ5OqVezktaifzwQuSPGfKHbw9ZBpShM1oNzV+xT+ZI4febzaEltbeJUJSrtqMozlvkm6vlZ2P5Ls0VyKqRrdpWY0by3HtDZgeDdwl3lKtWMEgdqGXfp1zOKo+GuQdE0fj/jcwxUYhy1XaUg8eI0X0HHqYRM80hJeOUcpEpmfTJFczqOT1pQO1gtKdf3ifsUa5awSJr1j9cquVeFo3yTHf8axUmP8P/Bde7uIJNBgAA", BinaryEncoding.Base64), Compression.GZip)

@@ -17,6 +17,16 @@ The demo opens in Spanish. Use the language button to switch to English.
 
 Everything runs locally in your browser without sending titles or files to a server. Always verify the tender specification before confirming a category. The ML models were trained and evaluated on Spanish DNCP text; performance on translated English text has not been established.
 
+## Power BI audit report
+
+[Cola de revisión](powerbi/AuditoriaDNCP.pbip) is a one-page Spanish report for the person assigning a batch of coded tenders for review. It lists the number of audited records affected by each issue. Select a reason under **Filtrar por motivo** to see the matching tender IDs, their header codes, the most frequent item segments (including ties), and item counts. The queue puts homogeneous disagreements first, followed by mixed tenders whose header falls outside the most frequent segments.
+
+1. With the repository downloaded or cloned, open `powerbi/AuditoriaDNCP.pbip` in Power BI Desktop for Windows. Keep the adjacent `.Report` and `.SemanticModel` folders together. Select **Home → Refresh** to try the built-in example. It contains six fictional records, five of which have findings.
+2. To use your own batch, open **Verificar códigos** in the browser reviewer, audit a coded CSV or OCDS file, and export the audit results as CSV. You can practice with the [example input](powerbi/ejemplo-lote.csv).
+3. In Desktop, open **Home → Transform data → Edit parameters**. Set **ArchivoAuditoria** to the full local path of the **exported audit CSV**, apply the change, and refresh. Clear the parameter to return to the example.
+
+**Registros en el lote** counts each exported basket or release once, including records without findings. **Registros para revisar** counts each matching record once under the current selection. Issue counts can overlap. In the example, record `001` has both a homogeneous disagreement and a missing quantity. Two releases of the same tender stay separate, identifiable by their **N.º**. A difference between the header and item codes is a reason to inspect the source.
+
 ## Evaluation
 
 All models were trained on 2025 DNCP records, calibrated on January–March 2026 (Q1), developed on April–June 2026 (Q2), and evaluated once on the reserved July–September 2026 (Q3) cohort (`2,726` tenders, `298,901` item lines).

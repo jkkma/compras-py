@@ -7,3 +7,5 @@ build/
 dist/
 .cache/
 node_modules/
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf

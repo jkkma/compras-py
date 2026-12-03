@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import axe from 'axe-core';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { chromium } from 'playwright';
 import { parseCsvRows } from '../../site/import-parser.mjs';
 
@@ -33,6 +34,27 @@ async function readDownloadText(download) {
   assert.ok(path, 'expected downloaded file path');
   return readFile(path, 'utf8');
 }
+
+test('Power BI example is the exact audit CSV downloaded from the reviewer', async (t) => {
+  const project = new URL('../../powerbi/', import.meta.url);
+  const input = await readFile(new URL('ejemplo-lote.csv', project));
+  const expressions = await readFile(new URL('AuditoriaDNCP.SemanticModel/definition/expressions.tmdl', project), 'utf8');
+  const sample = expressions.match(/Binary\.FromText\("([^"]+)", BinaryEncoding\.Base64\)/);
+  assert.ok(sample, 'expected the embedded example CSV');
+
+  const browser = await chromium.launch({ executablePath: chromiumPath });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(url);
+  await page.locator('#tab-audit').click();
+  await page.locator('#audit-file').setInputFiles({ name: 'ejemplo-lote.csv', mimeType: 'text/csv', buffer: input });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#audit-export-csv').click(),
+  ]);
+  const bytes = await readFile(await download.path());
+  assert.deepEqual(bytes, gunzipSync(Buffer.from(sample[1], 'base64')));
+});
 
 test('title-only visit lazily defers all item, worker, manifest, and audit assets', async (t) => {
   const browser = await chromium.launch({ executablePath: chromiumPath });

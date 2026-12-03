@@ -1,0 +1,136 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "revision",
+  "displayName": "Cola de revisión",
+  "displayOption": "FitToPage",
+  "width": 1400,
+  "height": 788,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F7F5'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "solo_alertas",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Auditoria"
+              }
+            },
+            "Property": "Con alerta"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "a",
+              "Entity": "Auditoria",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "a"
+                          }
+                        },
+                        "Property": "Con alerta"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "true"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User",
+        "isLockedInViewMode": true,
+        "isHiddenInViewMode": true
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "filtro",
+      "target": "detalle",
+      "type": "DataFilter"
+    },
+    {
+      "source": "filtro",
+      "target": "revisar",
+      "type": "DataFilter"
+    },
+    {
+      "source": "filtro",
+      "target": "resumen",
+      "type": "DataFilter"
+    },
+    {
+      "source": "resumen",
+      "target": "detalle",
+      "type": "DataFilter"
+    },
+    {
+      "source": "resumen",
+      "target": "revisar",
+      "type": "DataFilter"
+    },
+    {
+      "source": "detalle",
+      "target": "resumen",
+      "type": "NoFilter"
+    },
+    {
+      "source": "detalle",
+      "target": "filtro",
+      "type": "NoFilter"
+    },
+    {
+      "source": "detalle",
+      "target": "revisar",
+      "type": "NoFilter"
+    }
+  ]
+}

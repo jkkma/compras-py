@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "AuditoriaDNCP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "911d0772-ebf9-5f6a-b0a6-f0987cd18024"
+  }
+}
